@@ -229,6 +229,15 @@ impl Outil for AuditWifi {
     }
     fn ui(&mut self, ui: &mut egui::Ui) {
         ui.weak("Vérifie la sécurité de ton Wi-Fi et des réseaux autour, repère un éventuel faux Wi-Fi, et cherche les appareils à risque chez toi. Seulement sur TON réseau.");
+        // sans la localisation, Android cache le nom du Wi-Fi et les réseaux autour
+        if !autorisation(
+            ui,
+            &["android.permission.ACCESS_FINE_LOCATION", "android.permission.ACCESS_COARSE_LOCATION"],
+            "Pour lire le nom de ton Wi-Fi et voir les réseaux autour, Android exige l'autorisation « localisation » (choisis « Position exacte » ; Outils ne s'en sert pas pour te localiser).",
+            "📍 Autoriser",
+        ) {
+            self.charge = false; // on analysera dès que c'est autorisé
+        }
         if !self.charge || ui.button("⟳ Réanalyser les réseaux").clicked() {
             self.charge = true;
             self.voisins = crate::android::scan_wifi();

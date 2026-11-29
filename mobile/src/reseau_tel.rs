@@ -350,15 +350,12 @@ fn scanner(base: &str) -> Vec<(String, Vec<u16>)> {
 }
 
 fn voisins_ou_permission(ui: &mut egui::Ui) -> bool {
-    if android::a_permission("android.permission.ACCESS_FINE_LOCATION") {
-        return true;
-    }
-    ui.label("Pour voir les Wi-Fi des voisins, Android exige l'autorisation « localisation » (Outils ne s'en sert pas pour te localiser).");
-    if gros_bouton(ui, "📍 Autoriser") {
-        android::demander(&["android.permission.ACCESS_FINE_LOCATION", "android.permission.ACCESS_COARSE_LOCATION"]);
-    }
-    ui.ctx().request_repaint_after(Duration::from_secs(1));
-    false
+    crate::commun::autorisation(
+        ui,
+        &["android.permission.ACCESS_FINE_LOCATION", "android.permission.ACCESS_COARSE_LOCATION"],
+        "Pour voir les Wi-Fi des voisins, Android exige l'autorisation « localisation » (choisis « Position exacte » ; Outils ne s'en sert pas pour te localiser).",
+        "📍 Autoriser",
+    )
 }
 
 impl Outil for MaBox {

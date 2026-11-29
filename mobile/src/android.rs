@@ -227,8 +227,17 @@ pub fn a_permission(p: &str) -> bool {
     }
 }
 
+/// Autorisations déjà demandées depuis le lancement (pour repérer un refus).
+static DEMANDEES: std::sync::Mutex<Vec<String>> = std::sync::Mutex::new(Vec::new());
+
+/// Outils l'a déjà demandée et elle n'est toujours pas donnée (refus, ou Android ne repose plus la question).
+pub fn refusee(p: &str) -> bool {
+    !a_permission(p) && DEMANDEES.lock().unwrap().iter().any(|x| x == p)
+}
+
 /// Affiche la demande d'autorisation d'Android (la réponse se lit ensuite avec `a_permission`).
 pub fn demander(perms: &[&str]) {
+    DEMANDEES.lock().unwrap().extend(perms.iter().map(|p| p.to_string()));
     #[cfg(target_os = "android")]
     {
         use jni::objects::JValue;

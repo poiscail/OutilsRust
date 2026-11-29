@@ -260,14 +260,21 @@ impl Outil for Scanner {
         if self.photo.is_none() {
             ui.label(RichText::new(format!("📄 {} page(s)", self.pages.len())).size(18.0).strong());
             if gros_bouton(ui, "📸 Photographier une page") {
-                let nom = format!("scan_{}.jpg", crate::commun::maintenant());
-                if crate::android::prendre_photo(&nom) {
-                    self.attente = Some((nom, Instant::now()));
-                    self.message.clear();
+                if !crate::android::a_permission("android.permission.CAMERA") {
+                    // Android bloque l'appareil photo tant qu'Outils n'a pas cette autorisation
+                    crate::android::demander(&["android.permission.CAMERA"]);
+                    self.message = "Autorise l'appareil photo, puis touche à nouveau « Photographier ».".into();
                 } else {
-                    self.message = "Impossible d'ouvrir l'appareil photo.".into();
+                    let nom = format!("scan_{}.jpg", crate::commun::maintenant());
+                    if crate::android::prendre_photo(&nom) {
+                        self.attente = Some((nom, Instant::now()));
+                        self.message.clear();
+                    } else {
+                        self.message = "Impossible d'ouvrir l'appareil photo.".into();
+                    }
                 }
             }
+            refus_ui(ui, "android.permission.CAMERA");
             if self.attente.is_some() {
                 ui.weak("Prends la photo, valide-la dans l'appareil photo, puis reviens ici.");
             }

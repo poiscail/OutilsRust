@@ -588,6 +588,13 @@ impl App {
             change = true;
         }
         ui.weak("Une petite notification permanente l'indique : c'est obligatoire sur Android.");
+        if android::version_android() >= 33 && !android::a_permission("android.permission.POST_NOTIFICATIONS") {
+            ui.colored_label(commun::ORANGE, "Les notifications d'Outils sont bloquées : tu ne verras ni rappels, ni alertes (intrus, forfait, batterie, messages du PC).");
+            if ui.button("🔔 Autoriser les notifications").clicked() {
+                android::demander(&["android.permission.POST_NOTIFICATIONS"]);
+            }
+            commun::refus_ui(ui, "android.permission.POST_NOTIFICATIONS");
+        }
         if self.reglages.veille && !android::sans_optimisation_batterie() && ui.button("🔋 Ne pas couper Outils pour économiser la batterie").clicked() {
             android::ouvrir_reglage("android.settings.IGNORE_BATTERY_OPTIMIZATION_SETTINGS", false);
             self.e.lock().unwrap().1 = "Dans la liste : Outils › « Ne pas optimiser ».".into();

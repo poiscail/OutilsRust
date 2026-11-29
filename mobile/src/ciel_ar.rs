@@ -108,8 +108,11 @@ impl Outil for CielAr {
         if self.avec_camera && self.cam.is_none() {
             if crate::android::a_permission("android.permission.CAMERA") {
                 self.cam = Some(Camera::demarrer_avec(true));
-            } else if ui.button("📷 Autoriser la caméra").clicked() {
-                crate::android::demander(&["android.permission.CAMERA"]);
+            } else {
+                if ui.button("📷 Autoriser la caméra").clicked() {
+                    crate::android::demander(&["android.permission.CAMERA"]);
+                }
+                crate::commun::refus_ui(ui, "android.permission.CAMERA");
             }
         }
         if let Some(c) = &self.cam {
