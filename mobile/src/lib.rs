@@ -57,6 +57,10 @@ mod jeux_action;
 mod jeux_plateau;
 #[path = "../../src/jeux_gestion.rs"]
 mod jeux_gestion;
+#[path = "../../src/jeux_sport.rs"]
+mod jeux_sport;
+#[path = "../../src/jeux_detente.rs"]
+mod jeux_detente;
 #[path = "../../src/creatif5.rs"]
 mod creatif5;
 #[path = "../../src/monde_direct.rs"]
@@ -260,7 +264,15 @@ pub fn catalogue() -> Vec<Fiche> {
         f(paresseux("🍳 Cuisine à deux", outil::Cat::Fun, || Box::new(jeux_plateau::Cuisine::new())), "Jeux", Aucun, "Préparez les commandes avant la fin du temps, à deux sur le même écran."),
         f(paresseux("🏪 Ma boutique", outil::Cat::Fun, || Box::new(jeux_gestion::MaBoutique::new())), "Jeux", Aucun, "Achète, fixe tes prix et fais grandir ta boutique."),
         f(paresseux("🌾 Petite ferme", outil::Cat::Fun, || Box::new(jeux_gestion::PetiteFerme::new())), "Jeux", Aucun, "Plante, arrose et récolte : ça pousse même quand l'appli est fermée."),
+        f(paresseux("⛳ Golf miniature", outil::Cat::Fun, || Box::new(jeux_sport::Golf::new())), "Jeux", Aucun, "9 trous et un éditeur pour dessiner tes parcours. Tire la balle comme un lance-pierre."),
+        f(paresseux("🎱 Billard", outil::Cat::Fun, || Box::new(jeux_sport::Billard::new())), "Jeux", Aucun, "Billard à 8 boules, à deux ou contre l'ordi."),
+        f(paresseux("🎳 Bowling et pétanque", outil::Cat::Fun, || Box::new(jeux_sport::Boulodrome::new())), "Jeux", Aucun, "Bowling en 10 manches et pétanque contre l'ordi."),
+        f(paresseux("💣 Bataille de chars", outil::Cat::Fun, || Box::new(jeux_sport::Chars::new())), "Jeux", Aucun, "Angle, force et vent : les explosions creusent le terrain."),
+        f(paresseux("🎡 Parc d'attractions", outil::Cat::Fun, || Box::new(jeux_detente::ParcAttractions::new())), "Jeux", Aucun, "Allées, manèges et stands pour des visiteurs exigeants."),
+        f(paresseux("🐠 Aquarium", outil::Cat::Fun, || Box::new(jeux_detente::Aquarium::new())), "Jeux", Aucun, "Nourris et soigne tes poissons : ils vivent même quand l'appli est fermée."),
+        f(paresseux("🏝 Survie sur une île", outil::Cat::Fun, || Box::new(jeux_detente::Survie::new())), "Jeux", Aucun, "Touche où aller et la case à récolter. Survis aux nuits et construis un radeau."),
         // Réflexion
+        f(paresseux("🀄 Mahjong solitaire", outil::Cat::Fun, || Box::new(jeux_detente::Mahjong::new())), "Réflexion", Aucun, "Touche deux tuiles identiques et libres pour les retirer."),
         f(Box::new(minijeux4::SudokuJour::new()), "Réflexion", Chiffres, "La même grille pour tout le monde chaque jour. Touche une case puis un chiffre."),
         f(Box::new(minijeux3::Echecs::new()), "Réflexion", Aucun, "Touche une pièce puis sa case d'arrivée."),
         f(Box::new(minijeux4::Dames::new()), "Réflexion", Aucun, "Dames 10×10, règles internationales."),

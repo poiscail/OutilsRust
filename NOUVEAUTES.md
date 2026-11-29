@@ -22,9 +22,13 @@
 - 🍳 Cuisine à deux : servir les commandes avant la fin du temps
 - 🏪 Ma boutique, 🐜 fourmilière, 🌾 petite ferme qui pousse même quand Outils est fermé
 - 🎣 Pêche tout calme et ⚽ tirs au but, seul ou à deux
+- ⛳ Golf miniature (9 trous et un éditeur pour dessiner tes parcours), 🎱 billard et 💣 bataille de chars, à deux ou contre l'ordi
+- 🎳 Bowling en 10 manches et pétanque contre l'ordi
+- 🎡 Parc d'attractions à construire, 🐠 aquarium qui vit même quand Outils est fermé, 🏝 survie sur une île jusqu'au radeau
 ### Réflexion
 - 🔢 Le compte est bon et le mot le plus long, avec les solutions
 - 🔀 Anagrammes du jour et ♞ problèmes d'échecs du jour (mat en 1, 2 ou 3, et celui de Lichess)
+- 🀄 Mahjong solitaire : 3 plateaux, toujours faisables, avec indice et mélange
 - 🧠 Jeux de mémoire du jour : suites de couleurs, chiffres, grille, visages et prénoms, avec ta courbe
 
 ## 0.18.0 — Catalogue de prix, réinventer le PC, téléphone 0.9 et Linux 0.4

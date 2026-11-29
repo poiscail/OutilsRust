@@ -105,6 +105,10 @@ mod jeux_action;
 mod jeux_plateau;
 #[path = "../../src/jeux_gestion.rs"]
 mod jeux_gestion;
+#[path = "../../src/jeux_sport.rs"]
+mod jeux_sport;
+#[path = "../../src/jeux_detente.rs"]
+mod jeux_detente;
 #[path = "../../src/creatif5.rs"]
 mod creatif5;
 #[path = "../../src/monde_direct.rs"]
@@ -215,6 +219,14 @@ fn outils() -> Vec<Box<dyn Outil>> {
         Box::new(jeux_gestion::MaBoutique::new()),
         Box::new(jeux_gestion::Fourmiliere::new()),
         Box::new(jeux_gestion::PetiteFerme::new()),
+        Box::new(jeux_sport::Golf::new()),
+        Box::new(jeux_sport::Billard::new()),
+        Box::new(jeux_sport::Boulodrome::new()),
+        Box::new(jeux_sport::Chars::new()),
+        Box::new(jeux_detente::Mahjong::new()),
+        Box::new(jeux_detente::ParcAttractions::new()),
+        Box::new(jeux_detente::Aquarium::new()),
+        Box::new(jeux_detente::Survie::new()),
         Box::new(creatif5::Affiches::new()),
         Box::new(creatif5::Motifs::new()),
         Box::new(monde_direct::Webcams::new()),
