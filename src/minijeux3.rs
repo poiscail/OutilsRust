@@ -338,11 +338,11 @@ pub fn coup_ordi(p: &Position, prof: u32) -> Option<Coup> {
     meilleur
 }
 
-fn nom_case(s: usize) -> String {
+pub(crate) fn nom_case(s: usize) -> String {
     format!("{}{}", (b'a' + (s % 8) as u8) as char, 8 - s / 8)
 }
 
-fn glyphe(x: i8) -> char {
+pub(crate) fn glyphe(x: i8) -> char {
     ['♟', '♞', '♝', '♜', '♛', '♚'][x.unsigned_abs() as usize - 1]
 }
 

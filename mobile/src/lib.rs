@@ -45,6 +45,26 @@ mod ciel_direct;
 mod dinosaures;
 #[path = "../../src/bourse.rs"]
 mod bourse;
+#[path = "../../src/jeux_mots.rs"]
+mod jeux_mots;
+#[path = "../../src/echecs_problemes.rs"]
+mod echecs_problemes;
+#[path = "../../src/jeux_construire.rs"]
+mod jeux_construire;
+#[path = "../../src/jeux_action.rs"]
+mod jeux_action;
+#[path = "../../src/jeux_plateau.rs"]
+mod jeux_plateau;
+#[path = "../../src/jeux_gestion.rs"]
+mod jeux_gestion;
+#[path = "../../src/creatif5.rs"]
+mod creatif5;
+#[path = "../../src/monde_direct.rs"]
+mod monde_direct;
+#[path = "../../src/tableau_blanc.rs"]
+mod tableau_blanc;
+#[path = "../../src/apprendre2.rs"]
+mod apprendre2;
 #[path = "../../src/donjon.rs"]
 mod donjon;
 mod sans_dossiers;
@@ -194,6 +214,8 @@ pub fn catalogue() -> Vec<Fiche> {
         f(Box::new(reseau_tel::MaBox::new()), "PC et réseau", Aucun, "Optimise ton Wi-Fi : diagnostic noté, meilleur canal, signal pièce par pièce, DNS, intrus, partage par QR code."),
         f(Box::new(secu_tel::AuditWifi::new()), "PC et réseau", Aucun, "Sécurité de ton Wi-Fi et des réseaux autour, faux Wi-Fi, appareils à risque de la maison."),
         f(Box::new(reseau_tel::Mobile::new()), "PC et réseau", Aucun, "Signal 4G/5G, données par appli et forfait, Wi-Fi ou 4G, économies de données, coupures."),
+        f(paresseux("📡 Antennes 4G et 5G", outil::Cat::Reseau, || Box::new(monde_direct::Antennes::new())), "PC et réseau", Aucun, "Les antennes de téléphone autour de toi : opérateurs, 4G, 5G, distance."),
+        f(paresseux("🖍 Tableau blanc partagé", outil::Cat::Creatif, || Box::new(tableau_blanc::TableauBlanc::new())), "PC et réseau", Aucun, "Dessinez à plusieurs sur les appareils de la maison, en même temps."),
         // Téléphone
         f(Box::new(fichiers_tel::FichiersTel::new()), "Téléphone", Aucun, "Espace, doublons, rangement, renommage, fichiers et applis louches. Rien n'est effacé sans passer par la corbeille d'Outils."),
         f(Box::new(secu_tel::Permissions::new()), "Téléphone", Aucun, "Quelles applis ont accès à la caméra, au micro, à la position, aux SMS, aux contacts."),
@@ -229,6 +251,15 @@ pub fn catalogue() -> Vec<Fiche> {
         f(paresseux("🎡 Roue de la fortune", outil::Cat::Fun, || Box::new(fete::Roue::new())), "Jeux", Aucun, "Une roue à faire tourner : qui fait la vaisselle, quel jeu, quel film…"),
         f(paresseux("🔐 Escape game", outil::Cat::Fun, || Box::new(fete::EscapeGame::new())), "Jeux", Aucun, "Crée des énigmes à résoudre entre amis."),
         f(Box::new(minijeux4::CourseFrappe::new()), "Jeux", Aucun, "Course de frappe contre un PC ou un téléphone du même Wi-Fi (clavier ⌨ en haut)."),
+        f(paresseux("🏰 Tower defense", outil::Cat::Fun, || Box::new(jeux_construire::TowerDefense::new())), "Jeux", Aucun, "Pose des tours le long du chemin pour arrêter les vagues de monstres."),
+        f(paresseux("🚂 Jeu de trains", outil::Cat::Fun, || Box::new(jeux_construire::JeuTrains::new())), "Jeux", Aucun, "Pose des rails et des aiguillages pour amener chaque train à sa gare."),
+        f(paresseux("🏘 Petite ville", outil::Cat::Fun, || Box::new(jeux_construire::PetiteVille::new())), "Jeux", Aucun, "Construis ta ville : maisons, routes, magasins, parcs. Elle grandit toute seule."),
+        f(paresseux("🎣 Pêche", outil::Cat::Fun, || Box::new(jeux_action::Peche::new())), "Jeux", Aucun, "Lance ta ligne, attends que ça morde et remplis ton carnet de poissons."),
+        f(paresseux("⚽ Tirs au but", outil::Cat::Fun, || Box::new(jeux_action::TirsAuBut::new())), "Jeux", Aucun, "Tire et arrête les penalties, seul ou à deux."),
+        f(paresseux("🎲 Jeu de l'oie et petits chevaux", outil::Cat::Fun, || Box::new(jeux_plateau::JeuxPlateau::new())), "Jeux", Aucun, "Les deux classiques, de 2 à 4 joueurs, avec l'ordinateur s'il manque du monde."),
+        f(paresseux("🍳 Cuisine à deux", outil::Cat::Fun, || Box::new(jeux_plateau::Cuisine::new())), "Jeux", Aucun, "Préparez les commandes avant la fin du temps, à deux sur le même écran."),
+        f(paresseux("🏪 Ma boutique", outil::Cat::Fun, || Box::new(jeux_gestion::MaBoutique::new())), "Jeux", Aucun, "Achète, fixe tes prix et fais grandir ta boutique."),
+        f(paresseux("🌾 Petite ferme", outil::Cat::Fun, || Box::new(jeux_gestion::PetiteFerme::new())), "Jeux", Aucun, "Plante, arrose et récolte : ça pousse même quand l'appli est fermée."),
         // Réflexion
         f(Box::new(minijeux4::SudokuJour::new()), "Réflexion", Chiffres, "La même grille pour tout le monde chaque jour. Touche une case puis un chiffre."),
         f(Box::new(minijeux3::Echecs::new()), "Réflexion", Aucun, "Touche une pièce puis sa case d'arrivée."),
@@ -236,6 +267,10 @@ pub fn catalogue() -> Vec<Fiche> {
         f(Box::new(minijeux4::QuizDrapeaux::new()), "Réflexion", Aucun, "100 pays : drapeaux et capitales."),
         f(Box::new(minijeux3::MotsMeles::new()), "Réflexion", Aucun, "Glisse le doigt sur les lettres d'un mot."),
         f(Box::new(minijeux3::Frappe::new()), "Réflexion", Aucun, "Vitesse de frappe (clavier ⌨ en haut)."),
+        f(paresseux("🔢 Le compte est bon et le mot le plus long", outil::Cat::Fun, || Box::new(jeux_mots::ChiffresLettres::new())), "Réflexion", Aucun, "Le jeu télé : tombe pile sur le nombre avec six plaques, puis le mot le plus long avec neuf lettres."),
+        f(paresseux("🔀 Anagrammes du jour", outil::Cat::Fun, || Box::new(jeux_mots::Anagrammes::new())), "Réflexion", Aucun, "Cinq mots mélangés chaque jour, les mêmes pour tout le monde."),
+        f(paresseux("♞ Problèmes d'échecs du jour", outil::Cat::Fun, || Box::new(echecs_problemes::ProblemesEchecs::new())), "Réflexion", Aucun, "Un problème d'échecs par jour : mat en 1, 2 ou 3 coups."),
+        f(paresseux("🧠 Jeux de mémoire du jour", outil::Cat::Fun, || Box::new(apprendre2::Memoire::new())), "Réflexion", Aucun, "Quatre petits jeux de mémoire par jour : couleurs, chiffres, grille, visages."),
         // Sciences
         f(paresseux("✈ Avions au-dessus de chez toi", outil::Cat::Fun, || Box::new(ciel_direct::Avions::new())), "Sciences", Aucun, "Les avions qui passent en ce moment : compagnie, d'où ils viennent, où ils vont."),
         f(paresseux("✈ Viser un avion", outil::Cat::Fun, || Box::new(avions_ar::AvionsAr::new())), "Sciences", Aucun, "Pointe le téléphone vers un avion dans le ciel : Outils te dit lequel c'est."),
@@ -249,6 +284,11 @@ pub fn catalogue() -> Vec<Fiche> {
         f(paresseux("🧬 Évolution en direct", outil::Cat::Fun, || Box::new(vie::Evolution::new())), "Sciences", Aucun, "Des créatures apprennent toutes seules à avancer, génération après génération."),
         f(paresseux("🧮 Aide aux maths", outil::Cat::Quotidien, || Box::new(apprendre::Maths::new())), "Sciences", Aucun, "Équations, fractions, géométrie, avec les étapes expliquées."),
         f(paresseux("🧪 Tableau périodique", outil::Cat::Quotidien, || Box::new(apprendre::Periodique::new())), "Sciences", Aucun, "Tous les éléments, avec leur fiche et un quiz."),
+        f(paresseux("🐜 Fourmilière", outil::Cat::Fun, || Box::new(jeux_gestion::Fourmiliere::new())), "Sciences", Aucun, "Une colonie de fourmis qui creuse, cherche à manger et grandit."),
+        f(paresseux("📹 Webcams du monde", outil::Cat::Fun, || Box::new(monde_direct::Webcams::new())), "Sciences", Aucun, "Des webcams en direct partout dans le monde : plages, villes, montagnes, animaux."),
+        f(paresseux("🌠 Image de l'espace du jour", outil::Cat::Fun, || Box::new(monde_direct::ImageEspace::new())), "Sciences", Aucun, "La photo d'astronomie du jour de la NASA, expliquée en français."),
+        f(paresseux("🔤 Alphabets du monde", outil::Cat::Quotidien, || Box::new(apprendre2::Alphabets::new())), "Sciences", Aucun, "Apprends à lire le grec, le russe, le japonais, le coréen, l'arabe et l'hébreu."),
+        f(paresseux("🤟 Langue des signes", outil::Cat::Quotidien, || Box::new(apprendre2::LangueDesSignes::new())), "Sciences", Aucun, "L'alphabet de la langue des signes française et des mots de base en vidéo."),
         // Au quotidien
         f(Box::new(quotidien2::Meteo::new()), "Au quotidien", Aucun, "Prévisions heure par heure et sur 7 jours."),
         f(Box::new(quotidien2::Agenda::new()), "Au quotidien", Aucun, "Événements et rappels (affichés quand l'appli est ouverte)."),
@@ -260,6 +300,8 @@ pub fn catalogue() -> Vec<Fiche> {
         f(paresseux("📊 Bourse pour de faux", outil::Cat::Fun, || Box::new(bourse::Bourse::new())), "Au quotidien", Aucun, "10 000 € pour de faux à placer sur de vraies actions, et un classement entre amis."),
         f(Box::new(ludique::Des::new()), "Au quotidien", Aucun, "Dés, pile ou face, tirage au sort."),
         f(Box::new(ludique::MotsDePasse::new()), "Au quotidien", Aucun, "Mots de passe solides."),
+        f(paresseux("📜 Créateur d'affiches", outil::Cat::Creatif, || Box::new(creatif5::Affiches::new())), "Au quotidien", Aucun, "Affiches pour une fête, un objet perdu, une annonce, à imprimer."),
+        f(paresseux("🔁 Motifs sans couture", outil::Cat::Creatif, || Box::new(creatif5::Motifs::new())), "Au quotidien", Aucun, "Des motifs qui se répètent à l'infini, pour un fond d'écran ou du papier cadeau."),
     ]
 }
 

@@ -6,6 +6,26 @@
 - 🌌 Aurores boréales : météo de l'espace (Kp, vent solaire), ovale d'aurore en direct, chances de ce soir chez toi avec les nuages, et alerte la nuit
 - 🦖 Dinosaures : 40 espèces (et quelques reptiles qui n'en sont pas !), photos et textes de Wikipédia, taille comparée à toi et à un bus, frise du temps, quiz
 - 📊 Bourse pour de faux : 10 000 € virtuels sur de vraies actions (France, États-Unis, jeux vidéo, cryptos), courbes, gains et pertes, classement entre amis par code
+- 📹 Webcams du monde : plages, villes, montagnes et animaux en direct, et tes propres webcams qui se rafraîchissent toutes seules
+- 🌠 Image de l'espace du jour : la photo d'astronomie de la NASA, expliquée en français, à mettre en fond d'écran
+- 📡 Antennes 4G et 5G : les antennes autour de chez toi, opérateurs, distance et direction
+- 🔤 Alphabets du monde : apprendre à lire le grec, le russe, les hiragana et katakana, le coréen, l'arabe (avec les 4 formes de chaque lettre) et l'hébreu ; quiz qui revient sur les lettres ratées, ton prénom en grec, russe et japonais
+- 🤟 Langue des signes : l'alphabet de la LSF dessiné, épeler un mot lettre par lettre, quiz, et des mots de base en vidéo (dictionnaire Elix)
+### Créer
+- 📜 Créateur d'affiches : fête, objet perdu, vente, annonce, en A4 prêt à imprimer
+- 🔁 Motifs sans couture : des motifs qui se répètent à l'infini, pour un fond d'écran ou du papier cadeau
+- 🖍 Tableau blanc partagé : tous les PC et téléphones de la maison dessinent en même temps
+### Jeux
+- 🏰 Tower defense, 🚂 jeu de trains (rails et aiguillages), 🏘 petite ville à construire
+- 🛩 Simulateur d'avion en 3D et 🏎 course vue de dessus à deux (sur PC)
+- 🎲 Jeu de l'oie et petits chevaux, de 2 à 4 joueurs ou contre l'ordinateur
+- 🍳 Cuisine à deux : servir les commandes avant la fin du temps
+- 🏪 Ma boutique, 🐜 fourmilière, 🌾 petite ferme qui pousse même quand Outils est fermé
+- 🎣 Pêche tout calme et ⚽ tirs au but, seul ou à deux
+### Réflexion
+- 🔢 Le compte est bon et le mot le plus long, avec les solutions
+- 🔀 Anagrammes du jour et ♞ problèmes d'échecs du jour (mat en 1, 2 ou 3, et celui de Lichess)
+- 🧠 Jeux de mémoire du jour : suites de couleurs, chiffres, grille, visages et prénoms, avec ta courbe
 
 ## 0.18.0 — Catalogue de prix, réinventer le PC, téléphone 0.9 et Linux 0.4
 ### Téléphone

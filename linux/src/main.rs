@@ -93,6 +93,26 @@ mod ciel_direct;
 mod dinosaures;
 #[path = "../../src/bourse.rs"]
 mod bourse;
+#[path = "../../src/jeux_mots.rs"]
+mod jeux_mots;
+#[path = "../../src/echecs_problemes.rs"]
+mod echecs_problemes;
+#[path = "../../src/jeux_construire.rs"]
+mod jeux_construire;
+#[path = "../../src/jeux_action.rs"]
+mod jeux_action;
+#[path = "../../src/jeux_plateau.rs"]
+mod jeux_plateau;
+#[path = "../../src/jeux_gestion.rs"]
+mod jeux_gestion;
+#[path = "../../src/creatif5.rs"]
+mod creatif5;
+#[path = "../../src/monde_direct.rs"]
+mod monde_direct;
+#[path = "../../src/tableau_blanc.rs"]
+mod tableau_blanc;
+#[path = "../../src/apprendre2.rs"]
+mod apprendre2;
 #[path = "../../src/menu.rs"]
 mod menu;
 #[path = "../../src/fiches.rs"]
@@ -180,6 +200,30 @@ fn outils() -> Vec<Box<dyn Outil>> {
         Box::new(ciel_direct::Aurores::new()),
         Box::new(dinosaures::Dinosaures::new()),
         Box::new(bourse::Bourse::new()),
+        Box::new(jeux_mots::ChiffresLettres::new()),
+        Box::new(jeux_mots::Anagrammes::new()),
+        Box::new(echecs_problemes::ProblemesEchecs::new()),
+        Box::new(jeux_construire::TowerDefense::new()),
+        Box::new(jeux_construire::JeuTrains::new()),
+        Box::new(jeux_construire::PetiteVille::new()),
+        Box::new(jeux_action::Avion::new()),
+        Box::new(jeux_action::Course::new()),
+        Box::new(jeux_action::Peche::new()),
+        Box::new(jeux_action::TirsAuBut::new()),
+        Box::new(jeux_plateau::JeuxPlateau::new()),
+        Box::new(jeux_plateau::Cuisine::new()),
+        Box::new(jeux_gestion::MaBoutique::new()),
+        Box::new(jeux_gestion::Fourmiliere::new()),
+        Box::new(jeux_gestion::PetiteFerme::new()),
+        Box::new(creatif5::Affiches::new()),
+        Box::new(creatif5::Motifs::new()),
+        Box::new(monde_direct::Webcams::new()),
+        Box::new(monde_direct::ImageEspace::new()),
+        Box::new(monde_direct::Antennes::new()),
+        Box::new(tableau_blanc::TableauBlanc::new()),
+        Box::new(apprendre2::Alphabets::new()),
+        Box::new(apprendre2::LangueDesSignes::new()),
+        Box::new(apprendre2::Memoire::new()),
         Box::new(robots::CombatRobots::new()),
         Box::new(bureau_infini::Bureau::new()),
         Box::new(agent::Agent::new()),

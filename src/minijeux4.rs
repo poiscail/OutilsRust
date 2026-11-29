@@ -1563,7 +1563,7 @@ impl Outil for Dames {
 // ===================================================================================================
 
 /// Numéro du jour (local) depuis le 1er janvier 1970.
-fn jour_local() -> i64 {
+pub(crate) fn jour_local() -> i64 {
     let t = crate::minecraft::horodatage();
     let n = |a: usize, b: usize| t.get(a..b).and_then(|x| x.parse::<u32>().ok()).unwrap_or(1);
     crate::quotidien2::jours_depuis_1970(n(0, 4) as i32, n(4, 6), n(6, 8))
