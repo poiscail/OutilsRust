@@ -258,12 +258,7 @@ impl Outil for Sonometre {
     }
     fn ui(&mut self, ui: &mut egui::Ui) {
         self.vu.maintenant();
-        if !android::a_permission("android.permission.RECORD_AUDIO") {
-            ui.label("Le sonomètre a besoin du micro (rien n'est enregistré).");
-            if gros_bouton(ui, "🎙 Autoriser le micro") {
-                android::demander(&["android.permission.RECORD_AUDIO"]);
-            }
-            ui.ctx().request_repaint_after(Duration::from_secs(1));
+        if !crate::commun::autorisation(ui, &["android.permission.RECORD_AUDIO"], "Le sonomètre a besoin du micro (rien n'est enregistré).", "🎙 Autoriser le micro") {
             return;
         }
         let m = self.micro.get_or_insert_with(Micro::demarrer);
@@ -365,11 +360,7 @@ impl Outil for Sport {
         onglets(ui, &mut self.onglet, &["👣 Pas", "⏱ Chrono", "🔁 Fractionné"]);
         match self.onglet {
             0 => {
-                if android::version_android() >= 29 && !android::a_permission("android.permission.ACTIVITY_RECOGNITION") {
-                    ui.label("Le podomètre a besoin de l'autorisation « Activité physique ».");
-                    if gros_bouton(ui, "👣 Autoriser") {
-                        android::demander(&["android.permission.ACTIVITY_RECOGNITION"]);
-                    }
+                if android::version_android() >= 29 && !crate::commun::autorisation(ui, &["android.permission.ACTIVITY_RECOGNITION"], "Le podomètre a besoin de l'autorisation « Activité physique ».", "👣 Autoriser") {
                     return;
                 }
                 let c = self.c.get_or_insert_with(|| Capteurs::demarrer(false, false, true));
@@ -538,12 +529,7 @@ impl Outil for ScannerQr {
     }
     fn ui(&mut self, ui: &mut egui::Ui) {
         self.vu.maintenant();
-        if !android::a_permission("android.permission.CAMERA") {
-            ui.label("Le scanner a besoin de l'appareil photo.");
-            if gros_bouton(ui, "📷 Autoriser l'appareil photo") {
-                android::demander(&["android.permission.CAMERA"]);
-            }
-            ui.ctx().request_repaint_after(Duration::from_secs(1));
+        if !crate::commun::autorisation(ui, &["android.permission.CAMERA"], "Le scanner a besoin de l'appareil photo.", "📷 Autoriser l'appareil photo") {
             return;
         }
         // un QR code vient d'être lu

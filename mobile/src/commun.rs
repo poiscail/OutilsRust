@@ -121,6 +121,33 @@ pub fn libre(dossier: &Path, nom: &str) -> PathBuf {
     (2..).map(|i| dossier.join(format!("{base} ({i}){ext}"))).find(|p| !p.exists()).unwrap()
 }
 
+/// Après un refus : explique où redonner l'autorisation et ouvre la fiche d'Outils dans les réglages.
+pub fn refus_ui(ui: &mut egui::Ui, perm: &str) {
+    if !crate::android::refusee(perm) {
+        return;
+    }
+    ui.colored_label(ORANGE, "Pas autorisé. Si Android ne pose plus la question : Réglages › Applis › Outils › Autorisations.");
+    if ui.button("⚙ Ouvrir les réglages d'Outils").clicked() {
+        crate::android::ouvrir_reglage("android.settings.APPLICATION_DETAILS_SETTINGS", true);
+    }
+    ui.ctx().request_repaint_after(Duration::from_secs(1));
+}
+
+/// Bloc « autorisation » : pourquoi, bouton qui la demande, et l'aide après un refus.
+/// Renvoie vrai si la première autorisation de `perms` est donnée.
+pub fn autorisation(ui: &mut egui::Ui, perms: &[&str], pourquoi: &str, bouton: &str) -> bool {
+    if crate::android::a_permission(perms[0]) {
+        return true;
+    }
+    ui.label(pourquoi);
+    if gros_bouton(ui, bouton) {
+        crate::android::demander(perms);
+    }
+    refus_ui(ui, perms[0]);
+    ui.ctx().request_repaint_after(Duration::from_secs(1));
+    false
+}
+
 /// Bandeau demandant l'accès aux fichiers. Renvoie vrai si l'accès est donné.
 pub fn acces_fichiers_ui(ui: &mut egui::Ui) -> bool {
     if crate::android::acces_fichiers() {

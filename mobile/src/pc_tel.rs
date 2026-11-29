@@ -770,6 +770,7 @@ impl Outil for WebcamMicro {
             }
             ui.ctx().request_repaint_after(Duration::from_millis(100));
         }
+        refus_ui(ui, "android.permission.CAMERA");
         let mut mic = self.micro.is_some();
         if ui.checkbox(&mut mic, RichText::new("🎙 Envoyer le micro au PC").size(18.0)).changed() {
             if mic {
@@ -796,6 +797,7 @@ impl Outil for WebcamMicro {
                 ui.colored_label(ROUGE, e);
             }
         }
+        refus_ui(ui, "android.permission.RECORD_AUDIO");
         ui.separator();
         ui.weak("Sur le PC, l'image apparaît dans Outils › Téléphone : dans OBS, ajoute une « capture de fenêtre » d'Outils (puis la caméra virtuelle d'OBS pour Discord). Le micro arrive dans le câble virtuel VB-CABLE (installable depuis Outils › Micro) : choisis « CABLE Output » comme micro.");
     }
@@ -841,10 +843,7 @@ impl Outil for TraductionPhoto {
             ui.weak("La lecture du texte se fait sur le PC (lecteur de texte de Windows), puis la traduction par internet.");
             return;
         };
-        if !android::a_permission("android.permission.CAMERA") {
-            if gros_bouton(ui, "📷 Autoriser l'appareil photo") {
-                android::demander(&["android.permission.CAMERA"]);
-            }
+        if !crate::commun::autorisation(ui, &["android.permission.CAMERA"], "Il faut l'appareil photo pour lire le texte.", "📷 Autoriser l'appareil photo") {
             return;
         }
         ui.horizontal_wrapped(|ui| {

@@ -163,8 +163,11 @@ impl Outil for Wifi {
                         ui.end_row();
                     }
                 });
-                if infos.ssid.contains("unknown") && ui.button("Afficher le nom du Wi-Fi (autoriser la localisation)").clicked() {
-                    crate::android::demander(&["android.permission.ACCESS_FINE_LOCATION"]);
+                if infos.ssid.contains("unknown") {
+                    if ui.button("Afficher le nom du Wi-Fi (autoriser la localisation)").clicked() {
+                        crate::android::demander(&["android.permission.ACCESS_FINE_LOCATION", "android.permission.ACCESS_COARSE_LOCATION"]);
+                    }
+                    crate::commun::refus_ui(ui, "android.permission.ACCESS_FINE_LOCATION");
                 }
             }
             1 => {
