@@ -39,11 +39,18 @@ mod fete;
 mod apprendre;
 #[path = "../../src/espace.rs"]
 mod espace;
+#[path = "../../src/ciel_direct.rs"]
+mod ciel_direct;
+#[path = "../../src/dinosaures.rs"]
+mod dinosaures;
+#[path = "../../src/bourse.rs"]
+mod bourse;
 #[path = "../../src/donjon.rs"]
 mod donjon;
 mod sans_dossiers;
 mod ciel_ar;
 mod agent_tel;
+mod avions_ar;
 
 mod android;
 mod appli;
@@ -230,6 +237,10 @@ pub fn catalogue() -> Vec<Fiche> {
         f(Box::new(minijeux3::MotsMeles::new()), "Réflexion", Aucun, "Glisse le doigt sur les lettres d'un mot."),
         f(Box::new(minijeux3::Frappe::new()), "Réflexion", Aucun, "Vitesse de frappe (clavier ⌨ en haut)."),
         // Sciences
+        f(paresseux("✈ Avions au-dessus de chez toi", outil::Cat::Fun, || Box::new(ciel_direct::Avions::new())), "Sciences", Aucun, "Les avions qui passent en ce moment : compagnie, d'où ils viennent, où ils vont."),
+        f(paresseux("✈ Viser un avion", outil::Cat::Fun, || Box::new(avions_ar::AvionsAr::new())), "Sciences", Aucun, "Pointe le téléphone vers un avion dans le ciel : Outils te dit lequel c'est."),
+        f(Box::new(ciel_direct::Aurores::new()), "Sciences", Aucun, "Météo de l'espace et chances de voir une aurore boréale ce soir, avec alerte."),
+        f(paresseux("🦖 Dinosaures", outil::Cat::Fun, || Box::new(dinosaures::Dinosaures::new())), "Sciences", Aucun, "40 dinosaures et reptiles géants : fiches, taille comparée à toi, frise du temps, quiz."),
         f(paresseux("🔭 Ciel en réalité augmentée", outil::Cat::Fun, || Box::new(ciel_ar::CielAr::new())), "Sciences", Aucun, "Pointe le téléphone vers le ciel : les étoiles, planètes et constellations apparaissent là où elles sont vraiment."),
         f(paresseux("🌌 Planétarium", outil::Cat::Fun, || Box::new(espace::Planetarium::new())), "Sciences", Aucun, "Le ciel de ce soir au-dessus de chez toi : étoiles, planètes, constellations."),
         f(paresseux("🪐 Système solaire en 3D", outil::Cat::Fun, || Box::new(espace::SystemeSolaire::new())), "Sciences", Aucun, "Les planètes qui tournent ; glisse pour tourner, accélère le temps."),
@@ -246,6 +257,7 @@ pub fn catalogue() -> Vec<Fiche> {
         f(Box::new(quotidien3::Calculatrice::new()), "Au quotidien", Aucun, "Calculs, unités et devises."),
         f(Box::new(quotidien2::EauCalories::new()), "Au quotidien", Aucun, "Verres d'eau et calories de la journée."),
         f(Box::new(quotidien3::Actus::new()), "Au quotidien", Aucun, "Actus de tes sites préférés (RSS)."),
+        f(paresseux("📊 Bourse pour de faux", outil::Cat::Fun, || Box::new(bourse::Bourse::new())), "Au quotidien", Aucun, "10 000 € pour de faux à placer sur de vraies actions, et un classement entre amis."),
         f(Box::new(ludique::Des::new()), "Au quotidien", Aucun, "Dés, pile ou face, tirage au sort."),
         f(Box::new(ludique::MotsDePasse::new()), "Au quotidien", Aucun, "Mots de passe solides."),
     ]

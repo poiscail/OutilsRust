@@ -1,5 +1,12 @@
 # Nouveautés d'Outils
 
+## Prochaine version
+### Découvrir
+- ✈ Avions au-dessus de chez toi : radar des avions en direct, compagnie, trajet, altitude, photo et direction où regarder. Sur téléphone : « Viser un avion », pointe-le vers le ciel pour savoir lequel c'est
+- 🌌 Aurores boréales : météo de l'espace (Kp, vent solaire), ovale d'aurore en direct, chances de ce soir chez toi avec les nuages, et alerte la nuit
+- 🦖 Dinosaures : 40 espèces (et quelques reptiles qui n'en sont pas !), photos et textes de Wikipédia, taille comparée à toi et à un bus, frise du temps, quiz
+- 📊 Bourse pour de faux : 10 000 € virtuels sur de vraies actions (France, États-Unis, jeux vidéo, cryptos), courbes, gains et pertes, classement entre amis par code
+
 ## 0.18.0 — Catalogue de prix, réinventer le PC, téléphone 0.9 et Linux 0.4
 ### Téléphone
 - 🔭 Ciel en réalité augmentée : pointe le téléphone vers le ciel, les étoiles, planètes et constellations apparaissent par-dessus la caméra

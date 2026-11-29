@@ -78,3 +78,8 @@ pub fn a_recharger(nom: &str) -> bool {
 
 /// Ouvrir un dossier : pas d'explorateur de fichiers à piloter sur téléphone (le bouton est caché).
 pub fn ouvrir(_p: &std::path::Path) {}
+
+/// Dossier des fichiers de l'appli (images gardées, etc.).
+pub fn racine() -> PathBuf {
+    DOSSIER.get().cloned().unwrap_or_else(|| PathBuf::from("."))
+}

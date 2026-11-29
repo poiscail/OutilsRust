@@ -87,6 +87,12 @@ mod bureau_infini;
 mod catalogue_prix;
 #[path = "../../src/magasins.rs"]
 mod magasins;
+#[path = "../../src/ciel_direct.rs"]
+mod ciel_direct;
+#[path = "../../src/dinosaures.rs"]
+mod dinosaures;
+#[path = "../../src/bourse.rs"]
+mod bourse;
 #[path = "../../src/menu.rs"]
 mod menu;
 #[path = "../../src/fiches.rs"]
@@ -170,6 +176,10 @@ fn outils() -> Vec<Box<dyn Outil>> {
         Box::new(physique::Physique::new()),
         Box::new(vie::EcosystemeOutil::new()),
         Box::new(vie::Evolution::new()),
+        Box::new(ciel_direct::Avions::new()),
+        Box::new(ciel_direct::Aurores::new()),
+        Box::new(dinosaures::Dinosaures::new()),
+        Box::new(bourse::Bourse::new()),
         Box::new(robots::CombatRobots::new()),
         Box::new(bureau_infini::Bureau::new()),
         Box::new(agent::Agent::new()),

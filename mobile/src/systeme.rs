@@ -13,3 +13,7 @@ pub fn notifier_toujours(titre: &str, texte: &str) {
         n.push((titre.to_string(), texte.to_string()));
     }
 }
+
+pub fn notifier(titre: &str, texte: &str) {
+    notifier_toujours(titre, texte);
+}
