@@ -109,6 +109,8 @@ mod jeux_gestion;
 mod jeux_sport;
 #[path = "../../src/jeux_detente.rs"]
 mod jeux_detente;
+#[path = "../../src/monstres.rs"]
+mod monstres;
 #[path = "../../src/creatif5.rs"]
 mod creatif5;
 #[path = "../../src/monde_direct.rs"]
@@ -227,6 +229,7 @@ fn outils() -> Vec<Box<dyn Outil>> {
         Box::new(jeux_detente::ParcAttractions::new()),
         Box::new(jeux_detente::Aquarium::new()),
         Box::new(jeux_detente::Survie::new()),
+        Box::new(monstres::MonstresDessines::new()),
         Box::new(creatif5::Affiches::new()),
         Box::new(creatif5::Motifs::new()),
         Box::new(monde_direct::Webcams::new()),

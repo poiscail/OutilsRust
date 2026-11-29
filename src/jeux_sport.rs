@@ -2155,12 +2155,16 @@ mod tests {
         let avant = c.hauteur(500.0);
         c.exploser(Vec2::new(500.0, avant), 30.0, 40.0);
         assert!(c.hauteur(500.0) < avant - 20.0);
-        // l'ordi fort tombe près de sa cible
-        let mut c = Chars::new();
-        c.niveau = 2;
-        c.vent = 10.0;
-        let (a, pw) = c.viser_ordi(1);
-        let i = c.impact(c.canon(1) + Vitesse::dir(a) * 14.0, Chars::vitesse(a, pw));
-        assert!((i.x - c.chars[0].x).abs() < 120.0, "impact {i:?}, cible {}", c.chars[0].x);
+        // l'ordi fort tombe le plus souvent près de sa cible (terrain et erreur au hasard)
+        let mut pres = 0;
+        for _ in 0..10 {
+            let mut c = Chars::new();
+            c.niveau = 2;
+            c.vent = 10.0;
+            let (a, pw) = c.viser_ordi(1);
+            let i = c.impact(c.canon(1) + Vitesse::dir(a) * 14.0, Chars::vitesse(a, pw));
+            pres += ((i.x - c.chars[0].x).abs() < 120.0) as u32;
+        }
+        assert!(pres >= 7, "{pres}/10 tirs près de la cible");
     }
 }

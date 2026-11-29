@@ -86,6 +86,7 @@ mod jeux_plateau;
 mod jeux_gestion;
 mod jeux_sport;
 mod jeux_detente;
+mod monstres;
 mod creatif5;
 mod monde_direct;
 mod tableau_blanc;

@@ -312,6 +312,7 @@ pub fn tous(mc: Pilote, mesures: crate::moniteur::Lecteur) -> Vec<Box<dyn Outil>
         paresseux("🀄 Mahjong solitaire", Cat::Fun, move || Box::new(crate::jeux_detente::Mahjong::new())),
         paresseux("🎡 Parc d'attractions", Cat::Fun, move || Box::new(crate::jeux_detente::ParcAttractions::new())),
         paresseux("🐠 Aquarium", Cat::Fun, move || Box::new(crate::jeux_detente::Aquarium::new())),
+        paresseux("🖍 Monstres dessinés", Cat::Fun, move || Box::new(crate::monstres::MonstresDessines::new())),
         paresseux("🏝 Survie sur une île", Cat::Fun, move || Box::new(crate::jeux_detente::Survie::new())),
         paresseux("📜 Créateur d'affiches", Cat::Creatif, move || Box::new(crate::creatif5::Affiches::new())),
         paresseux("🔁 Motifs sans couture", Cat::Creatif, move || Box::new(crate::creatif5::Motifs::new())),

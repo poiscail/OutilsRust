@@ -61,6 +61,8 @@ mod jeux_gestion;
 mod jeux_sport;
 #[path = "../../src/jeux_detente.rs"]
 mod jeux_detente;
+#[path = "../../src/monstres.rs"]
+mod monstres;
 #[path = "../../src/creatif5.rs"]
 mod creatif5;
 #[path = "../../src/monde_direct.rs"]
@@ -270,6 +272,7 @@ pub fn catalogue() -> Vec<Fiche> {
         f(paresseux("💣 Bataille de chars", outil::Cat::Fun, || Box::new(jeux_sport::Chars::new())), "Jeux", Aucun, "Angle, force et vent : les explosions creusent le terrain."),
         f(paresseux("🎡 Parc d'attractions", outil::Cat::Fun, || Box::new(jeux_detente::ParcAttractions::new())), "Jeux", Aucun, "Allées, manèges et stands pour des visiteurs exigeants."),
         f(paresseux("🐠 Aquarium", outil::Cat::Fun, || Box::new(jeux_detente::Aquarium::new())), "Jeux", Aucun, "Nourris et soigne tes poissons : ils vivent même quand l'appli est fermée."),
+        f(paresseux("🖍 Monstres dessinés", outil::Cat::Fun, || Box::new(monstres::MonstresDessines::new())), "Jeux", Aucun, "Dessine un monstre avec le doigt : il prend vie et se bat."),
         f(paresseux("🏝 Survie sur une île", outil::Cat::Fun, || Box::new(jeux_detente::Survie::new())), "Jeux", Aucun, "Touche où aller et la case à récolter. Survis aux nuits et construis un radeau."),
         // Réflexion
         f(paresseux("🀄 Mahjong solitaire", outil::Cat::Fun, || Box::new(jeux_detente::Mahjong::new())), "Réflexion", Aucun, "Touche deux tuiles identiques et libres pour les retirer."),
