@@ -89,7 +89,7 @@ impl Table {
 // ---------------------------------------------------------------------------------------------------
 
 #[cfg(windows)]
-mod fenetres {
+pub mod fenetres {
     use image::RgbaImage;
     use std::path::PathBuf;
     use windows_sys::Win32::Foundation::{BOOL, HWND, LPARAM, RECT};

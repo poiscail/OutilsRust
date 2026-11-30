@@ -119,6 +119,16 @@ mod monde_direct;
 mod tableau_blanc;
 #[path = "../../src/apprendre2.rs"]
 mod apprendre2;
+#[path = "../../src/reve.rs"]
+mod reve;
+#[path = "../../src/course_fenetres.rs"]
+mod course_fenetres;
+#[path = "../../src/honte.rs"]
+mod honte;
+#[path = "../../src/meteo_bureau.rs"]
+mod meteo_bureau;
+#[path = "../../src/globe.rs"]
+mod globe;
 #[path = "../../src/menu.rs"]
 mod menu;
 #[path = "../../src/fiches.rs"]
@@ -232,6 +242,11 @@ fn outils() -> Vec<Box<dyn Outil>> {
         Box::new(monstres::MonstresDessines::new()),
         Box::new(creatif5::Affiches::new()),
         Box::new(creatif5::Motifs::new()),
+        Box::new(reve::PcReve::new()),
+        Box::new(course_fenetres::CourseFenetres::new()),
+        Box::new(honte::MurHonte::new()),
+        Box::new(meteo_bureau::MeteoBureau::new()),
+        Box::new(globe::Globe::new()),
         Box::new(monde_direct::Webcams::new()),
         Box::new(monde_direct::ImageEspace::new()),
         Box::new(monde_direct::Antennes::new()),
@@ -412,6 +427,13 @@ impl eframe::App for App {
                     let en = menu::en();
                     if ui.small_button(if en { "🌐 EN" } else { "🌐 FR" }).clicked() {
                         menu::changer_langue(!en);
+                    }
+                    if ui.small_button("🎲").on_hover_text(menu::t("Ouvrir un outil au hasard")).clicked() {
+                        let v: Vec<usize> = (0..self.outils.len()).filter(|k| Some(*k) != self.ouvert).collect();
+                        if !v.is_empty() {
+                            self.ouvert = Some(v[outil::hasard(v.len() as u64) as usize]);
+                            self.recherche.clear();
+                        }
                     }
                 });
             });

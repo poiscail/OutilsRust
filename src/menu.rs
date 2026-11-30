@@ -194,6 +194,7 @@ pub fn t(fr: &'static str) -> &'static str {
         "Vérifier" => "Check",
         "Aucun outil ne correspond." => "No tool matches.",
         "Aide de cet outil" => "Help for this tool",
+        "Ouvrir un outil au hasard" => "Open a random tool",
         "À quoi il sert" => "What it does",
         "Tu le trouves aussi en cherchant :" => "You also find it by searching:",
         "Le contenu des outils reste en français pour l'instant." => "Tools themselves are still in French for now.",

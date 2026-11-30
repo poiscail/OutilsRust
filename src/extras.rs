@@ -323,6 +323,12 @@ pub fn tous(mc: Pilote, mesures: crate::moniteur::Lecteur) -> Vec<Box<dyn Outil>
         paresseux("🔤 Alphabets du monde", Cat::Quotidien, move || Box::new(crate::apprendre2::Alphabets::new())),
         paresseux("🤟 Langue des signes", Cat::Quotidien, move || Box::new(crate::apprendre2::LangueDesSignes::new())),
         paresseux("🧠 Jeux de mémoire du jour", Cat::Fun, move || Box::new(crate::apprendre2::Memoire::new())),
+        paresseux("🌙 Le PC qui rêve", Cat::Creatif, move || Box::new(crate::reve::PcReve::new())),
+        paresseux("🏁 Course de fenêtres", Cat::Fun, move || Box::new(crate::course_fenetres::CourseFenetres::new())),
+        // construits tout de suite : relevés de la semaine et effet sur le bureau dès le démarrage
+        Box::new(crate::honte::MurHonte::new()),
+        Box::new(crate::meteo_bureau::MeteoBureau::new()),
+        paresseux("🌍 Petit globe", Cat::Creatif, move || Box::new(crate::globe::Globe::new())),
         paresseux("🤖 Combat de robots codés", Cat::Fun, move || Box::new(crate::robots::CombatRobots::new())),
         paresseux("🌀 Labyrinthes", Cat::Fun, move || Box::new(crate::logique::Labyrinthes::new())),
         paresseux("🎡 Roue de la fortune", Cat::Fun, move || Box::new(crate::fete::Roue::new())),

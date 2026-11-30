@@ -65,6 +65,12 @@ mod jeux_detente;
 mod monstres;
 #[path = "../../src/creatif5.rs"]
 mod creatif5;
+#[path = "../../src/reve.rs"]
+mod reve;
+#[path = "../../src/meteo_bureau.rs"]
+mod meteo_bureau;
+#[path = "../../src/globe.rs"]
+mod globe;
 #[path = "../../src/monde_direct.rs"]
 mod monde_direct;
 #[path = "../../src/tableau_blanc.rs"]
@@ -316,6 +322,9 @@ pub fn catalogue() -> Vec<Fiche> {
         f(Box::new(ludique::Des::new()), "Au quotidien", Aucun, "Dés, pile ou face, tirage au sort."),
         f(Box::new(ludique::MotsDePasse::new()), "Au quotidien", Aucun, "Mots de passe solides."),
         f(paresseux("📜 Créateur d'affiches", outil::Cat::Creatif, || Box::new(creatif5::Affiches::new())), "Au quotidien", Aucun, "Affiches pour une fête, un objet perdu, une annonce, à imprimer."),
+        f(paresseux("🌙 Le PC qui rêve", outil::Cat::Creatif, || Box::new(reve::PcReve::new())), "Au quotidien", Aucun, "Chaque nuit, une image de rêve et un petit récit tirés de tes photos, musiques et téléchargements du jour."),
+        f(paresseux("🌦 Météo sur le bureau", outil::Cat::Fun, || Box::new(meteo_bureau::MeteoBureau::new())), "Sciences", Aucun, "La vraie météo de dehors en animation : pluie, neige qui s'entasse, éclairs, feuilles au vent."),
+        f(paresseux("🌍 Petit globe", outil::Cat::Creatif, || Box::new(globe::Globe::new())), "Sciences", Aucun, "Une planète miniature à modeler avec le doigt : terres, mers, villes, saisons."),
         f(paresseux("🔁 Motifs sans couture", outil::Cat::Creatif, || Box::new(creatif5::Motifs::new())), "Au quotidien", Aucun, "Des motifs qui se répètent à l'infini, pour un fond d'écran ou du papier cadeau."),
     ]
 }
@@ -847,6 +856,13 @@ impl eframe::App for App {
                 }
                 ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                     ui.toggle_value(&mut self.clavier, RichText::new("⌨").size(22.0));
+                    if ui.add(egui::Button::new(RichText::new(ou(ui, "🎲", "?")).size(22.0))).on_hover_text("Un outil au hasard").clicked() {
+                        let v: Vec<usize> = (0..self.fiches.len()).filter(|k| Some(*k) != ouvert).collect();
+                        if !v.is_empty() {
+                            self.ouvrir(v[outil::hasard(v.len() as u64) as usize]);
+                            self.clavier = false;
+                        }
+                    }
                 });
             });
             ui.add_space(2.0);
