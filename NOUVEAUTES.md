@@ -41,6 +41,8 @@
 - 🧭 Widget enrichi : température et mémoire du PC, boutons verrouiller, pause et volume
 - 10 nouveautés venues du PC : 🤖 combat de robots codés, 🎡 roue de la fortune, 🔐 escape game, et une nouvelle rubrique 🔭 Sciences (planétarium, système solaire en 3D, simulateur de physique, écosystème, évolution en direct, aide aux maths, tableau périodique)
 - Démarrage plus rapide : ces outils ne se chargent qu'à leur première ouverture
+### Linux
+- 📄 PDF arrive sur Linux : fusionner, découper, tourner et alléger des PDF
 ### Corrections
 - Sécurité du PC : la vérification « exécution automatique des clés USB » regardait la mauvaise valeur
 - Agent : ranger le dossier Images ne crée plus de dossier « Images/Images »

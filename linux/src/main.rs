@@ -124,6 +124,21 @@ mod menu;
 #[path = "../../src/fiches.rs"]
 mod fiches;
 
+#[path = "../../src/pdf.rs"]
+mod pdf;
+/// Le seul morceau de `src/disque.rs` (Windows) dont `pdf.rs` a besoin.
+mod disque {
+    pub fn taille_lisible(o: u64) -> String {
+        let u = ["o", "Ko", "Mo", "Go", "To"];
+        let mut x = o as f64;
+        let mut i = 0;
+        while x >= 1024.0 && i < u.len() - 1 {
+            x /= 1024.0;
+            i += 1;
+        }
+        if i == 0 { format!("{o} o") } else { format!("{x:.1} {}", u[i]) }
+    }
+}
 mod capture_linux;
 mod creatif;
 mod lanceur_linux;
@@ -148,6 +163,7 @@ const ROSE: Color32 = Color32::from_rgb(255, 95, 162);
 
 fn outils() -> Vec<Box<dyn Outil>> {
     vec![
+        Box::new(pdf::OutilPdf::new()),
         // jeux (propres à Linux)
         Box::new(lanceur_linux::Lanceur::new()),
         Box::new(moniteur_linux::Moniteur::new()),
