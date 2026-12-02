@@ -1,6 +1,6 @@
 # Nouveautés d'Outils
 
-## Prochaine version
+## 0.19.0 — Salles d'arcade, de casse-têtes et de gestion, réseau de la maison, atelier photo, téléphone 0.10 et Linux 0.5
 ### Partout
 - 🎲 Bouton « outil au hasard » en haut du menu (PC, Linux et téléphone) : il t'emmène sur un outil tiré au sort
 ### Jeux
