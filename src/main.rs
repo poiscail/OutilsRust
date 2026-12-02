@@ -3,6 +3,14 @@
 mod bureau;
 mod bureau_vivant;
 mod bureau_vivant2;
+mod atelier_ia;
+mod zoo;
+mod fichiers_plus;
+mod photos_plus;
+mod reseau_maison;
+mod vie_privee;
+mod message_secret;
+mod creer_plus;
 mod capture;
 mod coeur;
 mod coffre;

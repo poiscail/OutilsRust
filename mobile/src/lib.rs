@@ -91,6 +91,10 @@ mod casse2;
 mod casse3;
 #[path = "../../src/casse4.rs"]
 mod casse4;
+#[path = "../../src/creer_plus.rs"]
+mod creer_plus;
+#[path = "../../src/message_secret.rs"]
+mod message_secret;
 #[path = "../../src/gestion1.rs"]
 mod gestion1;
 #[path = "../../src/gestion2.rs"]
@@ -365,6 +369,9 @@ pub fn catalogue() -> Vec<Fiche> {
         f(paresseux("🏗 Salle de gestion", outil::Cat::Fun, || Box::new(arcade::Arcade::gestion())), "Jeux", Aucun, "Des dizaines de petits jeux de simulation et de gestion : zoo, burgers, club de foot, colonie sur Mars, aéroport…"),
         f(paresseux("🌍 Petit globe", outil::Cat::Creatif, || Box::new(globe::Globe::new())), "Sciences", Aucun, "Une planète miniature à modeler avec le doigt : terres, mers, villes, saisons."),
         f(paresseux("🔁 Motifs sans couture", outil::Cat::Creatif, || Box::new(creatif5::Motifs::new())), "Au quotidien", Aucun, "Des motifs qui se répètent à l'infini, pour un fond d'écran ou du papier cadeau."),
+        f(paresseux("🃏 Cartes de créatures", outil::Cat::Creatif, || Box::new(creer_plus::CartesCreatures::new())), "Au quotidien", Aucun, "Invente tes créatures et leurs attaques, et fais-en des cartes à imprimer."),
+        f(paresseux("⏳ Dessin au sable", outil::Cat::Creatif, || Box::new(creer_plus::Sable::new())), "Jeux", Aucun, "Du sable de couleur qui tombe sous ton doigt, de l'eau et des murs de pierre."),
+        f(paresseux("✉ Message chiffré pour un ami", outil::Cat::Quotidien, || Box::new(message_secret::ChiffrerTexte::new())), "Au quotidien", Aucun, "Un texte illisible sauf pour qui connaît le mot de passe."),
     ]
 }
 

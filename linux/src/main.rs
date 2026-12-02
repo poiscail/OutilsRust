@@ -113,6 +113,12 @@ mod jeux_detente;
 mod monstres;
 #[path = "../../src/creatif5.rs"]
 mod creatif5;
+#[path = "../../src/creer_plus.rs"]
+mod creer_plus;
+#[path = "../../src/message_secret.rs"]
+mod message_secret;
+#[path = "../../src/atelier_ia.rs"]
+mod atelier_ia;
 #[path = "../../src/monde_direct.rs"]
 mod monde_direct;
 #[path = "../../src/tableau_blanc.rs"]
@@ -270,6 +276,11 @@ fn outils() -> Vec<Box<dyn Outil>> {
         Box::new(monstres::MonstresDessines::new()),
         Box::new(creatif5::Affiches::new()),
         Box::new(creatif5::Motifs::new()),
+        Box::new(creer_plus::CartesCreatures::new()),
+        Box::new(creer_plus::Stickers::new()),
+        Box::new(creer_plus::Sable::new()),
+        Box::new(message_secret::ChiffrerTexte::new()),
+        Box::new(atelier_ia::AtelierIa::new()),
         Box::new(reve::PcReve::new()),
         Box::new(course_fenetres::CourseFenetres::new()),
         Box::new(honte::MurHonte::new()),

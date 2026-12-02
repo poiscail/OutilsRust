@@ -75,7 +75,7 @@ pub struct Proc {
 }
 
 /// Temps processeur cumulé (100 ns) et mémoire de chaque processus.
-fn instantane() -> HashMap<u32, (String, u64, u64)> {
+pub(crate) fn instantane() -> HashMap<u32, (String, u64, u64)> {
     use windows_sys::Win32::Foundation::{CloseHandle, FILETIME};
     use windows_sys::Win32::System::Diagnostics::ToolHelp::*;
     use windows_sys::Win32::System::ProcessStatus::{K32GetProcessMemoryInfo, PROCESS_MEMORY_COUNTERS};

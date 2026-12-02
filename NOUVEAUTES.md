@@ -28,6 +28,26 @@
 - ⛰ Altimètre : altitude et dénivelé de la randonnée grâce au baromètre du téléphone
 - 🎱 Secoue ! : secoue le téléphone pour lancer les dés ou interroger la balle magique
 - 📶 Badges NFC : lis les badges et cartes NFC, et crée des badges qui ouvrent un lien, affichent un texte ou allument la lampe
+### Réseau de la maison et vie privée
+- 💬 Discussion entre PC : se parler d'une pièce à l'autre sans internet, les messages passent seulement par la box
+- 🖥 Partage d'écran entre PC : montre ton écran à un autre PC ou un téléphone de la maison, ou regarde le sien
+- 🌐 Sites : courbes de ping vers plusieurs sites, « en panne pour tout le monde ou juste pour moi ? », et le certificat (cadenas) d'un site
+- 🏠 Serveur de la maison : ta musique et tes photos de famille sur tous les téléphones de la maison, imprimer depuis le téléphone sur l'imprimante du PC, et des messages secrets qui s'effacent après lecture
+- 🐢 Pourquoi internet est lent ? : diagnostic pas à pas (Wi-Fi, box, internet, DNS, débit) et qualité du Wi-Fi heure par heure, avec les canaux des voisins
+- 🛡 Vie privée : effacer les cookies d'un seul site, qui a accès à ta webcam et ton micro, bac à sable pour ouvrir un fichier douteux, qui a allumé le PC ces 14 derniers jours, effacer les traces, adresses e-mail jetables
+- ✉ Message chiffré pour un ami : un texte illisible sauf pour qui connaît le mot de passe (PC, Linux et téléphone)
+### Fichiers et photos
+- 🖼 Atelier photo : retrouver les photos floues et les captures d'écran inutiles, éclaircir une photo sombre, enlever les yeux rouges, ajouter un filigrane (même sur plusieurs photos), faire un fond d'écran avec tes photos et le film souvenir de l'année en musique
+- 📄 PDF : remplir un formulaire PDF sans l'imprimer, et extraire toutes ses images
+- 🔎 Chercher dans les photos de documents : retrouve une facture ou un courrier pris en photo en tapant un mot qui est écrit dessus
+- 📦 Archiver les vieux fichiers : les fichiers oubliés partent sur un disque externe, vérifiés un par un
+- 🕰 Versions des fichiers : une copie datée à chaque modification de tes fichiers importants, pour revenir en arrière
+- 👁 Aperçu de n'importe quel fichier : image, texte, PDF, vidéo, musique, Word, ZIP, ou ses octets
+### IA sur ton PC
+- ✨ Atelier d'écriture IA : résumer un long texte en 5 lignes, rendre un message plus gentil, corriger un e-mail, expliquer un mot, idées de cadeaux, préparer un exposé, lettre de motivation à partir du CV (PC et Linux, sans internet)
+### Pour rire
+- 🦁 Zoo des processus : chaque programme ouvert devient un animal dans un enclos, gros s'il prend de la mémoire, rapide s'il travaille
+
 ### Découvrir
 - ✈ Avions au-dessus de chez toi : radar des avions en direct, compagnie, trajet, altitude, photo et direction où regarder. Sur téléphone : « Viser un avion », pointe-le vers le ciel pour savoir lequel c'est
 - 🌌 Aurores boréales : météo de l'espace (Kp, vent solaire), ovale d'aurore en direct, chances de ce soir chez toi avec les nuages, et alerte la nuit
@@ -42,6 +62,9 @@
 - 📜 Créateur d'affiches : fête, objet perdu, vente, annonce, en A4 prêt à imprimer
 - 🔁 Motifs sans couture : des motifs qui se répètent à l'infini, pour un fond d'écran ou du papier cadeau
 - 🖍 Tableau blanc partagé : tous les PC et téléphones de la maison dessinent en même temps
+- 🃏 Cartes de créatures : invente tes créatures, leurs attaques et leur histoire, et imprime-les en vraies cartes (PC, Linux et téléphone)
+- 🏷 Planche de stickers : tes images en stickers ronds, carrés ou détourés sur une page A4, avec le trait de découpe
+- ⏳ Dessin au sable : du sable de couleur qui tombe et s'entasse, de l'eau et des murs de pierre (PC, Linux et téléphone)
 ### Jeux
 - 🏰 Tower defense, 🚂 jeu de trains (rails et aiguillages), 🏘 petite ville à construire
 - 🛩 Simulateur d'avion en 3D et 🏎 course vue de dessus à deux (sur PC)
