@@ -2,8 +2,8 @@
 //! icônes .ico (143), icônes et couleurs de dossiers (144).
 use crate::outil::{Cat, Outil};
 use ab_glyph::{Font, FontVec, PxScale, ScaleFont};
-use eframe::egui::{self, Color32, Pos2, Rect, RichText, Sense};
-use image::{imageops, DynamicImage, Rgba, RgbaImage};
+use eframe::egui::{self, Color32, RichText, Sense};
+use image::{imageops, Rgba, RgbaImage};
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
 use crate::editeur_image::{afficher, enregistrer_sous, ouvrir_image, texture};
