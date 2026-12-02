@@ -1,6 +1,8 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 //! Outils : tous les outils dans un seul programme.
 mod bureau;
+mod bureau_vivant;
+mod bureau_vivant2;
 mod capture;
 mod coeur;
 mod coffre;

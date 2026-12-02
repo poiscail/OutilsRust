@@ -21,11 +21,13 @@ pub struct Reglages {
     pub secondes_image: u32,
     pub aleatoire: bool,
     pub dossier_fonds: PathBuf, // écrit par Outils (l'économiseur tourne depuis une copie ailleurs)
+    /// 0 : les fonds, 1 : pluie de lettres vertes, 2 : aquarium, 3 : feu de camp
+    pub scene: u8,
 }
 
 impl Default for Reglages {
     fn default() -> Self {
-        Reglages { actif: false, minutes: 10, horloge: true, secondes_image: 30, aleatoire: true, dossier_fonds: PathBuf::new() }
+        Reglages { actif: false, minutes: 10, horloge: true, secondes_image: 30, aleatoire: true, dossier_fonds: PathBuf::new(), scene: 0 }
     }
 }
 
@@ -122,7 +124,11 @@ impl eframe::App for Ecran {
             self.theme.choisir_image(Some(self.images[self.index].clone()));
             self.change = Instant::now();
         }
-        self.theme.peindre(ctx);
+        if self.r.scene == 0 {
+            self.theme.peindre(ctx);
+        } else {
+            scene(ctx, self.r.scene, self.debut.elapsed().as_secs_f32());
+        }
         ctx.set_cursor_icon(egui::CursorIcon::None);
         if self.r.horloge {
             let (h, d) = horloge(maintenant_utc(), decalage());
@@ -150,6 +156,124 @@ impl eframe::App for Ecran {
         }
         ctx.request_repaint_after(Duration::from_millis(33));
     }
+}
+
+/// Petit hasard fixe (même résultat pour les mêmes nombres) : les scènes n'ont pas d'état à garder.
+fn h(a: u32, b: u32) -> f32 {
+    let mut x = a.wrapping_mul(0x9E37_79B9) ^ b.wrapping_mul(0x85EB_CA6B);
+    x ^= x >> 15;
+    x = x.wrapping_mul(0x2C1B_3C6D);
+    x ^= x >> 12;
+    (x % 10_000) as f32 / 10_000.0
+}
+
+/// Scènes animées dessinées à la volée : pluie de lettres (1), aquarium (2), feu de camp (3).
+fn scene(ctx: &egui::Context, n: u8, t: f32) {
+    use egui::{pos2, vec2, Align2, FontId, Rect, Shape, Stroke};
+    let e = ctx.screen_rect();
+    let p = ctx.layer_painter(egui::LayerId::background());
+    let (l, ht) = (e.width(), e.height());
+    match n {
+        1 => {
+            p.rect_filled(e, 0.0, Color32::BLACK);
+            let lettres: Vec<char> = "アイウエオカキクケコサシスセソタチツテトナニヌネノ0123456789ABCDEFXYZ".chars().collect();
+            let pas = 20.0;
+            let colonnes = (l / pas) as u32 + 1;
+            let lignes = (ht / pas) as u32 + 1;
+            for c in 0..colonnes {
+                let vitesse = 6.0 + h(c, 1) * 14.0;
+                let longueur = 8 + (h(c, 2) * 22.0) as u32;
+                let tete = ((t * vitesse + h(c, 3) * 200.0) as u32) % (lignes + longueur + 10);
+                for k in 0..longueur {
+                    let Some(ligne) = tete.checked_sub(k) else { break };
+                    if ligne >= lignes {
+                        continue;
+                    }
+                    let ch = lettres[(h(c * 131 + ligne, (t * 3.0) as u32 / (1 + k % 3)) * lettres.len() as f32) as usize % lettres.len()];
+                    let c32 = if k == 0 { Color32::from_rgb(220, 255, 220) } else { Color32::from_rgba_unmultiplied(40, 230, 90, (255.0 * (1.0 - k as f32 / longueur as f32)) as u8) };
+                    p.text(pos2(e.left() + c as f32 * pas, e.top() + ligne as f32 * pas), Align2::LEFT_TOP, ch, FontId::monospace(17.0), c32);
+                }
+            }
+        }
+        2 => {
+            for k in 0..20 {
+                let y0 = e.top() + ht * k as f32 / 20.0;
+                let f = k as f32 / 20.0;
+                p.rect_filled(Rect::from_min_size(pos2(e.left(), y0), vec2(l, ht / 20.0 + 1.0)), 0.0, Color32::from_rgb((20.0 + 10.0 * (1.0 - f)) as u8, (110.0 - 70.0 * f) as u8, (190.0 - 90.0 * f) as u8));
+            }
+            // rayons de lumière
+            for k in 0..5 {
+                let x = e.left() + l * (0.1 + 0.2 * k as f32) + (t * 0.3 + k as f32).sin() * 40.0;
+                p.add(Shape::convex_polygon(vec![pos2(x, e.top()), pos2(x + 60.0, e.top()), pos2(x + 160.0, e.bottom()), pos2(x + 40.0, e.bottom())], Color32::from_white_alpha(10), Stroke::NONE));
+            }
+            p.rect_filled(Rect::from_min_max(pos2(e.left(), e.bottom() - 70.0), e.max), 0.0, Color32::from_rgb(200, 180, 120));
+            for k in 0..30 {
+                let x = e.left() + l * h(k, 9);
+                let base = pos2(x, e.bottom() - 60.0);
+                let mut pts = vec![base];
+                for s in 1..8 {
+                    pts.push(pos2(x + (t * 1.2 + s as f32 * 0.6 + k as f32).sin() * s as f32 * 3.0, base.y - s as f32 * (20.0 + h(k, 4) * 20.0)));
+                }
+                p.add(Shape::line(pts, Stroke::new(5.0_f32, Color32::from_rgb(40, 140 + (h(k, 5) * 60.0) as u8, 70))));
+            }
+            for k in 0..14u32 {
+                let vitesse = 30.0 + h(k, 1) * 80.0;
+                let sens = if h(k, 2) < 0.5 { 1.0 } else { -1.0 };
+                let largeur = l + 300.0;
+                let x = e.left() - 150.0 + ((t * vitesse + h(k, 3) * largeur) % largeur);
+                let x = if sens > 0.0 { x } else { e.right() + e.left() - x };
+                let y = e.top() + ht * (0.15 + 0.6 * h(k, 4)) + (t * 0.8 + k as f32).sin() * 20.0;
+                let taille = 14.0 + h(k, 5) * 26.0;
+                let c = [Color32::from_rgb(255, 140, 40), Color32::from_rgb(250, 220, 60), Color32::from_rgb(90, 200, 250), Color32::from_rgb(240, 90, 150), Color32::from_rgb(160, 240, 120)][k as usize % 5];
+                let queue = (t * 8.0 + k as f32).sin() * taille * 0.2;
+                p.add(Shape::convex_polygon(vec![pos2(x - sens * taille * 0.9, y), pos2(x - sens * taille * 1.6, y - taille * 0.5 + queue), pos2(x - sens * taille * 1.6, y + taille * 0.5 + queue)], c, Stroke::NONE));
+                p.add(Shape::ellipse_filled(pos2(x, y), vec2(taille, taille * 0.55), c));
+                p.circle_filled(pos2(x + sens * taille * 0.55, y - taille * 0.12), taille * 0.12, Color32::WHITE);
+                p.circle_filled(pos2(x + sens * taille * 0.6, y - taille * 0.12), taille * 0.06, Color32::BLACK);
+            }
+            for k in 0..40u32 {
+                let x = e.left() + l * h(k, 7) + (t * 2.0 + k as f32).sin() * 6.0;
+                let y = e.bottom() - ((t * (40.0 + h(k, 8) * 60.0) + h(k, 6) * ht) % ht);
+                p.circle_stroke(pos2(x, y), 2.0 + h(k, 10) * 5.0, Stroke::new(1.5_f32, Color32::from_white_alpha(120)));
+            }
+        }
+        _ => {
+            p.rect_filled(e, 0.0, Color32::from_rgb(8, 10, 25));
+            for k in 0..150u32 {
+                let a = (0.5 + 0.5 * (t * (1.0 + h(k, 3) * 3.0) + k as f32).sin()) * 200.0;
+                p.circle_filled(pos2(e.left() + l * h(k, 1), e.top() + ht * 0.6 * h(k, 2)), 1.2, Color32::from_white_alpha(a as u8));
+            }
+            let sol = e.bottom() - ht * 0.18;
+            p.rect_filled(Rect::from_min_max(pos2(e.left(), sol), e.max), 0.0, Color32::from_rgb(20, 25, 20));
+            let c = pos2(e.center().x, sol + 10.0);
+            // lueur au sol
+            for r in (1..12).rev() {
+                p.add(Shape::ellipse_filled(c, vec2(r as f32 * 40.0, r as f32 * 9.0), Color32::from_rgba_unmultiplied(255, 120, 30, 6)));
+            }
+            // bûches
+            for (dx, a) in [(-60.0f32, 0.25f32), (60.0, -0.25)] {
+                let d = vec2(a.cos(), a.sin()) * 90.0;
+                p.line_segment([c + vec2(dx, 0.0) - d, c + vec2(dx, 0.0) + d], Stroke::new(22.0_f32, Color32::from_rgb(90, 55, 30)));
+            }
+            // flammes : des boules qui montent, rétrécissent et passent du jaune au rouge
+            for k in 0..90u32 {
+                let vie = (t * (0.9 + h(k, 1) * 0.6) + h(k, 2)) % 1.0;
+                let x = c.x + (h(k, 3) - 0.5) * 120.0 * (1.0 - vie) + (t * 6.0 + k as f32).sin() * 10.0 * vie;
+                let y = c.y - 20.0 - vie * (180.0 + h(k, 4) * 80.0);
+                let r = (1.0 - vie) * (18.0 + h(k, 5) * 16.0);
+                let col = Color32::from_rgba_unmultiplied(255, (230.0 * (1.0 - vie)) as u8, (60.0 * (1.0 - vie * 2.0).max(0.0)) as u8, (200.0 * (1.0 - vie)) as u8);
+                p.circle_filled(pos2(x, y), r, col);
+            }
+            // étincelles
+            for k in 0..25u32 {
+                let vie = (t * (0.4 + h(k, 6) * 0.4) + h(k, 7)) % 1.0;
+                let x = c.x + (h(k, 8) - 0.5) * 80.0 + (t * 2.0 + k as f32).sin() * 30.0 * vie;
+                let y = c.y - 40.0 - vie * ht * 0.5;
+                p.circle_filled(pos2(x, y), 1.8, Color32::from_rgba_unmultiplied(255, 200, 90, (255.0 * (1.0 - vie)) as u8));
+            }
+        }
+    }
+    ctx.request_repaint();
 }
 
 /// Point d'entrée quand Windows lance Outils.scr /s (ou « Aperçu »).
@@ -202,6 +326,12 @@ impl Economiseur {
             ui.label("Après");
             ui.add(egui::DragValue::new(&mut self.r.minutes).range(1..=240).suffix(" min"));
             ui.label("sans toucher au PC");
+        });
+        ui.horizontal_wrapped(|ui| {
+            ui.label("Montrer :");
+            for (k, n) in ["🖼 Mes fonds", "💚 Pluie de lettres", "🐠 Aquarium", "🔥 Feu de camp"].iter().enumerate() {
+                ui.selectable_value(&mut self.r.scene, k as u8, *n);
+            }
         });
         ui.checkbox(&mut self.r.horloge, "Afficher l'heure et la date");
         ui.horizontal(|ui| {

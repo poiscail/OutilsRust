@@ -122,6 +122,7 @@ mod secu_tel;
 mod scanner_tel;
 mod son;
 mod capteurs_tel;
+mod capteurs_tel2;
 mod commun;
 mod creatif;
 mod fichiers_tel;
@@ -271,6 +272,10 @@ pub fn catalogue() -> Vec<Fiche> {
         f(Box::new(capteurs_tel::Boussole::new()), "Téléphone", Aucun, "Boussole et niveau à bulle."),
         f(Box::new(capteurs_tel::Sonometre::new()), "Téléphone", Aucun, "Niveau de bruit autour de toi."),
         f(Box::new(capteurs_tel::Sport::new()), "Téléphone", Aucun, "Podomètre, chrono à tours et fractionné."),
+        f(Box::new(capteurs_tel2::Rapporteur::new()), "Téléphone", Aucun, "Pour accrocher un cadre bien droit, et mesurer un angle en posant le téléphone."),
+        f(Box::new(capteurs_tel2::BoussoleLieu::new()), "Téléphone", Aucun, "Une flèche vers La Mecque, chez toi ou n'importe quel lieu, avec la distance."),
+        f(Box::new(capteurs_tel2::Altimetre::new()), "Téléphone", Aucun, "Altitude et dénivelé de la randonnée grâce au baromètre du téléphone."),
+        f(Box::new(capteurs_tel2::BadgesNfc::new()), "Téléphone", Aucun, "Lire les badges NFC, et en créer qui ouvrent un lien ou allument la lampe."),
         // Jeux
         f(Box::new(jeux_tel::Labyrinthe::new()), "Jeux", Aucun, "Incline le téléphone pour guider la bille."),
         f(Box::new(jeux_tel::FaceAFace::new()), "Jeux", Aucun, "À deux sur le même écran : réflexes et air hockey."),
@@ -287,6 +292,7 @@ pub fn catalogue() -> Vec<Fiche> {
         f(Box::new(minijeux3::Reseau::new()), "Jeux", Aucun, "4 en ligne et morpion contre un PC ou un téléphone du même Wi-Fi."),
         f(Box::new(minijeux3::Clicker::new()), "Jeux", Aucun, "Tape sur le dango !"),
         f(Box::new(ludique::Reflexes::new()), "Jeux", Aucun, "Touche l'écran dès que la couleur change."),
+        f(Box::new(capteurs_tel2::Secoue::new()), "Jeux", Aucun, "Secoue le téléphone pour lancer les dés ou interroger la balle magique."),
         f(paresseux("⚔ Donjon du ménage", outil::Cat::Fun, || Box::new(sans_dossiers::DonjonTel(donjon::Donjon::new()))), "Téléphone", Aucun, "Les fichiers inutiles du téléphone (doublons, vieux APK, téléchargements ratés, dossiers vides…) deviennent des monstres. Les vaincre les met dans la corbeille d'Outils."),
         f(paresseux("🤖 Combat de robots codés", outil::Cat::Fun, || Box::new(robots::CombatRobots::new())), "Jeux", Aucun, "Programme ton robot avec des règles « Si… alors… » et fais-le combattre. Partage-le avec un code."),
         f(paresseux("🎡 Roue de la fortune", outil::Cat::Fun, || Box::new(fete::Roue::new())), "Jeux", Aucun, "Une roue à faire tourner : qui fait la vaisselle, quel jeu, quel film…"),

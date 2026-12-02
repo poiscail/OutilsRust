@@ -15,6 +15,19 @@
 - 🌦 Météo sur le bureau : la vraie météo de dehors tombe sur ton écran (pluie, neige qui s'entasse en bas, éclairs, feuilles au vent, brouillard) et les clics passent à travers
 - 📡 Radar Bluetooth : les appareils Bluetooth autour de toi (écouteurs, montres, téléphones, télés…) deviennent des vaisseaux sur un radar, avec la distance et « tu chauffes » quand tu t'approches (PC, Linux et téléphone)
 - 🌍 Petit globe : une planète miniature à modeler, avec mers, montagnes, villes qui s'allument la nuit et saisons qui tournent
+- 🪄 Bureau vivant : icônes couvertes de feuilles en automne (neige en hiver, fleurs au printemps), fond d'écran qui prend les couleurs de l'heure, un fond différent par bureau virtuel, poisson dans la barre des tâches qui nage quand le PC travaille, fenêtres qui grelottent quand personne n'y touche, barre des tâches arc-en-ciel, fenêtres d'arrière-plan transparentes, Ctrl+Alt+M pour couper le micro partout, miaou quand une clé USB arrive, alerte pile faible de la souris ou du casque, et un double-clic sur le bureau pour cacher les icônes
+- ⌨ Raccourcis : stats et jeu : apprends les raccourcis clavier en jouant, et vois ceux que tu utilises le plus
+- 🖱 Mon curseur de souris : dessine ton curseur en pixels et utilise-le dans Windows
+- 🧮 Calculette flottante : une mini-calculatrice toujours devant les autres fenêtres
+- 🪟 Fenêtres perdues : retrouve les fenêtres parties hors de l'écran et ramène-les au centre
+- 🔊 Thème sonore de Windows : les bips de Windows en version rétro 8 bits, spatiale ou en clochettes
+- 🌌 Économiseur d'écran : trois nouvelles scènes animées, pluie de lettres vertes, aquarium et feu de camp
+### Téléphone
+- 📐 Niveau de cadre et rapporteur : pour accrocher un cadre bien droit et mesurer un angle
+- 🕋 Boussole vers un lieu : une flèche vers La Mecque, chez toi ou n'importe quel lieu, avec la distance
+- ⛰ Altimètre : altitude et dénivelé de la randonnée grâce au baromètre du téléphone
+- 🎱 Secoue ! : secoue le téléphone pour lancer les dés ou interroger la balle magique
+- 📶 Badges NFC : lis les badges et cartes NFC, et crée des badges qui ouvrent un lien, affichent un texte ou allument la lampe
 ### Découvrir
 - ✈ Avions au-dessus de chez toi : radar des avions en direct, compagnie, trajet, altitude, photo et direction où regarder. Sur téléphone : « Viser un avion », pointe-le vers le ciel pour savoir lequel c'est
 - 🌌 Aurores boréales : météo de l'espace (Kp, vent solaire), ovale d'aurore en direct, chances de ce soir chez toi avec les nuages, et alerte la nuit
