@@ -141,6 +141,14 @@ mod arcade2;
 mod arcade3;
 #[path = "../../src/arcade4.rs"]
 mod arcade4;
+#[path = "../../src/casse1.rs"]
+mod casse1;
+#[path = "../../src/casse2.rs"]
+mod casse2;
+#[path = "../../src/casse3.rs"]
+mod casse3;
+#[path = "../../src/casse4.rs"]
+mod casse4;
 #[path = "../../src/menu.rs"]
 mod menu;
 #[path = "../../src/fiches.rs"]
@@ -261,6 +269,7 @@ fn outils() -> Vec<Box<dyn Outil>> {
         Box::new(globe::Globe::new()),
         Box::new(radar_bt::RadarBt::new()),
         Box::new(arcade::Arcade::new()),
+        Box::new(arcade::Arcade::casse_tetes()),
         Box::new(monde_direct::Webcams::new()),
         Box::new(monde_direct::ImageEspace::new()),
         Box::new(monde_direct::Antennes::new()),

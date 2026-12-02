@@ -16,7 +16,7 @@ const VERT: Color32 = Color32::from_rgb(110, 200, 120);
 const OR: Color32 = Color32::from_rgb(250, 210, 90);
 
 const DICO: &str = include_str!("donnees/mots.txt");
-const COURANTS: &str = include_str!("donnees/mots_courants.txt");
+pub const COURANTS: &str = include_str!("donnees/mots_courants.txt");
 
 fn h(n: usize) -> usize {
     hasard(n as u64) as usize

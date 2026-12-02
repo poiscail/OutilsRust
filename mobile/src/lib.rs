@@ -83,6 +83,14 @@ mod arcade2;
 mod arcade3;
 #[path = "../../src/arcade4.rs"]
 mod arcade4;
+#[path = "../../src/casse1.rs"]
+mod casse1;
+#[path = "../../src/casse2.rs"]
+mod casse2;
+#[path = "../../src/casse3.rs"]
+mod casse3;
+#[path = "../../src/casse4.rs"]
+mod casse4;
 mod radar_tel;
 #[path = "../../src/monde_direct.rs"]
 mod monde_direct;
@@ -339,6 +347,7 @@ pub fn catalogue() -> Vec<Fiche> {
         f(paresseux("🌦 Météo sur le bureau", outil::Cat::Fun, || Box::new(meteo_bureau::MeteoBureau::new())), "Sciences", Aucun, "La vraie météo de dehors en animation : pluie, neige qui s'entasse, éclairs, feuilles au vent."),
         f(paresseux("📡 Radar Bluetooth", outil::Cat::Reseau, || Box::new(radar_tel::RadarTel::new())), "Téléphone", Aucun, "Les appareils Bluetooth autour de toi sur un radar. Marche : si le signal monte, tu chauffes (pratique pour des écouteurs perdus)."),
         f(paresseux("🕹 Salle d'arcade", outil::Cat::Fun, || Box::new(arcade::Arcade::new())), "Jeux", Aucun, "Des dizaines de petits jeux d'action, avec des boutons à l'écran."),
+        f(paresseux("🧩 Salle des casse-têtes", outil::Cat::Fun, || Box::new(arcade::Arcade::casse_tetes())), "Réflexion", Aucun, "Des dizaines de casse-têtes et jeux de réflexion : tuyaux, kakuro, ponts, tangram, pentominos, dominos…"),
         f(paresseux("🌍 Petit globe", outil::Cat::Creatif, || Box::new(globe::Globe::new())), "Sciences", Aucun, "Une planète miniature à modeler avec le doigt : terres, mers, villes, saisons."),
         f(paresseux("🔁 Motifs sans couture", outil::Cat::Creatif, || Box::new(creatif5::Motifs::new())), "Au quotidien", Aucun, "Des motifs qui se répètent à l'infini, pour un fond d'écran ou du papier cadeau."),
     ]

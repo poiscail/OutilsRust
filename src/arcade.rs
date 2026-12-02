@@ -93,6 +93,12 @@ pub struct Entree {
     pub touches: Vec<Key>,
     /// Touches en plus tenues.
     pub tenues: Vec<Key>,
+    /// Lettres et chiffres tapés pendant cette image.
+    pub texte: String,
+    /// Clic droit dans la scène.
+    pub clic_droit: bool,
+    /// Effacer (retour arrière ou Suppr).
+    pub efface: bool,
 }
 
 impl Entree {
@@ -101,6 +107,26 @@ impl Entree {
     }
     pub fn appuie(&self, k: Key) -> bool {
         self.touches.contains(&k)
+    }
+    /// Premier chiffre tapé (1 à 9, ou 0).
+    pub fn chiffre(&self) -> Option<u8> {
+        self.texte.chars().find_map(|c| c.to_digit(10)).map(|d| d as u8)
+    }
+    /// Première lettre tapée, en majuscule et sans accent.
+    pub fn lettre(&self) -> Option<char> {
+        self.texte.chars().find(|c| c.is_alphabetic()).map(|c| sans_accent(c).to_ascii_uppercase())
+    }
+}
+
+pub fn sans_accent(c: char) -> char {
+    match c {
+        'à' | 'â' | 'ä' | 'À' | 'Â' | 'Ä' => 'a',
+        'é' | 'è' | 'ê' | 'ë' | 'É' | 'È' | 'Ê' | 'Ë' => 'e',
+        'î' | 'ï' | 'Î' | 'Ï' => 'i',
+        'ô' | 'ö' | 'Ô' | 'Ö' => 'o',
+        'ù' | 'û' | 'ü' | 'Ù' | 'Û' | 'Ü' => 'u',
+        'ç' | 'Ç' => 'c',
+        _ => c,
     }
 }
 
@@ -210,6 +236,14 @@ pub struct Def {
     pub creer: fn() -> Box<dyn Jeu>,
 }
 
+fn catalogue_casse_tetes() -> Vec<Def> {
+    let mut v = crate::casse1::liste();
+    v.extend(crate::casse2::liste());
+    v.extend(crate::casse3::liste());
+    v.extend(crate::casse4::liste());
+    v
+}
+
 fn catalogue() -> Vec<Def> {
     let mut v = crate::arcade1::liste();
     v.extend(crate::arcade2::liste());
@@ -221,6 +255,8 @@ fn catalogue() -> Vec<Def> {
 // ---------------- L'outil ----------------
 
 pub struct Arcade {
+    titre: &'static str,
+    cle: &'static str,
     jeux: Vec<Def>,
     choisi: Option<usize>,
     jeu: Option<Box<dyn Jeu>>,
@@ -235,20 +271,31 @@ pub struct Arcade {
 
 impl Arcade {
     pub fn new() -> Self {
+        Self::avec("🕹 Salle d'arcade", "arcade", catalogue())
+    }
+
+    /// Les casse-têtes et jeux de réflexion (idées 237 à 282), dans le même cadre.
+    pub fn casse_tetes() -> Self {
+        Self::avec("🧩 Salle des casse-têtes", "casse_tetes", catalogue_casse_tetes())
+    }
+
+    fn avec(titre: &'static str, cle: &'static str, jeux: Vec<Def>) -> Self {
         let mut a = Arcade {
-            jeux: catalogue(),
+            titre,
+            cle,
+            jeux,
             choisi: None,
             jeu: None,
-            records: charger("arcade"),
+            records: charger(cle),
             pause: false,
             dernier: Instant::now(),
             cherche: String::new(),
-            boutons: cfg!(target_os = "android"),
+            boutons: cfg!(target_os = "android") && cle == "arcade",
             tactile: Manette::default(),
             note: false,
         };
         // pour les captures : OUTILS_ARCADE=<numéro> ouvre directement un jeu
-        if let Some(k) = std::env::var("OUTILS_ARCADE").ok().and_then(|x| x.parse::<usize>().ok()) {
+        if let Some(k) = std::env::var(if cle == "arcade" { "OUTILS_ARCADE" } else { "OUTILS_CASSE" }).ok().and_then(|x| x.parse::<usize>().ok()) {
             if k < a.jeux.len() {
                 a.lancer(k);
             }
@@ -270,20 +317,24 @@ impl Arcade {
         let s = j.score();
         if s > *self.records.get(&nom).unwrap_or(&0) {
             self.records.insert(nom, s);
-            enregistrer("arcade", &self.records);
+            enregistrer(self.cle, &self.records);
         }
     }
 
     fn menu(&mut self, ui: &mut egui::Ui) {
         ui.horizontal(|ui| {
-            ui.label(RichText::new(format!("🕹 {} jeux d'arcade", self.jeux.len())).strong().size(18.0));
+            ui.label(RichText::new(format!("{} · {} jeux", self.titre, self.jeux.len())).strong().size(18.0));
             ui.add(egui::TextEdit::singleline(&mut self.cherche).hint_text("🔎 chercher un jeu").desired_width(180.0));
             if ui.button("🎲 Au hasard").clicked() {
                 let k = hasard(self.jeux.len() as u64) as usize;
                 self.lancer(k);
             }
         });
-        ui.weak("Seul : flèches ou ZQSD et Espace. À deux : ZQSD + Espace contre flèches + Entrée. Records gardés.");
+        if self.cle == "arcade" {
+            ui.weak("Seul : flèches ou ZQSD et Espace. À deux : ZQSD + Espace contre flèches + Entrée. Records gardés.");
+        } else {
+            ui.weak("Tout se joue à la souris (ou au doigt), parfois avec le clavier pour écrire. Records gardés.");
+        }
         ui.add_space(6.0);
         let cherche = self.cherche.to_lowercase();
         let mut lance = None;
@@ -317,7 +368,7 @@ const LETTRES: [Key; 17] = [Key::T, Key::A, Key::E, Key::R, Key::F, Key::G, Key:
 
 impl Outil for Arcade {
     fn nom(&self) -> &'static str {
-        "🕹 Salle d'arcade"
+        self.titre
     }
     fn cat(&self) -> Cat {
         Cat::Fun
@@ -377,6 +428,14 @@ impl Outil for Arcade {
             e.clic = dedans && i.pointer.primary_pressed();
             e.tenu = i.pointer.primary_down() && (dedans || rep.dragged());
             e.lache = i.pointer.primary_released();
+            e.clic_droit = dedans && i.pointer.secondary_pressed();
+            for ev in &i.events {
+                match ev {
+                    egui::Event::Text(t) => e.texte.push_str(t),
+                    egui::Event::Key { key: Key::Backspace | Key::Delete, pressed: true, .. } => e.efface = true,
+                    _ => {}
+                }
+            }
             for t in LETTRES {
                 if i.key_pressed(t) {
                     e.touches.push(t);
@@ -385,7 +444,7 @@ impl Outil for Arcade {
                     e.tenues.push(t);
                 }
             }
-            if i.key_pressed(Key::P) || i.key_pressed(Key::Escape) {
+            if (self.cle == "arcade" && i.key_pressed(Key::P)) || i.key_pressed(Key::Escape) {
                 self.pause = !self.pause;
             }
         });
@@ -449,7 +508,9 @@ mod tests {
     fn tous_les_jeux_tournent() {
         let ctx = egui::Context::default();
         assert_eq!(catalogue().len(), 49);
-        for d in catalogue() {
+        let mut tous = catalogue();
+        tous.extend(catalogue_casse_tetes());
+        for d in tous {
             let mut j = (d.creer)();
             for image in 0..2400 {
                 let mut e = Entree::default();
