@@ -10,11 +10,11 @@ use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
 fn telechargements() -> PathBuf {
-    if cfg!(target_os = "android") {
-        return PathBuf::from("/storage/emulated/0/Download");
-    }
-    let maison = std::env::var("USERPROFILE").or_else(|_| std::env::var("HOME")).unwrap_or_default();
-    PathBuf::from(maison).join("Downloads")
+    #[cfg(target_os = "android")]
+    let d = crate::commun::dossier_outils(); // Download/Outils, ou le dossier de l'appli sans l'accès aux fichiers
+    #[cfg(not(target_os = "android"))]
+    let d = PathBuf::from(std::env::var("USERPROFILE").or_else(|_| std::env::var("HOME")).unwrap_or_default()).join("Downloads");
+    d
 }
 
 fn taille(o: u64) -> String {

@@ -40,6 +40,7 @@
 - ⚔ Donjon du ménage sur le téléphone : doublons, vieux APK, téléchargements ratés, dossiers vides
 - 🧭 Widget enrichi : température et mémoire du PC, boutons verrouiller, pause et volume
 - 10 nouveautés venues du PC : 🤖 combat de robots codés, 🎡 roue de la fortune, 🔐 escape game, et une nouvelle rubrique 🔭 Sciences (planétarium, système solaire en 3D, simulateur de physique, écosystème, évolution en direct, aide aux maths, tableau périodique)
+- ⏬ Gestionnaire de téléchargements sur le téléphone : colle un lien, pause et reprise, rangé dans Téléchargements/Outils
 - Démarrage plus rapide : ces outils ne se chargent qu'à leur première ouverture
 ### Linux
 - Quatre outils du PC arrivent sur Linux : 📄 PDF (fusionner, découper, tourner, alléger), 🔁 Convertisseur (images, vidéos et sons, avec le ffmpeg du système), 🖌 Éditeur d'images (recadrer, luminosité, netteté, texte) et ⏬ Gestionnaire de téléchargements (pause et reprise)
