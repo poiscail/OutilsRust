@@ -359,6 +359,29 @@ pub struct Echecs {
     compte: bool,
 }
 
+/// Position de départ des échecs 960 (Fischer) : fous sur deux couleurs, roi entre les tours. Sans roque.
+pub fn position_960() -> Position {
+    let mut fond = [0i8; 8];
+    fond[(hasard(4) * 2) as usize] = 3;
+    fond[(hasard(4) * 2 + 1) as usize] = 3;
+    let libres = |fond: &[i8; 8]| (0..8).filter(|k| fond[*k] == 0).collect::<Vec<usize>>();
+    for piece in [5, 2, 2] {
+        let l = libres(&fond);
+        fond[l[hasard(l.len() as u64) as usize]] = piece;
+    }
+    let l = libres(&fond);
+    fond[l[0]] = 4;
+    fond[l[1]] = 6;
+    fond[l[2]] = 4;
+    let mut pos = Position::default();
+    for c in 0..8 {
+        pos.p[c] = -fond[c];
+        pos.p[56 + c] = fond[c];
+    }
+    pos.roques = [false; 4];
+    pos
+}
+
 impl Echecs {
     pub fn new() -> Self {
         Echecs { pos: Position::default(), historique: vec![], choisie: None, niveau: 2, blancs: true, reflexion: Arc::default(), dernier: None, glyphes: Glyphes::default(), victoires: charger::<Option<u32>>("echecs_victoires").unwrap_or(0), compte: false }
@@ -418,6 +441,9 @@ impl Outil for Echecs {
             }
             if ui.button("Nouvelle partie").clicked() {
                 *self = Echecs { blancs: self.blancs, niveau: self.niveau, victoires: self.victoires, ..Echecs::new() };
+            }
+            if ui.button("🎲 Partie 960").on_hover_text("Échecs aléatoires : les pièces du fond sont mélangées (fous sur deux couleurs, roi entre les tours). Pas de roque.").clicked() {
+                *self = Echecs { blancs: self.blancs, niveau: self.niveau, victoires: self.victoires, pos: position_960(), ..Echecs::new() };
             }
             if ui.add_enabled(!reflechit && self.historique.len() >= 2, egui::Button::new("↩ Annuler mon coup")).clicked() {
                 self.historique.pop();

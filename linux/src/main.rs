@@ -113,12 +113,56 @@ mod jeux_detente;
 mod monstres;
 #[path = "../../src/creatif5.rs"]
 mod creatif5;
+#[path = "../../src/creer_plus.rs"]
+mod creer_plus;
+#[path = "../../src/message_secret.rs"]
+mod message_secret;
+#[path = "../../src/atelier_ia.rs"]
+mod atelier_ia;
 #[path = "../../src/monde_direct.rs"]
 mod monde_direct;
 #[path = "../../src/tableau_blanc.rs"]
 mod tableau_blanc;
 #[path = "../../src/apprendre2.rs"]
 mod apprendre2;
+#[path = "../../src/reve.rs"]
+mod reve;
+#[path = "../../src/course_fenetres.rs"]
+mod course_fenetres;
+#[path = "../../src/honte.rs"]
+mod honte;
+#[path = "../../src/meteo_bureau.rs"]
+mod meteo_bureau;
+#[path = "../../src/globe.rs"]
+mod globe;
+#[path = "../../src/radar_bt.rs"]
+mod radar_bt;
+#[path = "../../src/arcade.rs"]
+mod arcade;
+#[path = "../../src/arcade1.rs"]
+mod arcade1;
+#[path = "../../src/arcade2.rs"]
+mod arcade2;
+#[path = "../../src/arcade3.rs"]
+mod arcade3;
+#[path = "../../src/arcade4.rs"]
+mod arcade4;
+#[path = "../../src/casse1.rs"]
+mod casse1;
+#[path = "../../src/casse2.rs"]
+mod casse2;
+#[path = "../../src/casse3.rs"]
+mod casse3;
+#[path = "../../src/casse4.rs"]
+mod casse4;
+#[path = "../../src/gestion1.rs"]
+mod gestion1;
+#[path = "../../src/gestion2.rs"]
+mod gestion2;
+#[path = "../../src/gestion3.rs"]
+mod gestion3;
+#[path = "../../src/gestion4.rs"]
+mod gestion4;
 #[path = "../../src/menu.rs"]
 mod menu;
 #[path = "../../src/fiches.rs"]
@@ -232,6 +276,20 @@ fn outils() -> Vec<Box<dyn Outil>> {
         Box::new(monstres::MonstresDessines::new()),
         Box::new(creatif5::Affiches::new()),
         Box::new(creatif5::Motifs::new()),
+        Box::new(creer_plus::CartesCreatures::new()),
+        Box::new(creer_plus::Stickers::new()),
+        Box::new(creer_plus::Sable::new()),
+        Box::new(message_secret::ChiffrerTexte::new()),
+        Box::new(atelier_ia::AtelierIa::new()),
+        Box::new(reve::PcReve::new()),
+        Box::new(course_fenetres::CourseFenetres::new()),
+        Box::new(honte::MurHonte::new()),
+        Box::new(meteo_bureau::MeteoBureau::new()),
+        Box::new(globe::Globe::new()),
+        Box::new(radar_bt::RadarBt::new()),
+        Box::new(arcade::Arcade::new()),
+        Box::new(arcade::Arcade::casse_tetes()),
+        Box::new(arcade::Arcade::gestion()),
         Box::new(monde_direct::Webcams::new()),
         Box::new(monde_direct::ImageEspace::new()),
         Box::new(monde_direct::Antennes::new()),
@@ -412,6 +470,13 @@ impl eframe::App for App {
                     let en = menu::en();
                     if ui.small_button(if en { "🌐 EN" } else { "🌐 FR" }).clicked() {
                         menu::changer_langue(!en);
+                    }
+                    if ui.small_button("🎲").on_hover_text(menu::t("Ouvrir un outil au hasard")).clicked() {
+                        let v: Vec<usize> = (0..self.outils.len()).filter(|k| Some(*k) != self.ouvert).collect();
+                        if !v.is_empty() {
+                            self.ouvert = Some(v[outil::hasard(v.len() as u64) as usize]);
+                            self.recherche.clear();
+                        }
                     }
                 });
             });

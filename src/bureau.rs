@@ -461,7 +461,7 @@ pub fn guid(b: &[u8]) -> String {
 }
 
 /// (noms des bureaux, indice du bureau actuel)
-fn bureaux() -> (Vec<(String, String)>, usize) {
+pub fn bureaux() -> (Vec<(String, String)>, usize) {
     let ids = reg_binaire(CLE_BUREAUX, "VirtualDesktopIDs").unwrap_or_default();
     let actuel = reg_binaire(CLE_BUREAUX, "CurrentVirtualDesktop").unwrap_or_default();
     let mut v = vec![];

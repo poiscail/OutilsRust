@@ -1,6 +1,53 @@
 # Nouveautés d'Outils
 
 ## Prochaine version
+### Partout
+- 🎲 Bouton « outil au hasard » en haut du menu (PC, Linux et téléphone) : il t'emmène sur un outil tiré au sort
+### Jeux
+- 🕹 Salle d'arcade : 49 petits jeux d'action rapides avec records, seul ou à deux sur le même clavier, et boutons à l'écran sur le téléphone. Briques qui repoussent, vaisseau et boss, gravité inversée, saut sur les nuages, pong à quatre, air hockey, flipper (3 tables), bulles, tir à l'arc avec le vent, couteaux, ninja des fruits, stock-car, karting en 3D, motocross avec saltos, skate et combos, surf, ski entre les portes, luge, catapulte, bombes dans le labyrinthe, robots sumo, ballon prisonnier, astéroïdes, sous-marin, dragon, pingouin, grenouille, taupes, jonglage, hélicoptère dans la grotte, chat et souris, pêche express, zombies à deux, pirates, orbite avec vraie gravité, balle dans les anneaux, boules de neige, course d'escargots avec paris, pyramide piégée, ninja des murs, toupies, bulldozer, tir aux canards, rodéo, tour en équilibre, dérapage, pompier, livreur de pizzas et duel de cow-boys
+- 🧩 Salle des casse-têtes : 45 jeux de réflexion sans fin, qui deviennent plus durs petit à petit. Tuyaux, laser et miroirs, nonogrammes en couleurs, kakuro, ponts entre îles, boucle autour des chiffres, tangram, pentominos, code couleur, dominos, 4 en ligne en 3D, morpion ultime, awalé, hex, quarto, tours de Hanoï, 2048 en 4×4, 5×5 ou hexagone, lumières à éteindre, mots en chaîne contre l'ordi, traversées de rivière, cryptogrammes de proverbes, devine qui, énigme d'Einstein, tubes de couleurs, nœuds à démêler, mots croisés en anglais, solitaire, embouteillage, compte 24, dessin d'une seule traite, sudoku samouraï, trios, différences, glissades sur la glace, marcheurs à sauver, robot à programmer, dominos en chaîne, la balance, guerre des fourmis, échecs à 4, pièces à retourner, rails hexagonaux, l'intrus, suites logiques, et le compte du jour avec le classement de la famille
+- 🏗 Salle de gestion : 48 petits jeux de simulation et de gestion. Camion à travers la France, zoo, restaurant de burgers, boulangerie, club de foot, grue de chantier, station de ski, tour de contrôle, train à l'heure, colonie sur Mars, potager, ruche, vétérinaire, hôtel, pompiers, cinéma, chauffeur de bus, magasin de jouets avant Noël, fabrique d'orages, ville médiévale, vie de chat, studio de jeux vidéo, fusée à construire et à lancer, écurie de chevaux, forêt sur 100 ans, parc aquatique, tracteur, bibliothèque, élevage de dragons, festival de musique, traversée de l'Atlantique en voilier, écurie de Formule 1, métro, boutique de vêtements, nettoyage de l'océan, épicerie de quartier, ascenseurs, eau de la ville, cuisine moléculaire, salle d'arcade, chirurgie pour rire, centre de recyclage, fourmi reine, vignoble, base sous-marine, compagnie aérienne, volcan et empire spatial
+- ♟ Échecs : bouton « Partie 960 » pour mélanger les pièces du fond au hasard
+### Réinventer le PC
+- 🌙 Le PC qui rêve : chaque nuit, une image de rêve et un petit récit tirés de ta journée (photos, musiques, documents, téléchargements, outils ouverts), gardés dans un carnet
+- 🏁 Course de fenêtres : tes fenêtres ouvertes deviennent des voitures (avec leur miniature sous Windows), tu paries, et la gagnante passe devant les autres (PC et Linux)
+- 🏆 Mur de la honte des applis : médailles de la semaine pour l'appli qui mange le plus de RAM, chauffe le processeur, gèle ou plante (PC et Linux)
+- 🌦 Météo sur le bureau : la vraie météo de dehors tombe sur ton écran (pluie, neige qui s'entasse en bas, éclairs, feuilles au vent, brouillard) et les clics passent à travers
+- 📡 Radar Bluetooth : les appareils Bluetooth autour de toi (écouteurs, montres, téléphones, télés…) deviennent des vaisseaux sur un radar, avec la distance et « tu chauffes » quand tu t'approches (PC, Linux et téléphone)
+- 🌍 Petit globe : une planète miniature à modeler, avec mers, montagnes, villes qui s'allument la nuit et saisons qui tournent
+- 🪄 Bureau vivant : icônes couvertes de feuilles en automne (neige en hiver, fleurs au printemps), fond d'écran qui prend les couleurs de l'heure, un fond différent par bureau virtuel, poisson dans la barre des tâches qui nage quand le PC travaille, fenêtres qui grelottent quand personne n'y touche, barre des tâches arc-en-ciel, fenêtres d'arrière-plan transparentes, Ctrl+Alt+M pour couper le micro partout, miaou quand une clé USB arrive, alerte pile faible de la souris ou du casque, et un double-clic sur le bureau pour cacher les icônes
+- ⌨ Raccourcis : stats et jeu : apprends les raccourcis clavier en jouant, et vois ceux que tu utilises le plus
+- 🖱 Mon curseur de souris : dessine ton curseur en pixels et utilise-le dans Windows
+- 🧮 Calculette flottante : une mini-calculatrice toujours devant les autres fenêtres
+- 🪟 Fenêtres perdues : retrouve les fenêtres parties hors de l'écran et ramène-les au centre
+- 🔊 Thème sonore de Windows : les bips de Windows en version rétro 8 bits, spatiale ou en clochettes
+- 🌌 Économiseur d'écran : trois nouvelles scènes animées, pluie de lettres vertes, aquarium et feu de camp
+### Téléphone
+- 📐 Niveau de cadre et rapporteur : pour accrocher un cadre bien droit et mesurer un angle
+- 🕋 Boussole vers un lieu : une flèche vers La Mecque, chez toi ou n'importe quel lieu, avec la distance
+- ⛰ Altimètre : altitude et dénivelé de la randonnée grâce au baromètre du téléphone
+- 🎱 Secoue ! : secoue le téléphone pour lancer les dés ou interroger la balle magique
+- 📶 Badges NFC : lis les badges et cartes NFC, et crée des badges qui ouvrent un lien, affichent un texte ou allument la lampe
+### Réseau de la maison et vie privée
+- 💬 Discussion entre PC : se parler d'une pièce à l'autre sans internet, les messages passent seulement par la box
+- 🖥 Partage d'écran entre PC : montre ton écran à un autre PC ou un téléphone de la maison, ou regarde le sien
+- 🌐 Sites : courbes de ping vers plusieurs sites, « en panne pour tout le monde ou juste pour moi ? », et le certificat (cadenas) d'un site
+- 🏠 Serveur de la maison : ta musique et tes photos de famille sur tous les téléphones de la maison, imprimer depuis le téléphone sur l'imprimante du PC, et des messages secrets qui s'effacent après lecture
+- 🐢 Pourquoi internet est lent ? : diagnostic pas à pas (Wi-Fi, box, internet, DNS, débit) et qualité du Wi-Fi heure par heure, avec les canaux des voisins
+- 🛡 Vie privée : effacer les cookies d'un seul site, qui a accès à ta webcam et ton micro, bac à sable pour ouvrir un fichier douteux, qui a allumé le PC ces 14 derniers jours, effacer les traces, adresses e-mail jetables
+- ✉ Message chiffré pour un ami : un texte illisible sauf pour qui connaît le mot de passe (PC, Linux et téléphone)
+### Fichiers et photos
+- 🖼 Atelier photo : retrouver les photos floues et les captures d'écran inutiles, éclaircir une photo sombre, enlever les yeux rouges, ajouter un filigrane (même sur plusieurs photos), faire un fond d'écran avec tes photos et le film souvenir de l'année en musique
+- 📄 PDF : remplir un formulaire PDF sans l'imprimer, et extraire toutes ses images
+- 🔎 Chercher dans les photos de documents : retrouve une facture ou un courrier pris en photo en tapant un mot qui est écrit dessus
+- 📦 Archiver les vieux fichiers : les fichiers oubliés partent sur un disque externe, vérifiés un par un
+- 🕰 Versions des fichiers : une copie datée à chaque modification de tes fichiers importants, pour revenir en arrière
+- 👁 Aperçu de n'importe quel fichier : image, texte, PDF, vidéo, musique, Word, ZIP, ou ses octets
+### IA sur ton PC
+- ✨ Atelier d'écriture IA : résumer un long texte en 5 lignes, rendre un message plus gentil, corriger un e-mail, expliquer un mot, idées de cadeaux, préparer un exposé, lettre de motivation à partir du CV (PC et Linux, sans internet)
+### Pour rire
+- 🦁 Zoo des processus : chaque programme ouvert devient un animal dans un enclos, gros s'il prend de la mémoire, rapide s'il travaille
+
 ### Découvrir
 - ✈ Avions au-dessus de chez toi : radar des avions en direct, compagnie, trajet, altitude, photo et direction où regarder. Sur téléphone : « Viser un avion », pointe-le vers le ciel pour savoir lequel c'est
 - 🌌 Aurores boréales : météo de l'espace (Kp, vent solaire), ovale d'aurore en direct, chances de ce soir chez toi avec les nuages, et alerte la nuit
@@ -15,6 +62,9 @@
 - 📜 Créateur d'affiches : fête, objet perdu, vente, annonce, en A4 prêt à imprimer
 - 🔁 Motifs sans couture : des motifs qui se répètent à l'infini, pour un fond d'écran ou du papier cadeau
 - 🖍 Tableau blanc partagé : tous les PC et téléphones de la maison dessinent en même temps
+- 🃏 Cartes de créatures : invente tes créatures, leurs attaques et leur histoire, et imprime-les en vraies cartes (PC, Linux et téléphone)
+- 🏷 Planche de stickers : tes images en stickers ronds, carrés ou détourés sur une page A4, avec le trait de découpe
+- ⏳ Dessin au sable : du sable de couleur qui tombe et s'entasse, de l'eau et des murs de pierre (PC, Linux et téléphone)
 ### Jeux
 - 🏰 Tower defense, 🚂 jeu de trains (rails et aiguillages), 🏘 petite ville à construire
 - 🛩 Simulateur d'avion en 3D et 🏎 course vue de dessus à deux (sur PC)

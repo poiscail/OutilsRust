@@ -65,6 +65,45 @@ mod jeux_detente;
 mod monstres;
 #[path = "../../src/creatif5.rs"]
 mod creatif5;
+#[path = "../../src/reve.rs"]
+mod reve;
+#[path = "../../src/meteo_bureau.rs"]
+mod meteo_bureau;
+#[path = "../../src/globe.rs"]
+mod globe;
+#[path = "../../src/radar_bt.rs"]
+mod radar_bt;
+#[path = "../../src/arcade.rs"]
+mod arcade;
+#[path = "../../src/arcade1.rs"]
+mod arcade1;
+#[path = "../../src/arcade2.rs"]
+mod arcade2;
+#[path = "../../src/arcade3.rs"]
+mod arcade3;
+#[path = "../../src/arcade4.rs"]
+mod arcade4;
+#[path = "../../src/casse1.rs"]
+mod casse1;
+#[path = "../../src/casse2.rs"]
+mod casse2;
+#[path = "../../src/casse3.rs"]
+mod casse3;
+#[path = "../../src/casse4.rs"]
+mod casse4;
+#[path = "../../src/creer_plus.rs"]
+mod creer_plus;
+#[path = "../../src/message_secret.rs"]
+mod message_secret;
+#[path = "../../src/gestion1.rs"]
+mod gestion1;
+#[path = "../../src/gestion2.rs"]
+mod gestion2;
+#[path = "../../src/gestion3.rs"]
+mod gestion3;
+#[path = "../../src/gestion4.rs"]
+mod gestion4;
+mod radar_tel;
 #[path = "../../src/monde_direct.rs"]
 mod monde_direct;
 #[path = "../../src/tableau_blanc.rs"]
@@ -87,6 +126,7 @@ mod secu_tel;
 mod scanner_tel;
 mod son;
 mod capteurs_tel;
+mod capteurs_tel2;
 mod commun;
 mod creatif;
 mod fichiers_tel;
@@ -236,6 +276,10 @@ pub fn catalogue() -> Vec<Fiche> {
         f(Box::new(capteurs_tel::Boussole::new()), "Téléphone", Aucun, "Boussole et niveau à bulle."),
         f(Box::new(capteurs_tel::Sonometre::new()), "Téléphone", Aucun, "Niveau de bruit autour de toi."),
         f(Box::new(capteurs_tel::Sport::new()), "Téléphone", Aucun, "Podomètre, chrono à tours et fractionné."),
+        f(Box::new(capteurs_tel2::Rapporteur::new()), "Téléphone", Aucun, "Pour accrocher un cadre bien droit, et mesurer un angle en posant le téléphone."),
+        f(Box::new(capteurs_tel2::BoussoleLieu::new()), "Téléphone", Aucun, "Une flèche vers La Mecque, chez toi ou n'importe quel lieu, avec la distance."),
+        f(Box::new(capteurs_tel2::Altimetre::new()), "Téléphone", Aucun, "Altitude et dénivelé de la randonnée grâce au baromètre du téléphone."),
+        f(Box::new(capteurs_tel2::BadgesNfc::new()), "Téléphone", Aucun, "Lire les badges NFC, et en créer qui ouvrent un lien ou allument la lampe."),
         // Jeux
         f(Box::new(jeux_tel::Labyrinthe::new()), "Jeux", Aucun, "Incline le téléphone pour guider la bille."),
         f(Box::new(jeux_tel::FaceAFace::new()), "Jeux", Aucun, "À deux sur le même écran : réflexes et air hockey."),
@@ -252,6 +296,7 @@ pub fn catalogue() -> Vec<Fiche> {
         f(Box::new(minijeux3::Reseau::new()), "Jeux", Aucun, "4 en ligne et morpion contre un PC ou un téléphone du même Wi-Fi."),
         f(Box::new(minijeux3::Clicker::new()), "Jeux", Aucun, "Tape sur le dango !"),
         f(Box::new(ludique::Reflexes::new()), "Jeux", Aucun, "Touche l'écran dès que la couleur change."),
+        f(Box::new(capteurs_tel2::Secoue::new()), "Jeux", Aucun, "Secoue le téléphone pour lancer les dés ou interroger la balle magique."),
         f(paresseux("⚔ Donjon du ménage", outil::Cat::Fun, || Box::new(sans_dossiers::DonjonTel(donjon::Donjon::new()))), "Téléphone", Aucun, "Les fichiers inutiles du téléphone (doublons, vieux APK, téléchargements ratés, dossiers vides…) deviennent des monstres. Les vaincre les met dans la corbeille d'Outils."),
         f(paresseux("🤖 Combat de robots codés", outil::Cat::Fun, || Box::new(robots::CombatRobots::new())), "Jeux", Aucun, "Programme ton robot avec des règles « Si… alors… » et fais-le combattre. Partage-le avec un code."),
         f(paresseux("🎡 Roue de la fortune", outil::Cat::Fun, || Box::new(fete::Roue::new())), "Jeux", Aucun, "Une roue à faire tourner : qui fait la vaisselle, quel jeu, quel film…"),
@@ -316,7 +361,17 @@ pub fn catalogue() -> Vec<Fiche> {
         f(Box::new(ludique::Des::new()), "Au quotidien", Aucun, "Dés, pile ou face, tirage au sort."),
         f(Box::new(ludique::MotsDePasse::new()), "Au quotidien", Aucun, "Mots de passe solides."),
         f(paresseux("📜 Créateur d'affiches", outil::Cat::Creatif, || Box::new(creatif5::Affiches::new())), "Au quotidien", Aucun, "Affiches pour une fête, un objet perdu, une annonce, à imprimer."),
+        f(paresseux("🌙 Le PC qui rêve", outil::Cat::Creatif, || Box::new(reve::PcReve::new())), "Au quotidien", Aucun, "Chaque nuit, une image de rêve et un petit récit tirés de tes photos, musiques et téléchargements du jour."),
+        f(paresseux("🌦 Météo sur le bureau", outil::Cat::Fun, || Box::new(meteo_bureau::MeteoBureau::new())), "Sciences", Aucun, "La vraie météo de dehors en animation : pluie, neige qui s'entasse, éclairs, feuilles au vent."),
+        f(paresseux("📡 Radar Bluetooth", outil::Cat::Reseau, || Box::new(radar_tel::RadarTel::new())), "Téléphone", Aucun, "Les appareils Bluetooth autour de toi sur un radar. Marche : si le signal monte, tu chauffes (pratique pour des écouteurs perdus)."),
+        f(paresseux("🕹 Salle d'arcade", outil::Cat::Fun, || Box::new(arcade::Arcade::new())), "Jeux", Aucun, "Des dizaines de petits jeux d'action, avec des boutons à l'écran."),
+        f(paresseux("🧩 Salle des casse-têtes", outil::Cat::Fun, || Box::new(arcade::Arcade::casse_tetes())), "Réflexion", Aucun, "Des dizaines de casse-têtes et jeux de réflexion : tuyaux, kakuro, ponts, tangram, pentominos, dominos…"),
+        f(paresseux("🏗 Salle de gestion", outil::Cat::Fun, || Box::new(arcade::Arcade::gestion())), "Jeux", Aucun, "Des dizaines de petits jeux de simulation et de gestion : zoo, burgers, club de foot, colonie sur Mars, aéroport…"),
+        f(paresseux("🌍 Petit globe", outil::Cat::Creatif, || Box::new(globe::Globe::new())), "Sciences", Aucun, "Une planète miniature à modeler avec le doigt : terres, mers, villes, saisons."),
         f(paresseux("🔁 Motifs sans couture", outil::Cat::Creatif, || Box::new(creatif5::Motifs::new())), "Au quotidien", Aucun, "Des motifs qui se répètent à l'infini, pour un fond d'écran ou du papier cadeau."),
+        f(paresseux("🃏 Cartes de créatures", outil::Cat::Creatif, || Box::new(creer_plus::CartesCreatures::new())), "Au quotidien", Aucun, "Invente tes créatures et leurs attaques, et fais-en des cartes à imprimer."),
+        f(paresseux("⏳ Dessin au sable", outil::Cat::Creatif, || Box::new(creer_plus::Sable::new())), "Jeux", Aucun, "Du sable de couleur qui tombe sous ton doigt, de l'eau et des murs de pierre."),
+        f(paresseux("✉ Message chiffré pour un ami", outil::Cat::Quotidien, || Box::new(message_secret::ChiffrerTexte::new())), "Au quotidien", Aucun, "Un texte illisible sauf pour qui connaît le mot de passe."),
     ]
 }
 
@@ -847,6 +902,13 @@ impl eframe::App for App {
                 }
                 ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                     ui.toggle_value(&mut self.clavier, RichText::new("⌨").size(22.0));
+                    if ui.add(egui::Button::new(RichText::new(ou(ui, "🎲", "?")).size(22.0))).on_hover_text("Un outil au hasard").clicked() {
+                        let v: Vec<usize> = (0..self.fiches.len()).filter(|k| Some(*k) != ouvert).collect();
+                        if !v.is_empty() {
+                            self.ouvrir(v[outil::hasard(v.len() as u64) as usize]);
+                            self.clavier = false;
+                        }
+                    }
                 });
             });
             ui.add_space(2.0);

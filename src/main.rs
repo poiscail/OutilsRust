@@ -1,6 +1,16 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 //! Outils : tous les outils dans un seul programme.
 mod bureau;
+mod bureau_vivant;
+mod bureau_vivant2;
+mod atelier_ia;
+mod zoo;
+mod fichiers_plus;
+mod photos_plus;
+mod reseau_maison;
+mod vie_privee;
+mod message_secret;
+mod creer_plus;
 mod capture;
 mod coeur;
 mod coffre;
@@ -91,6 +101,25 @@ mod creatif5;
 mod monde_direct;
 mod tableau_blanc;
 mod apprendre2;
+mod reve;
+mod course_fenetres;
+mod honte;
+mod meteo_bureau;
+mod globe;
+mod radar_bt;
+mod arcade;
+mod arcade1;
+mod arcade2;
+mod arcade3;
+mod arcade4;
+mod casse1;
+mod casse2;
+mod casse3;
+mod casse4;
+mod gestion1;
+mod gestion2;
+mod gestion3;
+mod gestion4;
 mod listes;
 mod ludique;
 mod macros;
@@ -619,6 +648,9 @@ impl eframe::App for App {
             ui.horizontal(|ui| {
                 ui.heading("Outils");
                 ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                    if ui.small_button("🎲").on_hover_text(menu::t("Ouvrir un outil au hasard")).clicked() {
+                        self.onglet_hasard();
+                    }
                     if ui.small_button("📺").on_hover_text("Mode grand écran, pilotable à la manette (Start pour sortir)").clicked() {
                         self.basculer_tv(ctx);
                     }
@@ -971,6 +1003,9 @@ impl App {
                     self.onglet = 0;
                     self.tab_cat = None;
                 }
+                if ui.add(gros("🎲")).on_hover_text("Un outil au hasard").clicked() {
+                    self.onglet_hasard();
+                }
                 let titre = if self.onglet != 0 {
                     menu::affiche(&self.entrees().into_iter().find(|e| e.0 == self.onglet).map(|e| e.1).unwrap_or_default())
                 } else {
@@ -1056,6 +1091,15 @@ impl App {
         ctx.send_viewport_cmd(egui::ViewportCommand::Fullscreen(self.tv));
         if !self.tv {
             self.theme.reappliquer();
+        }
+    }
+
+    /// Ouvre un outil au hasard (jamais l'Accueil ni celui déjà ouvert).
+    fn onglet_hasard(&mut self) {
+        let v: Vec<usize> = self.entrees().into_iter().map(|e| e.0).filter(|i| *i != 0 && *i != self.onglet).collect();
+        if !v.is_empty() {
+            self.onglet = v[outil::hasard(v.len() as u64) as usize];
+            self.recherche.clear();
         }
     }
 

@@ -558,6 +558,8 @@ pub struct Mesures {
     pub acc: [f32; 3],
     pub mag: [f32; 3],
     pub pas: Option<f32>,
+    /// pression de l'air en hPa (baromètre)
+    pub pression: Option<f32>,
     pub recu: bool,
 }
 
@@ -575,6 +577,15 @@ impl Drop for Capteurs {
 impl Capteurs {
     /// Démarre la lecture des capteurs demandés (arrêtée quand l'objet disparaît).
     pub fn demarrer(acc: bool, mag: bool, pas: bool) -> Capteurs {
+        Self::lancer(acc, mag, pas, false)
+    }
+
+    /// Démarre seulement le baromètre (altimètre).
+    pub fn demarrer_barometre() -> Capteurs {
+        Self::lancer(false, false, false, true)
+    }
+
+    fn lancer(acc: bool, mag: bool, pas: bool, baro: bool) -> Capteurs {
         let c = Capteurs { m: Default::default(), stop: Default::default() };
         #[cfg(target_os = "android")]
         {
@@ -588,7 +599,7 @@ impl Capteurs {
                 let looper = ALooper_prepare(ALOOPER_PREPARE_ALLOW_NON_CALLBACKS as i32);
                 let q = ASensorManager_createEventQueue(mgr, looper, 3, None, std::ptr::null_mut());
                 let mut actifs = vec![];
-                for (voulu, t, us) in [(acc, ASENSOR_TYPE_ACCELEROMETER, 20_000), (mag, ASENSOR_TYPE_MAGNETIC_FIELD, 40_000), (pas, ASENSOR_TYPE_STEP_COUNTER, 200_000)] {
+                for (voulu, t, us) in [(acc, ASENSOR_TYPE_ACCELEROMETER, 20_000), (mag, ASENSOR_TYPE_MAGNETIC_FIELD, 40_000), (pas, ASENSOR_TYPE_STEP_COUNTER, 200_000), (baro, ASENSOR_TYPE_PRESSURE, 200_000)] {
                     if !voulu {
                         continue;
                     }
@@ -614,6 +625,7 @@ impl Capteurs {
                                 t if t == ASENSOR_TYPE_ACCELEROMETER as u32 => x.acc = [d[0], d[1], d[2]],
                                 t if t == ASENSOR_TYPE_MAGNETIC_FIELD as u32 => x.mag = [d[0], d[1], d[2]],
                                 t if t == ASENSOR_TYPE_STEP_COUNTER as u32 => x.pas = Some(d[0]),
+                                t if t == ASENSOR_TYPE_PRESSURE as u32 => x.pression = Some(d[0]),
                                 _ => {}
                             }
                             x.recu = true;
@@ -630,7 +642,7 @@ impl Capteurs {
         {
             let _ = (acc, mag, pas);
             let mut x = c.m.lock().unwrap();
-            *x = Mesures { acc: [0.8, 1.2, 9.6], mag: [12.0, -30.0, -40.0], pas: Some(4321.0), recu: true };
+            *x = Mesures { acc: [0.8, 1.2, 9.6], mag: [12.0, -30.0, -40.0], pas: Some(4321.0), pression: baro.then_some(1003.2), recu: true };
         }
         c
     }
@@ -1468,4 +1480,145 @@ impl MicroBrut {
         }
         m
     }
+}
+
+// ---------------------------------------------------------------------------------------------------
+// Radar Bluetooth
+// ---------------------------------------------------------------------------------------------------
+
+/// Autorisation nécessaire pour écouter le Bluetooth (selon la version d'Android).
+pub fn permission_bluetooth() -> &'static str {
+    if version_android() >= 31 { "android.permission.BLUETOOTH_SCAN" } else { "android.permission.ACCESS_FINE_LOCATION" }
+}
+
+/// Appareils Bluetooth vus depuis le dernier appel : (adresse, nom, signal en dBm).
+pub fn bluetooth_proches() -> Result<Vec<(String, String, i32)>, String> {
+    #[cfg(target_os = "android")]
+    {
+        use jni::objects::{JClass, JString, JValue};
+        let r = jni_::avec(|env, act| {
+            let c = JClass::from(classe_appli(env, act, "fr.poiscail.outils.Radar")?);
+            let e = env.call_static_method(&c, "demarrer", "(Landroid/content/Context;)Ljava/lang/String;", &[JValue::Object(act)])?.l()?;
+            let e: String = env.get_string(&JString::from(e))?.into();
+            let l = env.call_static_method(&c, "lire", "()Ljava/lang/String;", &[])?.l()?;
+            let l: String = env.get_string(&JString::from(l))?.into();
+            Ok((e, l))
+        });
+        let Some((erreur, lignes)) = r else { return Err("Bluetooth indisponible.".into()) };
+        if !erreur.is_empty() {
+            return Err(erreur);
+        }
+        return Ok(lignes.lines().filter_map(|l| {
+            let mut p = l.split('\t');
+            Some((p.next()?.to_string(), p.next()?.to_string(), p.next()?.trim().parse().ok()?))
+        }).collect());
+    }
+    #[allow(unreachable_code)]
+    Ok(vec![
+        ("AA:01".into(), "Galaxy Buds2".into(), -52),
+        ("AA:02".into(), "Mi Smart Band 7".into(), -64),
+        ("AA:03".into(), String::new(), -80),
+        ("AA:04".into(), "[TV] Samsung Q60".into(), -71),
+        ("AA:05".into(), "iPhone".into(), -88),
+    ])
+}
+
+// ---------------------------------------------------------------------------------------------------
+// NFC (mode lecteur pendant que l'outil « Badges NFC » est ouvert ; classe Java Nfc)
+// ---------------------------------------------------------------------------------------------------
+
+/// Démarre la lecture des badges. Renvoie "" si tout va bien, sinon la raison (pas de NFC, NFC coupé).
+pub fn nfc_demarrer() -> String {
+    #[cfg(target_os = "android")]
+    {
+        use jni::objects::{JClass, JString, JValue};
+        return jni_::avec(|env, act| {
+            let c = JClass::from(classe_appli(env, act, "fr.poiscail.outils.Nfc")?);
+            let e = env.call_static_method(&c, "demarrer", "(Landroid/app/Activity;)Ljava/lang/String;", &[JValue::Object(act)])?.l()?;
+            let e: String = env.get_string(&JString::from(e))?.into();
+            Ok(e)
+        })
+        .unwrap_or_else(|| "NFC indisponible.".into());
+    }
+    #[allow(unreachable_code)]
+    String::new()
+}
+
+/// Arrête la lecture des badges.
+pub fn nfc_arreter() {
+    #[cfg(target_os = "android")]
+    {
+        use jni::objects::{JClass, JValue};
+        let _ = jni_::avec(|env, act| {
+            let c = JClass::from(classe_appli(env, act, "fr.poiscail.outils.Nfc")?);
+            env.call_static_method(&c, "arreter", "(Landroid/app/Activity;)V", &[JValue::Object(act)])?;
+            Ok(())
+        });
+    }
+}
+
+/// Badges lus depuis le dernier appel : (identifiant, technologies, contenu).
+pub fn nfc_lire() -> Vec<(String, String, String)> {
+    #[cfg(target_os = "android")]
+    {
+        use jni::objects::{JClass, JString};
+        let l = jni_::avec(|env, act| {
+            let c = JClass::from(classe_appli(env, act, "fr.poiscail.outils.Nfc")?);
+            let l = env.call_static_method(&c, "lire", "()Ljava/lang/String;", &[])?.l()?;
+            let l: String = env.get_string(&JString::from(l))?.into();
+            Ok(l)
+        })
+        .unwrap_or_default();
+        return l.lines().filter_map(|l| {
+            let mut p = l.splitn(3, '\t');
+            Some((p.next()?.to_string(), p.next()?.to_string(), p.next().unwrap_or("").to_string()))
+        }).collect();
+    }
+    #[allow(unreachable_code)]
+    vec![]
+}
+
+/// Prépare l'écriture sur le prochain badge approché : `genre` vaut "lien" ou "texte".
+pub fn nfc_preparer(genre: &str, contenu: &str) {
+    #[cfg(target_os = "android")]
+    {
+        use jni::objects::{JClass, JValue};
+        let _ = jni_::avec(|env, act| {
+            let c = JClass::from(classe_appli(env, act, "fr.poiscail.outils.Nfc")?);
+            let (g, t) = (env.new_string(genre)?, env.new_string(contenu)?);
+            env.call_static_method(&c, "preparer", "(Ljava/lang/String;Ljava/lang/String;)V", &[JValue::Object(&g), JValue::Object(&t)])?;
+            Ok(())
+        });
+    }
+    let _ = (genre, contenu);
+}
+
+/// Annule l'écriture préparée.
+pub fn nfc_annuler() {
+    #[cfg(target_os = "android")]
+    {
+        use jni::objects::JClass;
+        let _ = jni_::avec(|env, act| {
+            let c = JClass::from(classe_appli(env, act, "fr.poiscail.outils.Nfc")?);
+            env.call_static_method(&c, "annuler", "()V", &[])?;
+            Ok(())
+        });
+    }
+}
+
+/// Résultat de la dernière écriture ("" : rien de nouveau, "ok", ou un message d'erreur).
+pub fn nfc_resultat() -> String {
+    #[cfg(target_os = "android")]
+    {
+        use jni::objects::{JClass, JString};
+        return jni_::avec(|env, act| {
+            let c = JClass::from(classe_appli(env, act, "fr.poiscail.outils.Nfc")?);
+            let r = env.call_static_method(&c, "resultat", "()Ljava/lang/String;", &[])?.l()?;
+            let r: String = env.get_string(&JString::from(r))?.into();
+            Ok(r)
+        })
+        .unwrap_or_default();
+    }
+    #[allow(unreachable_code)]
+    String::new()
 }
