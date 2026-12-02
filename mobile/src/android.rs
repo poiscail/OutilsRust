@@ -1469,3 +1469,44 @@ impl MicroBrut {
         m
     }
 }
+
+// ---------------------------------------------------------------------------------------------------
+// Radar Bluetooth
+// ---------------------------------------------------------------------------------------------------
+
+/// Autorisation nécessaire pour écouter le Bluetooth (selon la version d'Android).
+pub fn permission_bluetooth() -> &'static str {
+    if version_android() >= 31 { "android.permission.BLUETOOTH_SCAN" } else { "android.permission.ACCESS_FINE_LOCATION" }
+}
+
+/// Appareils Bluetooth vus depuis le dernier appel : (adresse, nom, signal en dBm).
+pub fn bluetooth_proches() -> Result<Vec<(String, String, i32)>, String> {
+    #[cfg(target_os = "android")]
+    {
+        use jni::objects::{JClass, JString, JValue};
+        let r = jni_::avec(|env, act| {
+            let c = JClass::from(classe_appli(env, act, "fr.poiscail.outils.Radar")?);
+            let e = env.call_static_method(&c, "demarrer", "(Landroid/content/Context;)Ljava/lang/String;", &[JValue::Object(act)])?.l()?;
+            let e: String = env.get_string(&JString::from(e))?.into();
+            let l = env.call_static_method(&c, "lire", "()Ljava/lang/String;", &[])?.l()?;
+            let l: String = env.get_string(&JString::from(l))?.into();
+            Ok((e, l))
+        });
+        let Some((erreur, lignes)) = r else { return Err("Bluetooth indisponible.".into()) };
+        if !erreur.is_empty() {
+            return Err(erreur);
+        }
+        return Ok(lignes.lines().filter_map(|l| {
+            let mut p = l.split('\t');
+            Some((p.next()?.to_string(), p.next()?.to_string(), p.next()?.trim().parse().ok()?))
+        }).collect());
+    }
+    #[allow(unreachable_code)]
+    Ok(vec![
+        ("AA:01".into(), "Galaxy Buds2".into(), -52),
+        ("AA:02".into(), "Mi Smart Band 7".into(), -64),
+        ("AA:03".into(), String::new(), -80),
+        ("AA:04".into(), "[TV] Samsung Q60".into(), -71),
+        ("AA:05".into(), "iPhone".into(), -88),
+    ])
+}

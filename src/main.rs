@@ -96,6 +96,7 @@ mod course_fenetres;
 mod honte;
 mod meteo_bureau;
 mod globe;
+mod radar_bt;
 mod listes;
 mod ludique;
 mod macros;

@@ -129,6 +129,8 @@ mod honte;
 mod meteo_bureau;
 #[path = "../../src/globe.rs"]
 mod globe;
+#[path = "../../src/radar_bt.rs"]
+mod radar_bt;
 #[path = "../../src/menu.rs"]
 mod menu;
 #[path = "../../src/fiches.rs"]
@@ -247,6 +249,7 @@ fn outils() -> Vec<Box<dyn Outil>> {
         Box::new(honte::MurHonte::new()),
         Box::new(meteo_bureau::MeteoBureau::new()),
         Box::new(globe::Globe::new()),
+        Box::new(radar_bt::RadarBt::new()),
         Box::new(monde_direct::Webcams::new()),
         Box::new(monde_direct::ImageEspace::new()),
         Box::new(monde_direct::Antennes::new()),

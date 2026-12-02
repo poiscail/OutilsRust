@@ -8,6 +8,7 @@
 - 🏁 Course de fenêtres : tes fenêtres ouvertes deviennent des voitures (avec leur miniature sous Windows), tu paries, et la gagnante passe devant les autres (PC et Linux)
 - 🏆 Mur de la honte des applis : médailles de la semaine pour l'appli qui mange le plus de RAM, chauffe le processeur, gèle ou plante (PC et Linux)
 - 🌦 Météo sur le bureau : la vraie météo de dehors tombe sur ton écran (pluie, neige qui s'entasse en bas, éclairs, feuilles au vent, brouillard) et les clics passent à travers
+- 📡 Radar Bluetooth : les appareils Bluetooth autour de toi (écouteurs, montres, téléphones, télés…) deviennent des vaisseaux sur un radar, avec la distance et « tu chauffes » quand tu t'approches (PC, Linux et téléphone)
 - 🌍 Petit globe : une planète miniature à modeler, avec mers, montagnes, villes qui s'allument la nuit et saisons qui tournent
 ### Découvrir
 - ✈ Avions au-dessus de chez toi : radar des avions en direct, compagnie, trajet, altitude, photo et direction où regarder. Sur téléphone : « Viser un avion », pointe-le vers le ciel pour savoir lequel c'est

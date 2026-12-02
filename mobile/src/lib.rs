@@ -71,6 +71,9 @@ mod reve;
 mod meteo_bureau;
 #[path = "../../src/globe.rs"]
 mod globe;
+#[path = "../../src/radar_bt.rs"]
+mod radar_bt;
+mod radar_tel;
 #[path = "../../src/monde_direct.rs"]
 mod monde_direct;
 #[path = "../../src/tableau_blanc.rs"]
@@ -324,6 +327,7 @@ pub fn catalogue() -> Vec<Fiche> {
         f(paresseux("📜 Créateur d'affiches", outil::Cat::Creatif, || Box::new(creatif5::Affiches::new())), "Au quotidien", Aucun, "Affiches pour une fête, un objet perdu, une annonce, à imprimer."),
         f(paresseux("🌙 Le PC qui rêve", outil::Cat::Creatif, || Box::new(reve::PcReve::new())), "Au quotidien", Aucun, "Chaque nuit, une image de rêve et un petit récit tirés de tes photos, musiques et téléchargements du jour."),
         f(paresseux("🌦 Météo sur le bureau", outil::Cat::Fun, || Box::new(meteo_bureau::MeteoBureau::new())), "Sciences", Aucun, "La vraie météo de dehors en animation : pluie, neige qui s'entasse, éclairs, feuilles au vent."),
+        f(paresseux("📡 Radar Bluetooth", outil::Cat::Reseau, || Box::new(radar_tel::RadarTel::new())), "Téléphone", Aucun, "Les appareils Bluetooth autour de toi sur un radar. Marche : si le signal monte, tu chauffes (pratique pour des écouteurs perdus)."),
         f(paresseux("🌍 Petit globe", outil::Cat::Creatif, || Box::new(globe::Globe::new())), "Sciences", Aucun, "Une planète miniature à modeler avec le doigt : terres, mers, villes, saisons."),
         f(paresseux("🔁 Motifs sans couture", outil::Cat::Creatif, || Box::new(creatif5::Motifs::new())), "Au quotidien", Aucun, "Des motifs qui se répètent à l'infini, pour un fond d'écran ou du papier cadeau."),
     ]
