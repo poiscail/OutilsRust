@@ -244,6 +244,14 @@ fn catalogue_casse_tetes() -> Vec<Def> {
     v
 }
 
+fn catalogue_gestion() -> Vec<Def> {
+    let mut v = crate::gestion1::liste();
+    v.extend(crate::gestion2::liste());
+    v.extend(crate::gestion3::liste());
+    v.extend(crate::gestion4::liste());
+    v
+}
+
 fn catalogue() -> Vec<Def> {
     let mut v = crate::arcade1::liste();
     v.extend(crate::arcade2::liste());
@@ -279,6 +287,11 @@ impl Arcade {
         Self::avec("🧩 Salle des casse-têtes", "casse_tetes", catalogue_casse_tetes())
     }
 
+    /// Les jeux de simulation et de gestion (idées 283 à 332), dans le même cadre.
+    pub fn gestion() -> Self {
+        Self::avec("🏗 Salle de gestion", "gestion", catalogue_gestion())
+    }
+
     fn avec(titre: &'static str, cle: &'static str, jeux: Vec<Def>) -> Self {
         let mut a = Arcade {
             titre,
@@ -295,7 +308,7 @@ impl Arcade {
             note: false,
         };
         // pour les captures : OUTILS_ARCADE=<numéro> ouvre directement un jeu
-        if let Some(k) = std::env::var(if cle == "arcade" { "OUTILS_ARCADE" } else { "OUTILS_CASSE" }).ok().and_then(|x| x.parse::<usize>().ok()) {
+        if let Some(k) = std::env::var(match cle { "arcade" => "OUTILS_ARCADE", "gestion" => "OUTILS_GESTION", _ => "OUTILS_CASSE" }).ok().and_then(|x| x.parse::<usize>().ok()) {
             if k < a.jeux.len() {
                 a.lancer(k);
             }
@@ -510,6 +523,7 @@ mod tests {
         assert_eq!(catalogue().len(), 49);
         let mut tous = catalogue();
         tous.extend(catalogue_casse_tetes());
+        tous.extend(catalogue_gestion());
         for d in tous {
             let mut j = (d.creer)();
             for image in 0..2400 {
