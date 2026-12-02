@@ -87,7 +87,7 @@ pub fn tous(mc: Pilote, mesures: crate::moniteur::Lecteur) -> Vec<Box<dyn Outil>
         Box::new(fichiers3::CorbeilleAuto::new()),
         paresseux("📦 Installateurs oubliés", Cat::Fichiers, move || Box::new(fichiers3::Installateurs::new())),
         paresseux("🔏 Vérifier un fichier (SHA-256)", Cat::Fichiers, move || Box::new(fichiers3::Empreinte::new())),
-        Box::new(fichiers3::Telechargements::new()),
+        Box::new(crate::telechargements::Telechargements::new()),
         paresseux("🗓 Ranger les photos", Cat::Fichiers, move || Box::new(fichiers4::RangerPhotos::new())),
         paresseux("🗜 Compresser des images", Cat::Fichiers, move || Box::new(fichiers4::Compresseur::new())),
         Box::new(fichiers4::EnvoiPc::new()),
@@ -240,7 +240,7 @@ pub fn tous(mc: Pilote, mesures: crate::moniteur::Lecteur) -> Vec<Box<dyn Outil>
         Box::new(voix::Voix::new()),
         paresseux("🔑 Mots de passe", Cat::Quotidien, move || Box::new(ludique::MotsDePasse::new())),
         // créatif
-        paresseux("🖌 Éditeur d'images", Cat::Creatif, move || Box::new(creatif::Editeur::new())),
+        paresseux("🖌 Éditeur d'images", Cat::Creatif, move || Box::new(crate::editeur_image::Editeur::new())),
         paresseux("😂 Créateur de mèmes", Cat::Creatif, move || Box::new(creatif::Memes::new())),
         paresseux("🎞 Créateur de GIF", Cat::Creatif, move || Box::new(creatif::CreateurGif::new())),
         paresseux("🎨 Palette d'une image", Cat::Creatif, move || Box::new(creatif::Palettes::new())),

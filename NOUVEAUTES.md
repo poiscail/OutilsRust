@@ -42,7 +42,7 @@
 - 10 nouveautés venues du PC : 🤖 combat de robots codés, 🎡 roue de la fortune, 🔐 escape game, et une nouvelle rubrique 🔭 Sciences (planétarium, système solaire en 3D, simulateur de physique, écosystème, évolution en direct, aide aux maths, tableau périodique)
 - Démarrage plus rapide : ces outils ne se chargent qu'à leur première ouverture
 ### Linux
-- 📄 PDF arrive sur Linux : fusionner, découper, tourner et alléger des PDF
+- Quatre outils du PC arrivent sur Linux : 📄 PDF (fusionner, découper, tourner, alléger), 🔁 Convertisseur (images, vidéos et sons, avec le ffmpeg du système), 🖌 Éditeur d'images (recadrer, luminosité, netteté, texte) et ⏬ Gestionnaire de téléchargements (pause et reprise)
 ### Corrections
 - Sécurité du PC : la vérification « exécution automatique des clés USB » regardait la mauvaise valeur
 - Agent : ranger le dossier Images ne crée plus de dossier « Images/Images »
