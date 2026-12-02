@@ -329,6 +329,7 @@ pub fn tous(mc: Pilote, mesures: crate::moniteur::Lecteur) -> Vec<Box<dyn Outil>
         Box::new(crate::honte::MurHonte::new()),
         Box::new(crate::meteo_bureau::MeteoBureau::new()),
         paresseux("🌍 Petit globe", Cat::Creatif, move || Box::new(crate::globe::Globe::new())),
+        paresseux("🕹 Salle d'arcade", Cat::Fun, move || Box::new(crate::arcade::Arcade::new())),
         paresseux("📡 Radar Bluetooth", Cat::Reseau, move || Box::new(crate::radar_bt::RadarBt::new())),
         paresseux("🤖 Combat de robots codés", Cat::Fun, move || Box::new(crate::robots::CombatRobots::new())),
         paresseux("🌀 Labyrinthes", Cat::Fun, move || Box::new(crate::logique::Labyrinthes::new())),

@@ -3,6 +3,8 @@
 ## Prochaine version
 ### Partout
 - 🎲 Bouton « outil au hasard » en haut du menu (PC, Linux et téléphone) : il t'emmène sur un outil tiré au sort
+### Jeux
+- 🕹 Salle d'arcade : 49 petits jeux d'action rapides avec records, seul ou à deux sur le même clavier, et boutons à l'écran sur le téléphone. Briques qui repoussent, vaisseau et boss, gravité inversée, saut sur les nuages, pong à quatre, air hockey, flipper (3 tables), bulles, tir à l'arc avec le vent, couteaux, ninja des fruits, stock-car, karting en 3D, motocross avec saltos, skate et combos, surf, ski entre les portes, luge, catapulte, bombes dans le labyrinthe, robots sumo, ballon prisonnier, astéroïdes, sous-marin, dragon, pingouin, grenouille, taupes, jonglage, hélicoptère dans la grotte, chat et souris, pêche express, zombies à deux, pirates, orbite avec vraie gravité, balle dans les anneaux, boules de neige, course d'escargots avec paris, pyramide piégée, ninja des murs, toupies, bulldozer, tir aux canards, rodéo, tour en équilibre, dérapage, pompier, livreur de pizzas et duel de cow-boys
 ### Réinventer le PC
 - 🌙 Le PC qui rêve : chaque nuit, une image de rêve et un petit récit tirés de ta journée (photos, musiques, documents, téléchargements, outils ouverts), gardés dans un carnet
 - 🏁 Course de fenêtres : tes fenêtres ouvertes deviennent des voitures (avec leur miniature sous Windows), tu paries, et la gagnante passe devant les autres (PC et Linux)

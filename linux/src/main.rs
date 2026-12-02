@@ -131,6 +131,16 @@ mod meteo_bureau;
 mod globe;
 #[path = "../../src/radar_bt.rs"]
 mod radar_bt;
+#[path = "../../src/arcade.rs"]
+mod arcade;
+#[path = "../../src/arcade1.rs"]
+mod arcade1;
+#[path = "../../src/arcade2.rs"]
+mod arcade2;
+#[path = "../../src/arcade3.rs"]
+mod arcade3;
+#[path = "../../src/arcade4.rs"]
+mod arcade4;
 #[path = "../../src/menu.rs"]
 mod menu;
 #[path = "../../src/fiches.rs"]
@@ -250,6 +260,7 @@ fn outils() -> Vec<Box<dyn Outil>> {
         Box::new(meteo_bureau::MeteoBureau::new()),
         Box::new(globe::Globe::new()),
         Box::new(radar_bt::RadarBt::new()),
+        Box::new(arcade::Arcade::new()),
         Box::new(monde_direct::Webcams::new()),
         Box::new(monde_direct::ImageEspace::new()),
         Box::new(monde_direct::Antennes::new()),
