@@ -110,6 +110,8 @@ mod monde_direct;
 mod tableau_blanc;
 #[path = "../../src/apprendre2.rs"]
 mod apprendre2;
+#[path = "../../src/telechargements.rs"]
+mod telechargements;
 #[path = "../../src/donjon.rs"]
 mod donjon;
 mod sans_dossiers;
@@ -264,6 +266,7 @@ pub fn catalogue() -> Vec<Fiche> {
         f(paresseux("🖍 Tableau blanc partagé", outil::Cat::Creatif, || Box::new(tableau_blanc::TableauBlanc::new())), "PC et réseau", Aucun, "Dessinez à plusieurs sur les appareils de la maison, en même temps."),
         // Téléphone
         f(Box::new(fichiers_tel::FichiersTel::new()), "Téléphone", Aucun, "Espace, doublons, rangement, renommage, fichiers et applis louches. Rien n'est effacé sans passer par la corbeille d'Outils."),
+        f(paresseux("⏬ Gestionnaire de téléchargements", outil::Cat::Fichiers, || Box::new(telechargements::Telechargements::new())), "Téléphone", Aucun, "Colle un lien vers un fichier : téléchargement avec pause et reprise, même si la connexion coupe."),
         f(Box::new(secu_tel::Permissions::new()), "Téléphone", Aucun, "Quelles applis ont accès à la caméra, au micro, à la position, aux SMS, aux contacts."),
         f(Box::new(batterie_tel::BatterieOutil::new()), "Téléphone", Aucun, "État de la batterie, autonomie, alerte de charge à 80 % et de surchauffe."),
         f(Box::new(photos_tel::Nettoyeur::new()), "Téléphone", Aucun, "Photos floues, rafales et vieilles captures d'écran, à trier en un geste."),

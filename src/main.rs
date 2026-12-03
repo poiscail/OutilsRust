@@ -131,6 +131,8 @@ mod minuteur;
 mod mcplus;
 mod mcplus2;
 mod fichiers3;
+mod telechargements;
+mod editeur_image;
 mod systeme3;
 mod quotidien2;
 mod micro;

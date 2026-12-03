@@ -168,6 +168,48 @@ mod menu;
 #[path = "../../src/fiches.rs"]
 mod fiches;
 
+#[path = "../../src/pdf.rs"]
+mod pdf;
+#[path = "../../src/telechargements.rs"]
+mod telechargements;
+#[path = "../../src/editeur_image.rs"]
+mod editeur_image;
+#[path = "../../src/convertisseur.rs"]
+mod convertisseur;
+/// Sur PC le convertisseur est un onglet fixe ; ici il devient un outil comme les autres.
+impl outil::Outil for convertisseur::Convertisseur {
+    fn nom(&self) -> &'static str {
+        "🔁 Convertisseur"
+    }
+    fn cat(&self) -> outil::Cat {
+        outil::Cat::Fichiers
+    }
+    fn ui(&mut self, ui: &mut eframe::egui::Ui) {
+        convertisseur::Convertisseur::ui(self, ui)
+    }
+}
+/// ffmpeg vient du système sous Linux (paquet `ffmpeg`), rien à télécharger.
+mod dependances {
+    pub fn commande(nom: &str) -> Result<std::process::Command, String> {
+        Ok(std::process::Command::new(nom))
+    }
+}
+/// Les morceaux de `src/disque.rs` (Windows) dont `pdf.rs` et `convertisseur.rs` ont besoin.
+mod disque {
+    pub fn montrer_dans_explorateur(p: &std::path::Path) {
+        crate::outil::ouvrir(p.parent().unwrap_or(p));
+    }
+    pub fn taille_lisible(o: u64) -> String {
+        let u = ["o", "Ko", "Mo", "Go", "To"];
+        let mut x = o as f64;
+        let mut i = 0;
+        while x >= 1024.0 && i < u.len() - 1 {
+            x /= 1024.0;
+            i += 1;
+        }
+        if i == 0 { format!("{o} o") } else { format!("{x:.1} {}", u[i]) }
+    }
+}
 mod capture_linux;
 mod creatif;
 mod lanceur_linux;
@@ -192,6 +234,10 @@ const ROSE: Color32 = Color32::from_rgb(255, 95, 162);
 
 fn outils() -> Vec<Box<dyn Outil>> {
     vec![
+        Box::new(pdf::OutilPdf::new()),
+        Box::new(telechargements::Telechargements::new()),
+        Box::new(editeur_image::Editeur::new()),
+        Box::new(convertisseur::Convertisseur::new()),
         // jeux (propres à Linux)
         Box::new(lanceur_linux::Lanceur::new()),
         Box::new(moniteur_linux::Moniteur::new()),
