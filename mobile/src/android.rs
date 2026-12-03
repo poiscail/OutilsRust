@@ -1120,6 +1120,24 @@ pub fn conso_par_appli(mobile: bool, debut: u64, fin: u64) -> Vec<(String, u64, 
     }
 }
 
+/// La localisation du téléphone est-elle allumée ? Sans elle, Android cache le nom du Wi-Fi,
+/// les Wi-Fi voisins et (jusqu'à Android 11) les appareils Bluetooth, même avec l'autorisation.
+pub fn localisation_active() -> bool {
+    #[cfg(target_os = "android")]
+    {
+        if version_android() < 28 {
+            return true;
+        }
+        return jni_::avec(|env, act| {
+            let lm = jni_::service(env, act, "location")?;
+            Ok(env.call_method(&lm, "isLocationEnabled", "()Z", &[])?.z()?)
+        })
+        .unwrap_or(true);
+    }
+    #[allow(unreachable_code)]
+    true
+}
+
 /// Ouvre un écran des réglages d'Android (« android.settings.… »), éventuellement pour Outils.
 pub fn ouvrir_reglage(action: &str, pour_outils: bool) {
     #[cfg(target_os = "android")]

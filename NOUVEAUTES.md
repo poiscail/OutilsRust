@@ -1,6 +1,7 @@
 # Nouveautés d'Outils
 
 ## Prochaine version
+- 📍 Téléphone : les Wi-Fi voisins se scannent vraiment (autorisation « changer le Wi-Fi » ajoutée), et Ma box, Wi-Fi, Audit Wi-Fi et Radar Bluetooth préviennent quand la localisation du téléphone est coupée, avec un bouton pour l'allumer
 - 🛠 PC : Outils.exe démarre de nouveau tout seul, sans le fichier WebView2Loader.dll à côté (il est maintenant rangé dans l'exe)
 
 ## 0.19.0 — Salles d'arcade, de casse-têtes et de gestion, réseau de la maison, atelier photo, téléphone 0.10 et Linux 0.5

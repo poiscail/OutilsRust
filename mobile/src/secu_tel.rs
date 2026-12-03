@@ -237,6 +237,8 @@ impl Outil for AuditWifi {
             "📍 Autoriser",
         ) {
             self.charge = false; // on analysera dès que c'est autorisé
+        } else {
+            crate::commun::localisation_ui(ui);
         }
         if !self.charge || ui.button("⟳ Réanalyser les réseaux").clicked() {
             self.charge = true;
