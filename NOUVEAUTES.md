@@ -1,5 +1,8 @@
 # Nouveautés d'Outils
 
+## Prochaine version
+- 🛠 PC : Outils.exe démarre de nouveau tout seul, sans le fichier WebView2Loader.dll à côté (il est maintenant rangé dans l'exe)
+
 ## 0.19.0 — Salles d'arcade, de casse-têtes et de gestion, réseau de la maison, atelier photo, téléphone 0.10 et Linux 0.5
 ### Partout
 - 🎲 Bouton « outil au hasard » en haut du menu (PC, Linux et téléphone) : il t'emmène sur un outil tiré au sort
