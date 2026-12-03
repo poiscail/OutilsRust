@@ -313,7 +313,8 @@ mod tests {
         let a = (true, vec!["Bob".to_string()]);
         let b = (true, vec!["Bob".to_string(), "Alice".to_string()]);
         assert_eq!(evenements(&r, None, Some(&(false, vec![]))), Vec::<String>::new());
-        assert_eq!(evenements(&r, Some(&(false, vec![])), Some(&a)).len(), 1);
+        // le serveur démarre avec Bob déjà dedans : « en ligne » puis « Bob a rejoint »
+        assert_eq!(evenements(&r, Some(&(false, vec![])), Some(&a)).len(), 2);
         assert_eq!(evenements(&r, Some(&a), Some(&b)), vec!["➡ Alice a rejoint le serveur (2 en ligne).".to_string()]);
         assert_eq!(evenements(&r, Some(&b), None), vec!["🔴 Le serveur Minecraft est arrêté.".to_string()]);
     }

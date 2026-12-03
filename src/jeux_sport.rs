@@ -1263,7 +1263,7 @@ impl Boulodrome {
         });
         ui.horizontal(|ui| {
             ui.label("Effet :");
-            ui.add(egui::Slider::new(&mut self.effet, -1.0..=1.0).show_value(false));
+            crate::outil::curseur(ui, egui::Slider::new(&mut self.effet, -1.0..=1.0).show_value(false));
             ui.weak(if self.effet < -0.1 { "vers la gauche" } else if self.effet > 0.1 { "vers la droite" } else { "tout droit" });
             if ui.button("↺ Nouvelle partie").clicked() {
                 self.lancers.clear();

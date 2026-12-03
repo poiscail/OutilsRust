@@ -788,7 +788,7 @@ impl Outil for StopMotion {
             }
             ui.checkbox(&mut self.pelure, "Image d'avant en transparence");
             ui.label("Vitesse");
-            ui.add(egui::Slider::new(&mut self.fps, 2..=24).suffix(" img/s"));
+            crate::outil::curseur(ui, egui::Slider::new(&mut self.fps, 2..=24).suffix(" img/s"));
         });
         let direct = self.direct.lock().unwrap().clone();
         let lecture = self.lecture.filter(|_| !self.images.is_empty());

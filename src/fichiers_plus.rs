@@ -673,8 +673,8 @@ impl Outil for Archiver {
             }
             ui.end_row();
         });
-        ui.add(egui::Slider::new(&mut self.r.mois, 3..=120).text("mois sans modification"));
-        ui.add(egui::Slider::new(&mut self.r.min_mo, 0.0..=500.0).logarithmic(true).text("Mo minimum par fichier"));
+        crate::outil::curseur(ui, egui::Slider::new(&mut self.r.mois, 3..=120).text("mois sans modification"));
+        crate::outil::curseur(ui, egui::Slider::new(&mut self.r.min_mo, 0.0..=500.0).logarithmic(true).text("Mo minimum par fichier"));
         let meme = !self.r.source.is_empty() && lecteur(&self.r.source) == lecteur(&self.r.dest);
         if meme {
             ui.colored_label(Color32::from_rgb(240, 160, 60), "⚠ Le disque choisi est le même que celui du dossier : ça ne libérera pas de place. Choisis une clé USB ou un disque externe.");
@@ -886,7 +886,7 @@ impl Outil for Versions {
                     r.suivis.push(p.to_string_lossy().into_owned());
                 }
             }
-            ui.add(egui::Slider::new(&mut r.max, 5..=200).text("versions gardées par fichier"));
+            crate::outil::curseur(ui, egui::Slider::new(&mut r.max, 5..=200).text("versions gardées par fichier"));
         });
         let mut enlever = None;
         for (i, s) in r.suivis.iter().enumerate() {

@@ -963,7 +963,7 @@ impl Outil for BureauVivant {
             ligne(ui, &mut r.frissons, "🥶 Les fenêtres grelottent", "Quand personne ne touche au PC, la fenêtre devant grelotte de froid de temps en temps.");
             if r.frissons {
                 ui.indent("fr", |ui| {
-                    ui.add(egui::Slider::new(&mut r.frissons_minutes, 1..=30).text("minutes sans bouger"));
+                    crate::outil::curseur(ui, egui::Slider::new(&mut r.frissons_minutes, 1..=30).text("minutes sans bouger"));
                 });
             }
             ligne(ui, &mut r.arc_en_ciel, "🌈 Barre des tâches arc-en-ciel", "La couleur d'accent de Windows (barre des tâches, menu Démarrer) change doucement. Ta couleur revient quand tu décoches.");
@@ -973,7 +973,7 @@ impl Outil for BureauVivant {
             ligne(ui, &mut r.transparence, "👻 Fenêtres transparentes, sauf celle sous la souris", "Les fenêtres d'arrière-plan deviennent un peu transparentes ; celle que tu survoles et celle où tu travailles restent nettes.");
             if r.transparence {
                 ui.indent("op", |ui| {
-                    ui.add(egui::Slider::new(&mut r.opacite, 80..=245).text("opacité des autres"));
+                    crate::outil::curseur(ui, egui::Slider::new(&mut r.opacite, 80..=245).text("opacité des autres"));
                 });
             }
             ligne(ui, &mut r.micro, "🎙 Ctrl+Alt+M coupe le micro partout", "Un seul raccourci pour couper ou rallumer ton micro, quelle que soit l'appli (Discord, Teams, jeux…).");

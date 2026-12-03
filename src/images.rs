@@ -114,7 +114,7 @@ impl Outil for DoublonsImages {
             if let Some(d) = &self.dossier {
                 ui.monospace(d.display().to_string());
             }
-            ui.add(egui::Slider::new(&mut self.seuil, 0..=12).text("tolérance"));
+            crate::outil::curseur(ui, egui::Slider::new(&mut self.seuil, 0..=12).text("tolérance"));
             if ui.add_enabled(self.dossier.is_some() && !occupe, egui::Button::new("🔍 Chercher")).clicked() {
                 let (d, seuil, e) = (self.dossier.clone().unwrap(), self.seuil, self.e.clone());
                 e.lock().unwrap().occupe = true;

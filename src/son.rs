@@ -363,7 +363,7 @@ impl Outil for Egaliseur {
         ui.horizontal(|ui| {
             for (i, f) in BANDES.iter().enumerate() {
                 ui.vertical(|ui| {
-                    ui.add(egui::Slider::new(&mut self.e.gains[i], -12.0..=12.0).vertical().fixed_decimals(0).suffix(" dB").show_value(true));
+                    crate::outil::curseur(ui, egui::Slider::new(&mut self.e.gains[i], -12.0..=12.0).vertical().fixed_decimals(0).suffix(" dB").show_value(true));
                     ui.label(if *f >= 1000 { format!("{}k", f / 1000) } else { f.to_string() });
                 });
             }

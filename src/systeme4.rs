@@ -910,7 +910,7 @@ impl Outil for Lumiere {
         if let Some(mut b) = self.portable {
             ui.horizontal(|ui| {
                 ui.label("Écran du portable");
-                if ui.add(egui::Slider::new(&mut b, 0..=100).suffix(" %")).drag_stopped() {
+                if crate::outil::curseur(ui, egui::Slider::new(&mut b, 0..=100).suffix(" %")).drag_stopped() {
                     let _ = ps(&format!("(Get-CimInstance -Namespace root/WMI -ClassName WmiMonitorBrightnessMethods | Select-Object -First 1) | Invoke-CimMethod -MethodName WmiSetBrightness -Arguments @{{Timeout=1;Brightness={b}}}"));
                 }
                 self.portable = Some(b);
@@ -919,7 +919,7 @@ impl Outil for Lumiere {
         for (k, (h, min, cur, max)) in self.ecrans.iter_mut().enumerate() {
             ui.horizontal(|ui| {
                 ui.label(format!("Écran {}", k + 1));
-                if ui.add(egui::Slider::new(cur, *min..=*max)).drag_stopped() {
+                if crate::outil::curseur(ui, egui::Slider::new(cur, *min..=*max)).drag_stopped() {
                     unsafe { windows_sys::Win32::Devices::Display::SetMonitorBrightness(*h as _, *cur) };
                 }
             });
@@ -937,7 +937,7 @@ impl Outil for Lumiere {
         let mut r = avant.clone();
         ui.horizontal(|ui| {
             ui.label("Chaleur");
-            ui.add(egui::Slider::new(&mut r.chaleur, 0.1..=1.0).show_value(false));
+            crate::outil::curseur(ui, egui::Slider::new(&mut r.chaleur, 0.1..=1.0).show_value(false));
         });
         let m = *MANUEL.lock().unwrap();
         ui.horizontal(|ui| {

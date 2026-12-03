@@ -305,7 +305,7 @@ impl Outil for Compresseur {
                 }
             });
             ui.label("Qualité");
-            ui.add(egui::Slider::new(&mut self.qualite, 40..=95));
+            crate::outil::curseur(ui, egui::Slider::new(&mut self.qualite, 40..=95));
             ui.checkbox(&mut self.en_jpeg, "PNG → JPG");
         });
         let occupe = etat_ui(ui, &self.e);
@@ -1317,7 +1317,7 @@ impl Outil for Musique {
                             let mut f = if i.duree > 0 { pos as f32 / i.duree as f32 } else { 0.0 };
                             ui.horizontal(|ui| {
                                 ui.label(mm_ss(pos));
-                                if ui.add(egui::Slider::new(&mut f, 0.0..=1.0).show_value(false)).changed() && i.duree > 0 {
+                                if crate::outil::curseur(ui, egui::Slider::new(&mut f, 0.0..=1.0).show_value(false)).changed() && i.duree > 0 {
                                     let _ = l.sink.try_seek(Duration::from_secs_f32(f * i.duree as f32));
                                 }
                                 ui.label(mm_ss(i.duree));
@@ -1346,7 +1346,7 @@ impl Outil for Musique {
                 }
                 ui.toggle_value(&mut self.aleatoire, "🔀");
                 ui.label("🔊");
-                if ui.add(egui::Slider::new(&mut self.r.volume, 0.0..=1.0).show_value(false)).changed() {
+                if crate::outil::curseur(ui, egui::Slider::new(&mut self.r.volume, 0.0..=1.0).show_value(false)).changed() {
                     if let Some(l) = &self.lecture {
                         l.sink.set_volume(self.r.volume);
                     }

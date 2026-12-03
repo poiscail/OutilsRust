@@ -270,7 +270,7 @@ impl Outil for Avions {
         });
         ui.horizontal_wrapped(|ui| {
             ui.label("Rayon");
-            if ui.add(egui::Slider::new(&mut self.rayon, 10.0..=200.0).suffix(" km")).drag_stopped() {
+            if crate::outil::curseur(ui, egui::Slider::new(&mut self.rayon, 10.0..=200.0).suffix(" km")).drag_stopped() {
                 self.dernier = None;
             }
             if ui.button("🔄").clicked() {

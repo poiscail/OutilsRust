@@ -780,7 +780,10 @@ impl Outil for Ecole {
             let fin = self.s.cours.iter().map(|c| c.fin).max().unwrap_or(17 * 60).max(17 * 60);
             let jours = if self.s.cours.iter().any(|c| c.jour == 5) { 6 } else { 5 };
             let h_px = 0.9f32;
-            let (zone, _) = ui.allocate_exact_size(egui::vec2(60.0 + jours as f32 * 130.0, 24.0 + (fin - debut) as f32 * h_px), egui::Sense::hover());
+            // colonnes à la taille de l'écran (téléphone : plus étroites)
+            let marge = if ui.available_width() < 500.0 { 36.0 } else { 60.0 };
+            let col = ((ui.available_width() - marge) / jours as f32).clamp(56.0, 130.0);
+            let (zone, _) = ui.allocate_exact_size(egui::vec2(marge + jours as f32 * col, 24.0 + (fin - debut) as f32 * h_px), egui::Sense::hover());
             let p = ui.painter_at(zone);
             let y = |m: u32| zone.top() + 24.0 + (m - debut) as f32 * h_px;
             for h in (debut / 60)..=(fin / 60) {
@@ -789,10 +792,10 @@ impl Outil for Ecole {
             }
             let mut retirer = None;
             for d in 0..jours {
-                let x = zone.left() + 60.0 + d as f32 * 130.0;
-                p.text(egui::pos2(x + 62.0, zone.top() + 10.0), egui::Align2::CENTER_CENTER, JOURS[d], egui::FontId::proportional(14.0), if d == js { Color32::from_rgb(255, 120, 170) } else { Color32::WHITE });
+                let x = zone.left() + marge + d as f32 * col;
+                p.text(egui::pos2(x + col / 2.0 - 3.0, zone.top() + 10.0), egui::Align2::CENTER_CENTER, if col < 90.0 { &JOURS[d][..3] } else { JOURS[d] }, egui::FontId::proportional(14.0), if d == js { Color32::from_rgb(255, 120, 170) } else { Color32::WHITE });
                 for (k, c) in self.s.cours.iter().enumerate().filter(|(_, c)| c.jour == d) {
-                    let r = egui::Rect::from_min_max(egui::pos2(x + 2.0, y(c.debut) + 1.0), egui::pos2(x + 126.0, y(c.fin) - 1.0));
+                    let r = egui::Rect::from_min_max(egui::pos2(x + 2.0, y(c.debut) + 1.0), egui::pos2(x + col - 4.0, y(c.fin) - 1.0));
                     let col = Color32::from_rgb(c.couleur[0], c.couleur[1], c.couleur[2]);
                     p.rect_filled(r, 4.0, col.gamma_multiply(if d == js && c.debut <= minute && minute < c.fin { 1.0 } else { 0.55 }));
                     p.text(r.left_top() + egui::vec2(5.0, 3.0), egui::Align2::LEFT_TOP, format!("{}\n{} {}", c.matiere, hm(c.debut), c.salle), egui::FontId::proportional(12.0), Color32::BLACK);
@@ -802,7 +805,7 @@ impl Outil for Ecole {
                 }
             }
             if minute >= debut && minute <= fin && js < jours {
-                p.hline(zone.left() + 60.0 + js as f32 * 130.0..=zone.left() + 60.0 + js as f32 * 130.0 + 128.0, y(minute), egui::Stroke::new(2.0_f32, Color32::from_rgb(255, 80, 80)));
+                p.hline(zone.left() + marge + js as f32 * col..=zone.left() + marge + js as f32 * col + col - 2.0, y(minute), egui::Stroke::new(2.0_f32, Color32::from_rgb(255, 80, 80)));
             }
             if let Some(k) = retirer {
                 self.s.cours.remove(k);
@@ -1094,7 +1097,7 @@ impl Outil for Radio {
             }
             ui.horizontal(|ui| {
                 ui.label("🔊");
-                if ui.add(egui::Slider::new(&mut self.volume, 0.0..=1.0).show_value(false)).changed() {
+                if crate::outil::curseur(ui, egui::Slider::new(&mut self.volume, 0.0..=1.0).show_value(false)).changed() {
                     if let Some((_, l)) = &self.lecture {
                         l.sink.set_volume(self.volume);
                     }

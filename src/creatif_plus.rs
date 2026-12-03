@@ -324,14 +324,14 @@ impl Outil for Symetrie {
         ui.horizontal_wrapped(|ui| {
             ui.heading("Dessin symétrique");
             ui.label("Branches");
-            ui.add(egui::Slider::new(&mut self.branches, 1..=24));
+            crate::outil::curseur(ui, egui::Slider::new(&mut self.branches, 1..=24));
             ui.checkbox(&mut self.miroir, "Miroir");
             ui.checkbox(&mut self.arc_en_ciel, "🌈 Arc-en-ciel");
             if !self.arc_en_ciel {
                 ui.color_edit_button_srgb(&mut self.couleur);
             }
             ui.label("Épaisseur");
-            ui.add(egui::Slider::new(&mut self.epaisseur, 1.0..=14.0).show_value(false));
+            crate::outil::curseur(ui, egui::Slider::new(&mut self.epaisseur, 1.0..=14.0).show_value(false));
             ui.label("Fond");
             ui.color_edit_button_srgb(&mut self.fond);
         });
@@ -514,7 +514,7 @@ impl Outil for ArtAscii {
                     }
                 }
                 ui.label("Largeur");
-                refaire |= ui.add(egui::Slider::new(&mut self.colonnes, 20..=240).suffix(" car.")).changed();
+                refaire |= crate::outil::curseur(ui, egui::Slider::new(&mut self.colonnes, 20..=240).suffix(" car.")).changed();
                 for (k, (n, _)) in RAMPES.iter().enumerate() {
                     refaire |= ui.selectable_value(&mut self.rampe, k, *n).changed();
                 }
@@ -529,7 +529,7 @@ impl Outil for ArtAscii {
             ui.horizontal_wrapped(|ui| {
                 refaire |= ui.add(egui::TextEdit::singleline(&mut self.texte).desired_width(220.0)).changed();
                 ui.label("Hauteur");
-                refaire |= ui.add(egui::Slider::new(&mut self.hauteur, 4..=24)).changed();
+                refaire |= crate::outil::curseur(ui, egui::Slider::new(&mut self.hauteur, 4..=24)).changed();
                 ui.label("Caractère");
                 refaire |= ui.add(egui::TextEdit::singleline(&mut self.plein).desired_width(30.0)).changed();
             });

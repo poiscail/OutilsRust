@@ -242,7 +242,7 @@ impl Outil for Planetarium {
         });
         ui.horizontal_wrapped(|ui| {
             ui.label("Heure");
-            ui.add(egui::Slider::new(&mut self.decalage_h, -24.0..=48.0).suffix(" h").step_by(0.25));
+            crate::outil::curseur(ui, egui::Slider::new(&mut self.decalage_h, -24.0..=48.0).suffix(" h").step_by(0.25));
             if ui.small_button("Maintenant").clicked() {
                 self.decalage_h = 0.0;
                 self.defile = 0.0;
@@ -253,7 +253,7 @@ impl Outil for Planetarium {
                 self.decalage_h = (jour + 22.0 * 3600.0 - local) / 3600.0;
             }
             ui.label("Accéléré");
-            ui.add(egui::Slider::new(&mut self.defile, 0.0..=2000.0).logarithmic(true).show_value(false));
+            crate::outil::curseur(ui, egui::Slider::new(&mut self.defile, 0.0..=2000.0).logarithmic(true).show_value(false));
             ui.checkbox(&mut self.lignes, "Constellations");
             ui.checkbox(&mut self.noms, "Noms");
         });

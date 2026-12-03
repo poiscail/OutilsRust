@@ -331,7 +331,7 @@ impl Outil for Shorts {
             ui.selectable_value(&mut self.r.mode, 1, "🌫 Vidéo entière sur fond flou");
             if self.r.mode == 0 {
                 ui.label("⬅ position ➡");
-                ui.add(egui::Slider::new(&mut self.r.position, 0.0..=1.0).show_value(false));
+                crate::outil::curseur(ui, egui::Slider::new(&mut self.r.position, 0.0..=1.0).show_value(false));
             }
         });
         ui.separator();
@@ -349,9 +349,9 @@ impl Outil for Shorts {
         });
         ui.horizontal_wrapped(|ui| {
             ui.label("Taille");
-            ui.add(egui::Slider::new(&mut self.r.taille, 10..=30));
+            crate::outil::curseur(ui, egui::Slider::new(&mut self.r.taille, 10..=30));
             ui.label("Hauteur");
-            ui.add(egui::Slider::new(&mut self.r.hauteur, 10..=200));
+            crate::outil::curseur(ui, egui::Slider::new(&mut self.r.hauteur, 10..=200));
         });
         ui.horizontal_wrapped(|ui| {
             if ui.add_enabled(self.video.is_some() && !occupe, egui::Button::new("📝 1. Écrire les sous-titres")).clicked() {
@@ -608,7 +608,7 @@ impl Outil for Studio {
         ui.add(egui::TextEdit::singleline(&mut self.b.badge).desired_width(200.0).hint_text("Badge (ex. NOUVEAU, ÉP. 3)"));
         ui.horizontal_wrapped(|ui| {
             ui.label("Taille du texte");
-            ui.add(egui::Slider::new(&mut self.b.taille, 0.4..=2.0).show_value(false));
+            crate::outil::curseur(ui, egui::Slider::new(&mut self.b.taille, 0.4..=2.0).show_value(false));
             ui.selectable_value(&mut self.b.alignement, 0, "⬅");
             ui.selectable_value(&mut self.b.alignement, 1, "⬌");
             if ui.button("🖼 Photo de fond…").clicked() {
@@ -616,7 +616,7 @@ impl Outil for Studio {
                 self.sale = true;
             }
             if self.fond.is_some() {
-                ui.add(egui::Slider::new(&mut self.b.assombrir, 0.0..=0.8).text("assombrir"));
+                crate::outil::curseur(ui, egui::Slider::new(&mut self.b.assombrir, 0.0..=0.8).text("assombrir"));
                 if ui.small_button("✖ fond").clicked() {
                     self.fond = None;
                     self.sale = true;

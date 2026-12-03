@@ -192,11 +192,11 @@ impl Outil for GuideJeu {
                 ui.selectable_value(&mut r.coin, k as u8, *n);
             }
             ui.label("Largeur");
-            ui.add(egui::Slider::new(&mut r.largeur, 250..=900));
+            crate::outil::curseur(ui, egui::Slider::new(&mut r.largeur, 250..=900));
             ui.label("Opacité");
-            ui.add(egui::Slider::new(&mut r.opacite, 0.3..=1.0).show_value(false));
+            crate::outil::curseur(ui, egui::Slider::new(&mut r.opacite, 0.3..=1.0).show_value(false));
             ui.label("Texte");
-            ui.add(egui::Slider::new(&mut r.taille_texte, 12.0..=32.0).show_value(false));
+            crate::outil::curseur(ui, egui::Slider::new(&mut r.taille_texte, 12.0..=32.0).show_value(false));
         });
         ui.separator();
         ui.horizontal_wrapped(|ui| {

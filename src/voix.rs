@@ -169,7 +169,7 @@ impl Outil for Voix {
                     ui.selectable_value(&mut r.voix, v.clone(), v);
                 }
             });
-            ui.add(egui::Slider::new(&mut r.vitesse, -10..=10).text("vitesse"));
+            crate::outil::curseur(ui, egui::Slider::new(&mut r.vitesse, -10..=10).text("vitesse"));
         });
         ui.add(egui::TextEdit::multiline(&mut self.texte).hint_text("Texte à lire…").desired_rows(4).desired_width(f32::INFINITY));
         ui.horizontal(|ui| {

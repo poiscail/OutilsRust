@@ -1075,7 +1075,7 @@ impl Capture {
                     self.couleur = c;
                 }
             }
-            ui.add(egui::Slider::new(&mut self.epaisseur, 1.0..=16.0).text("épaisseur"));
+            crate::outil::curseur(ui, egui::Slider::new(&mut self.epaisseur, 1.0..=16.0).text("épaisseur"));
         });
         let mut action = 0;
         ui.horizontal(|ui| {

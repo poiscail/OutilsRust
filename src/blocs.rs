@@ -558,7 +558,7 @@ impl Outil for PixelArtMc {
                 }
             }
             ui.label("Largeur");
-            refaire |= ui.add(egui::Slider::new(&mut self.largeur, 8..=256).suffix(" blocs")).changed();
+            refaire |= crate::outil::curseur(ui, egui::Slider::new(&mut self.largeur, 8..=256).suffix(" blocs")).changed();
         });
         ui.horizontal_wrapped(|ui| {
             for (f, n) in [(0u8, "Béton"), (1, "Laine"), (2, "Terre cuite"), (3, "Pierres et minerais")] {
@@ -634,15 +634,15 @@ impl Outil for Structures {
                 Modele::Pont => "Longueur",
                 _ => "Taille",
             });
-            ui.add(egui::Slider::new(&mut self.p.taille, 3..=60));
+            crate::outil::curseur(ui, egui::Slider::new(&mut self.p.taille, 3..=60));
             match self.p.modele {
                 Modele::Maison => {
                     ui.label("Étages");
-                    ui.add(egui::Slider::new(&mut self.p.etages, 1..=5));
+                    crate::outil::curseur(ui, egui::Slider::new(&mut self.p.etages, 1..=5));
                 }
                 Modele::Tour => {
                     ui.label("Hauteur");
-                    ui.add(egui::Slider::new(&mut self.p.hauteur, 6..=80));
+                    crate::outil::curseur(ui, egui::Slider::new(&mut self.p.hauteur, 6..=80));
                 }
                 Modele::Pyramide => {
                     let mut pleine = self.p.etages > 1;

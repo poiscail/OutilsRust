@@ -244,9 +244,9 @@ impl Outil for CapturesStylees {
         });
         ui.horizontal(|ui| {
             ui.label("Marge");
-            ui.add(egui::Slider::new(&mut self.style.marge, 0..=200));
+            crate::outil::curseur(ui, egui::Slider::new(&mut self.style.marge, 0..=200));
             ui.label("Coins");
-            ui.add(egui::Slider::new(&mut self.style.rayon, 0..=40));
+            crate::outil::curseur(ui, egui::Slider::new(&mut self.style.rayon, 0..=40));
         });
         ui.horizontal(|ui| {
             ui.checkbox(&mut self.style.ombre, "Ombre");

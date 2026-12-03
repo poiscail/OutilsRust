@@ -321,7 +321,7 @@ impl Outil for Miniatures {
         ui.add(egui::TextEdit::multiline(&mut self.m.titre).desired_rows(2).desired_width(400.0).font(egui::TextStyle::Heading));
         ui.horizontal_wrapped(|ui| {
             ui.label("Taille");
-            ui.add(egui::Slider::new(&mut self.m.taille, 40.0..=200.0).show_value(false));
+            crate::outil::curseur(ui, egui::Slider::new(&mut self.m.taille, 40.0..=200.0).show_value(false));
             ui.color_edit_button_srgb(&mut self.m.couleur);
             ui.label("contour");
             ui.color_edit_button_srgb(&mut self.m.contour);
@@ -331,11 +331,11 @@ impl Outil for Miniatures {
         });
         ui.horizontal_wrapped(|ui| {
             ui.label("Assombrir le fond");
-            ui.add(egui::Slider::new(&mut self.m.assombrir, 0.0..=0.8).show_value(false));
+            crate::outil::curseur(ui, egui::Slider::new(&mut self.m.assombrir, 0.0..=0.8).show_value(false));
             ui.checkbox(&mut self.m.bande, "Bande rouge");
             if self.perso.is_some() {
                 ui.label("Perso");
-                ui.add(egui::Slider::new(&mut self.m.perso_echelle, 0.3..=1.2).show_value(false));
+                crate::outil::curseur(ui, egui::Slider::new(&mut self.m.perso_echelle, 0.3..=1.2).show_value(false));
                 ui.checkbox(&mut self.m.perso_droite, "à droite");
             }
         });
@@ -710,7 +710,7 @@ impl Outil for BoiteSons {
                             if k < 9 {
                                 ui.weak(format!("Ctrl+Maj+F{}", k + 1));
                             }
-                            ui.add(egui::Slider::new(&mut s.volume, 0.0..=1.5).show_value(false));
+                            crate::outil::curseur(ui, egui::Slider::new(&mut s.volume, 0.0..=1.5).show_value(false));
                             if ui.small_button("🗑").clicked() {
                                 retirer = Some(k);
                             }
@@ -1098,7 +1098,7 @@ impl Outil for Metronome {
         let marche = self.marche.load(Relaxed);
         ui.horizontal(|ui| {
             ui.label(RichText::new(format!("{} BPM", r.bpm)).size(28.0).strong());
-            ui.add(egui::Slider::new(&mut r.bpm, 30..=260).show_value(false));
+            crate::outil::curseur(ui, egui::Slider::new(&mut r.bpm, 30..=260).show_value(false));
             for d in [-5i32, -1, 1, 5] {
                 if ui.small_button(format!("{d:+}")).clicked() {
                     r.bpm = (r.bpm as i32 + d).clamp(30, 260) as u32;
@@ -1129,7 +1129,7 @@ impl Outil for Metronome {
             ui.selectable_value(&mut r.boite, false, "🎵 Métronome");
             ui.selectable_value(&mut r.boite, true, "🥁 Boîte à rythmes");
             ui.label("🔊");
-            ui.add(egui::Slider::new(&mut r.volume, 0.0..=1.0).show_value(false));
+            crate::outil::curseur(ui, egui::Slider::new(&mut r.volume, 0.0..=1.0).show_value(false));
         });
         let pos = self.position.load(Relaxed);
         if !r.boite {

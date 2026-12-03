@@ -561,12 +561,12 @@ impl Outil for Micro {
         ui.horizontal(|ui| {
             ui.checkbox(&mut r.porte, "🚪 Couper sous un seuil");
             if r.porte {
-                ui.add(egui::Slider::new(&mut r.seuil, 0.002..=0.2).logarithmic(true).show_value(false));
+                crate::outil::curseur(ui, egui::Slider::new(&mut r.seuil, 0.002..=0.2).logarithmic(true).show_value(false));
             }
         });
         ui.horizontal(|ui| {
             ui.label("Volume");
-            ui.add(egui::Slider::new(&mut r.volume, 0.2..=3.0).show_value(false));
+            crate::outil::curseur(ui, egui::Slider::new(&mut r.volume, 0.2..=3.0).show_value(false));
         });
         ui.checkbox(&mut r.ecoute, "🎧 M'entendre (dans le casque, pour régler)");
         ui.strong("Voix");

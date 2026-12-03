@@ -221,7 +221,7 @@ impl Outil for ProfilsJeux {
                         pr.volume = v.then_some(0.5);
                     }
                     if let Some(x) = &mut pr.volume {
-                        ui.add(egui::Slider::new(x, 0.0..=1.0).custom_formatter(|v, _| format!("{:.0} %", v * 100.0)));
+                        crate::outil::curseur(ui, egui::Slider::new(x, 0.0..=1.0).custom_formatter(|v, _| format!("{:.0} %", v * 100.0)));
                     }
                 });
                 ui.horizontal(|ui| {

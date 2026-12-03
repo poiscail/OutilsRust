@@ -402,18 +402,18 @@ impl Outil for CartesCreatures {
                 });
                 ui.end_row();
                 ui.label("Points de vie");
-                ui.add(egui::Slider::new(&mut c.pv, 10..=250).step_by(10.0));
+                crate::outil::curseur(ui, egui::Slider::new(&mut c.pv, 10..=250).step_by(10.0));
                 ui.end_row();
                 ui.label("Niveau");
-                ui.add(egui::Slider::new(&mut c.niveau, 1..=100));
+                crate::outil::curseur(ui, egui::Slider::new(&mut c.niveau, 1..=100));
                 ui.end_row();
                 for (i, a) in c.attaques.iter_mut().enumerate() {
                     ui.label(format!("Attaque {}", i + 1));
                     ui.vertical(|ui| {
                         ui.text_edit_singleline(&mut a.nom);
                         ui.horizontal(|ui| {
-                            ui.add(egui::Slider::new(&mut a.degats, 0..=200).step_by(10.0).text("dégâts"));
-                            ui.add(egui::Slider::new(&mut a.cout, 0..=4).text("énergie"));
+                            crate::outil::curseur(ui, egui::Slider::new(&mut a.degats, 0..=200).step_by(10.0).text("dégâts"));
+                            crate::outil::curseur(ui, egui::Slider::new(&mut a.cout, 0..=4).text("énergie"));
                         });
                     });
                     ui.end_row();
@@ -422,7 +422,7 @@ impl Outil for CartesCreatures {
                 ui.add(egui::TextEdit::multiline(&mut c.texte).desired_rows(3));
                 ui.end_row();
                 ui.label("Rareté");
-                ui.add(egui::Slider::new(&mut c.rarete, 1..=3).text("étoiles"));
+                crate::outil::curseur(ui, egui::Slider::new(&mut c.rarete, 1..=3).text("étoiles"));
                 ui.end_row();
                 ui.label("Dessin");
                 ui.horizontal_wrapped(|ui| {
@@ -683,7 +683,7 @@ impl Outil for Stickers {
                 ui.selectable_value(&mut self.r.forme, i, *f);
             }
         });
-        ui.add(egui::Slider::new(&mut self.r.taille_mm, 20.0..=100.0).step_by(5.0).text("mm de large"));
+        crate::outil::curseur(ui, egui::Slider::new(&mut self.r.taille_mm, 20.0..=100.0).step_by(5.0).text("mm de large"));
         ui.checkbox(&mut self.r.remplir, "Remplir toute la page (répéter les images)");
         if self.r != avant {
             enregistrer("stickers", &self.r);
@@ -865,7 +865,7 @@ impl Outil for Sable {
             if !self.arc_en_ciel {
                 ui.color_edit_button_srgb(&mut self.couleur);
             }
-            ui.add(egui::Slider::new(&mut self.pinceau, 1.0..=10.0).text("pinceau"));
+            crate::outil::curseur(ui, egui::Slider::new(&mut self.pinceau, 1.0..=10.0).text("pinceau"));
         });
         ui.horizontal_wrapped(|ui| {
             ui.toggle_value(&mut self.pause, "⏸ Pause");

@@ -263,7 +263,7 @@ impl Convertisseur {
                     ui.selectable_value(&mut self.o.format_image, f.to_string(), f.to_uppercase());
                 }
                 if self.o.format_image == "jpg" {
-                    ui.add(egui::Slider::new(&mut self.o.qualite, 40..=100).text("qualité"));
+                    crate::outil::curseur(ui, egui::Slider::new(&mut self.o.qualite, 40..=100).text("qualité"));
                 }
                 if self.o.format_image == "webp" {
                     ui.weak("(sans perte)");
@@ -280,16 +280,16 @@ impl Convertisseur {
             ui.label("");
             ui.horizontal(|ui| match self.o.format_media.as_str() {
                 "mp4" | "mkv" | "webm" => {
-                    ui.add(egui::Slider::new(&mut self.o.crf, 16..=35).text("compression (CRF : bas = meilleure qualité)"));
+                    crate::outil::curseur(ui, egui::Slider::new(&mut self.o.crf, 16..=35).text("compression (CRF : bas = meilleure qualité)"));
                 }
                 "gif" => {
-                    ui.add(egui::Slider::new(&mut self.o.gif_fps, 5..=30).text("images/s"));
+                    crate::outil::curseur(ui, egui::Slider::new(&mut self.o.gif_fps, 5..=30).text("images/s"));
                 }
                 "flac" | "wav" => {
                     ui.weak("sans perte");
                 }
                 _ => {
-                    ui.add(egui::Slider::new(&mut self.o.audio_kbps, 64..=320).text("kbit/s"));
+                    crate::outil::curseur(ui, egui::Slider::new(&mut self.o.audio_kbps, 64..=320).text("kbit/s"));
                 }
             });
             ui.end_row();

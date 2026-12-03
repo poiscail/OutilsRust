@@ -271,7 +271,7 @@ impl Outil for CombatRobots {
                     return;
                 }
                 ui.label("Vitesse");
-                ui.add(egui::Slider::new(&mut self.vitesse, 0.25..=4.0).show_value(false));
+                crate::outil::curseur(ui, egui::Slider::new(&mut self.vitesse, 0.25..=4.0).show_value(false));
             });
             let Some(c) = &mut self.combat else { return };
             let dt = ui.input(|i| i.stable_dt).min(0.05) * self.vitesse;

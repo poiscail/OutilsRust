@@ -207,9 +207,9 @@ impl Outil for Globe {
             let t = if self.tourne { "⏸ Pause" } else { "▶ Tourner" };
             ui.toggle_value(&mut self.tourne, t);
             ui.label("Vitesse");
-            ui.add(egui::Slider::new(&mut self.vitesse, 0.1..=5.0).show_value(false));
+            crate::outil::curseur(ui, egui::Slider::new(&mut self.vitesse, 0.1..=5.0).show_value(false));
             ui.label("Pinceau");
-            ui.add(egui::Slider::new(&mut self.taille_pinceau, 0.1..=0.6).show_value(false));
+            crate::outil::curseur(ui, egui::Slider::new(&mut self.taille_pinceau, 0.1..=0.6).show_value(false));
         });
         ui.horizontal_wrapped(|ui| {
             if ui.button("🎲 Nouvelle planète").clicked() {

@@ -701,10 +701,10 @@ impl Outil for Motifs {
             }
         });
         ui.horizontal_wrapped(|ui| {
-            if ui.add(egui::Slider::new(&mut self.m.densite, 0.05..=1.0).text("densité")).changed() {
+            if crate::outil::curseur(ui, egui::Slider::new(&mut self.m.densite, 0.05..=1.0).text("densité")).changed() {
                 self.sale = true;
             }
-            if ui.add(egui::Slider::new(&mut self.m.taille, 128..=512).step_by(64.0).text("taille de la tuile")).changed() {
+            if crate::outil::curseur(ui, egui::Slider::new(&mut self.m.taille, 128..=512).step_by(64.0).text("taille de la tuile")).changed() {
                 self.sale = true;
             }
             if ui.button("🎲 Autre tirage").clicked() {

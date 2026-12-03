@@ -406,9 +406,9 @@ impl Outil for Annotation {
             }
             ui.color_edit_button_srgb(&mut cfg.couleur);
         });
-        ui.add(egui::Slider::new(&mut cfg.epaisseur, 1.0..=30.0).text("épaisseur"));
-        ui.add(egui::Slider::new(&mut cfg.zoom, 1.5..=6.0).text("zoom de la loupe"));
-        ui.add(egui::Slider::new(&mut cfg.rayon_projecteur, 60.0..=500.0).text("taille du projecteur"));
+        crate::outil::curseur(ui, egui::Slider::new(&mut cfg.epaisseur, 1.0..=30.0).text("épaisseur"));
+        crate::outil::curseur(ui, egui::Slider::new(&mut cfg.zoom, 1.5..=6.0).text("zoom de la loupe"));
+        crate::outil::curseur(ui, egui::Slider::new(&mut cfg.rayon_projecteur, 60.0..=500.0).text("taille du projecteur"));
         if cfg != *self.r.lock().unwrap() {
             enregistrer("annotation", &cfg);
             *self.r.lock().unwrap() = cfg;

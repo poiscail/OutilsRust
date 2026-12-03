@@ -120,13 +120,13 @@ impl Outil for MotsDePasse {
             ui.selectable_value(&mut self.o.phrase, true, "Phrase de passe (mots)");
         });
         if self.o.phrase {
-            ui.add(egui::Slider::new(&mut self.o.mots, 3..=10).text("mots"));
+            crate::outil::curseur(ui, egui::Slider::new(&mut self.o.mots, 3..=10).text("mots"));
             ui.horizontal(|ui| {
                 ui.checkbox(&mut self.o.majuscules, "un mot en MAJUSCULES");
                 ui.checkbox(&mut self.o.chiffres, "un nombre");
             });
         } else {
-            ui.add(egui::Slider::new(&mut self.o.longueur, 8..=64).text("caractères"));
+            crate::outil::curseur(ui, egui::Slider::new(&mut self.o.longueur, 8..=64).text("caractères"));
             ui.horizontal(|ui| {
                 ui.checkbox(&mut self.o.minuscules, "a-z");
                 ui.checkbox(&mut self.o.majuscules, "A-Z");

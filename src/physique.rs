@@ -422,12 +422,12 @@ impl Outil for Physique {
             ui.toggle_value(&mut self.pause, t);
             ui.toggle_value(&mut self.ralenti, "🐢 Ralenti");
             ui.label("Gravité");
-            ui.add(egui::Slider::new(&mut self.monde.gravite, -600.0..=2500.0).show_value(false));
+            crate::outil::curseur(ui, egui::Slider::new(&mut self.monde.gravite, -600.0..=2500.0).show_value(false));
             ui.label("Rebond");
-            ui.add(egui::Slider::new(&mut self.monde.rebond, 0.0..=0.95).show_value(false));
+            crate::outil::curseur(ui, egui::Slider::new(&mut self.monde.rebond, 0.0..=0.95).show_value(false));
             if self.outil == Outil_::Balle {
                 ui.label("Taille");
-                ui.add(egui::Slider::new(&mut self.taille_balle, 6.0..=50.0).show_value(false));
+                crate::outil::curseur(ui, egui::Slider::new(&mut self.taille_balle, 6.0..=50.0).show_value(false));
             }
             ui.separator();
             for (k, n) in ["🁢 Dominos", "⚪ Pendule de Newton", "📦 Pyramide", "🌧 Pluie de balles"].iter().enumerate() {

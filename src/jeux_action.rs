@@ -429,7 +429,7 @@ impl Outil for Course {
             ui.separator();
             ui.selectable_value(&mut self.ordi, false, "👥 À deux");
             ui.selectable_value(&mut self.ordi, true, "🤖 Contre l'ordi");
-            ui.add(egui::Slider::new(&mut self.tours, 1..=10).text("tours"));
+            crate::outil::curseur(ui, egui::Slider::new(&mut self.tours, 1..=10).text("tours"));
             if ui.button(RichText::new("🏁 Départ").size(16.0)).clicked() {
                 self.placer();
                 self.depart = Some(Instant::now());

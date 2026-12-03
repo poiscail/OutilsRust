@@ -968,8 +968,8 @@ impl Outil for PetiteVille {
             ui.label(format!("📅 année {} mois {}", self.v.mois / 12 + 1, self.v.mois % 12 + 1));
             let t = if self.marche { "⏸" } else { "▶" };
             ui.toggle_value(&mut self.marche, t);
-            ui.add(egui::Slider::new(&mut self.vitesse, 1..=10).text("vitesse"));
-            ui.add(egui::Slider::new(&mut self.v.impots, 5..=20).text("% impôts"));
+            crate::outil::curseur(ui, egui::Slider::new(&mut self.vitesse, 1..=10).text("vitesse"));
+            crate::outil::curseur(ui, egui::Slider::new(&mut self.v.impots, 5..=20).text("% impôts"));
         });
         ui.horizontal_wrapped(|ui| {
             for b in Bat::OUTILS {

@@ -372,7 +372,7 @@ impl Outil for Musique {
             ui.label("Tempo");
             ui.add(egui::DragValue::new(&mut self.m.tempo).range(60.0..=200.0).suffix(" bpm"));
             ui.label("Swing");
-            ui.add(egui::Slider::new(&mut self.m.swing, 0.0..=0.6).show_value(false));
+            crate::outil::curseur(ui, egui::Slider::new(&mut self.m.swing, 0.0..=0.6).show_value(false));
         });
         ui.horizontal_wrapped(|ui| {
             ui.label("Motif :");
@@ -415,7 +415,7 @@ impl Outil for Musique {
         ui.horizontal_wrapped(|ui| {
             for (k, n) in ["Batterie", "Basse", "Mélodie"].iter().enumerate() {
                 ui.label(*n);
-                ui.add(egui::Slider::new(&mut self.m.volumes[k], 0.0..=1.0).show_value(false));
+                crate::outil::curseur(ui, egui::Slider::new(&mut self.m.volumes[k], 0.0..=1.0).show_value(false));
             }
         });
         ui.separator();

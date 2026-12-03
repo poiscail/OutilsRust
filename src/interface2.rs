@@ -255,7 +255,7 @@ impl Outil for Profils {
                 });
             });
             option_ui(ui, "Volume", &mut p.volume, 50, |ui, v| {
-                ui.add(egui::Slider::new(v, 0..=100).suffix(" %"));
+                crate::outil::curseur(ui, egui::Slider::new(v, 0..=100).suffix(" %"));
             });
             option_ui(ui, "Alimentation", &mut p.alimentation, 1, |ui, a| {
                 for (k, n) in ["économie", "équilibré", "performances"].iter().enumerate() {

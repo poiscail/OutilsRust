@@ -428,7 +428,7 @@ impl Outil for Echecs {
         if fin.is_none() && self.pos.trait_ != moi && !reflechit && fini.is_none() {
             self.ordi();
         }
-        ui.horizontal(|ui| {
+        ui.horizontal_wrapped(|ui| {
             for (n, k) in [("Facile", 1), ("Moyen", 2), ("Difficile", 4)] {
                 ui.selectable_value(&mut self.niveau, k, n);
             }
@@ -1222,7 +1222,9 @@ impl Outil for Clicker {
         let ps = Self::par_seconde_de(&self.e);
         ui.label(RichText::new(format!("🍡 {}", grand_nombre(self.e.dangos))).size(34.0).strong());
         ui.weak(format!("{} par seconde · {} par clic · {} clics", grand_nombre(ps), 1 + self.e.puissance_clic, self.e.clics));
-        ui.horizontal_top(|ui| {
+        // écran étroit (téléphone) : l'un sous l'autre
+        let disposition = if ui.available_width() < 580.0 { egui::Layout::top_down(egui::Align::Min) } else { egui::Layout::left_to_right(egui::Align::Min) };
+        ui.with_layout(disposition, |ui| {
             let (r, rep) = ui.allocate_exact_size(Vec2::splat(220.0), Sense::click());
             let presse = rep.is_pointer_button_down_on();
             let taille = if presse { 150.0 } else if rep.hovered() { 170.0 } else { 160.0 };

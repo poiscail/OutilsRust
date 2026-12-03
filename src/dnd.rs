@@ -174,7 +174,7 @@ impl Dnd {
         ui.horizontal(|ui| {
             ui.label("Baisser à");
             let mut p = self.r.niveau * 100.0;
-            if ui.add(egui::Slider::new(&mut p, 0.0..=100.0).suffix(" %").fixed_decimals(0)).changed() {
+            if crate::outil::curseur(ui, egui::Slider::new(&mut p, 0.0..=100.0).suffix(" %").fixed_decimals(0)).changed() {
                 self.r.niveau = p / 100.0;
             }
             ui.label("le son de :");

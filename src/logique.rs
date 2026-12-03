@@ -179,11 +179,11 @@ impl Outil for Labyrinthes {
         ui.horizontal_wrapped(|ui| {
             ui.heading("Labyrinthes");
             ui.label("Taille");
-            if ui.add(egui::Slider::new(&mut self.taille, 5..=80)).changed() {
+            if crate::outil::curseur(ui, egui::Slider::new(&mut self.taille, 5..=80)).changed() {
                 self.nouveau();
             }
             ui.label("Couloirs");
-            if ui.add(egui::Slider::new(&mut self.sinueux, 0.0..=1.0).custom_formatter(|v, _| if v > 0.7 { "longs".into() } else if v > 0.35 { "moyens".into() } else { "courts".into() })).drag_stopped() {
+            if crate::outil::curseur(ui, egui::Slider::new(&mut self.sinueux, 0.0..=1.0).custom_formatter(|v, _| if v > 0.7 { "longs".into() } else if v > 0.35 { "moyens".into() } else { "courts".into() })).drag_stopped() {
                 self.nouveau();
             }
             if ui.button("🎲 Nouveau").clicked() {
@@ -555,7 +555,7 @@ impl Outil for Tortue {
                 self.anime = Some(Instant::now());
             }
             ui.label("Vitesse");
-            ui.add(egui::Slider::new(&mut self.vitesse, 2.0..=600.0).logarithmic(true).show_value(false));
+            crate::outil::curseur(ui, egui::Slider::new(&mut self.vitesse, 2.0..=600.0).logarithmic(true).show_value(false));
             ui.toggle_value(&mut self.python, "🐍 Voir en Python");
             if ui.small_button("🧹 Tout effacer").clicked() {
                 self.prog.clear();

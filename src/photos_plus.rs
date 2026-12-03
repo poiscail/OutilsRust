@@ -558,7 +558,7 @@ impl AtelierPhoto {
             ui.selectable_value(&mut self.voir_captures, false, "🌫 Photos floues");
             ui.selectable_value(&mut self.voir_captures, true, "🖼 Captures d'écran");
             if !self.voir_captures {
-                ui.add(egui::Slider::new(&mut self.r.seuil, 5.0..=200.0).logarithmic(true).text("seuil de flou"));
+                crate::outil::curseur(ui, egui::Slider::new(&mut self.r.seuil, 5.0..=200.0).logarithmic(true).text("seuil de flou"));
             }
         });
         let mut t = self.trouvees.lock().unwrap();
@@ -661,9 +661,9 @@ impl AtelierPhoto {
         let rt = &mut self.r.retouche;
         egui::CollapsingHeader::new("☀ Lumière").default_open(true).show(ui, |ui| {
             ui.checkbox(&mut rt.auto, "Réglage automatique");
-            ui.add(egui::Slider::new(&mut rt.ombres, -0.5..=2.0).text("éclaircir les zones sombres"));
-            ui.add(egui::Slider::new(&mut rt.contraste, -0.5..=1.0).text("contraste"));
-            ui.add(egui::Slider::new(&mut rt.couleurs, -1.0..=1.0).text("couleurs"));
+            crate::outil::curseur(ui, egui::Slider::new(&mut rt.ombres, -0.5..=2.0).text("éclaircir les zones sombres"));
+            crate::outil::curseur(ui, egui::Slider::new(&mut rt.contraste, -0.5..=1.0).text("contraste"));
+            crate::outil::curseur(ui, egui::Slider::new(&mut rt.couleurs, -1.0..=1.0).text("couleurs"));
         });
         egui::CollapsingHeader::new("👁 Yeux rouges").show(ui, |ui| {
             ui.horizontal(|ui| {
@@ -684,8 +684,8 @@ impl AtelierPhoto {
                     ui.selectable_value(&mut rt.position, i, *p);
                 }
             });
-            ui.add(egui::Slider::new(&mut rt.taille, 1.0..=15.0).text("taille"));
-            ui.add(egui::Slider::new(&mut rt.opacite, 0.1..=1.0).text("opacité"));
+            crate::outil::curseur(ui, egui::Slider::new(&mut rt.taille, 1.0..=15.0).text("taille"));
+            crate::outil::curseur(ui, egui::Slider::new(&mut rt.opacite, 0.1..=1.0).text("opacité"));
             ui.checkbox(&mut rt.noir, "Texte noir (pour les photos claires)");
         });
         let rt = rt.clone();
@@ -806,7 +806,7 @@ impl AtelierPhoto {
         ui.horizontal(|ui| {
             ui.label("Année :");
             ui.add(egui::DragValue::new(&mut self.annee).range(1990..=2100));
-            ui.add(egui::Slider::new(&mut self.r.secondes, 1.5..=6.0).text("secondes par photo"));
+            crate::outil::curseur(ui, egui::Slider::new(&mut self.r.secondes, 1.5..=6.0).text("secondes par photo"));
         });
         ui.horizontal(|ui| {
             if ui.button("🎵 Musique (facultatif)").clicked() {

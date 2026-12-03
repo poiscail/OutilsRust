@@ -609,6 +609,8 @@ impl App {
         let mut deborde = 0.0f32;
         egui::ScrollArea::both().auto_shrink([false, false]).show(ui, |ui| {
             ui.set_max_width(dispo);
+            // dans une zone qui défile aussi en largeur, egui ne coupe plus les textes : on le lui redemande
+            ui.style_mut().wrap_mode = Some(egui::TextWrapMode::Wrap);
             ui.weak(self.fiches[k].aide);
             ui.separator();
             let debut = ui.min_rect().left();

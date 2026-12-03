@@ -464,14 +464,14 @@ impl Outil for ChiffresLettres {
         Cat::Fun
     }
     fn ui(&mut self, ui: &mut egui::Ui) {
-        ui.horizontal(|ui| {
+        ui.horizontal_wrapped(|ui| {
             if ui.selectable_label(!self.lettres_mode, RichText::new("🔢 Le compte est bon").size(18.0)).clicked() {
                 self.lettres_mode = false;
             }
             if ui.selectable_label(self.lettres_mode, RichText::new("🔤 Le mot le plus long").size(18.0)).clicked() {
                 self.lettres_mode = true;
             }
-            ui.add(egui::Slider::new(&mut self.duree, 30..=180).text("secondes").integer());
+            crate::outil::curseur(ui, egui::Slider::new(&mut self.duree, 30..=180).text("secondes").integer());
         });
         ui.separator();
         if self.lettres_mode {

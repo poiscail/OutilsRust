@@ -233,8 +233,8 @@ impl Outil for Overlay {
             for (k, n) in ["↖", "↗", "↙", "↘"].iter().enumerate() {
                 ui.selectable_value(&mut r.coin, k as u8, *n);
             }
-            ui.add(egui::Slider::new(&mut r.taille, 10.0..=40.0).text("taille"));
-            ui.add(egui::Slider::new(&mut r.fond, 0.0..=1.0).text("fond"));
+            crate::outil::curseur(ui, egui::Slider::new(&mut r.taille, 10.0..=40.0).text("taille"));
+            crate::outil::curseur(ui, egui::Slider::new(&mut r.fond, 0.0..=1.0).text("fond"));
         });
         ui.horizontal_wrapped(|ui| {
             ui.checkbox(&mut r.fps, "FPS");

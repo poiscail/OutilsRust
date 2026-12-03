@@ -436,8 +436,8 @@ impl Outil for TestManette {
         ui.horizontal(|ui| {
             ui.label("📳 Vibrations :");
             let avant = self.moteurs;
-            ui.add(egui::Slider::new(&mut self.moteurs.0, 0.0..=1.0).text("gauche (forte)"));
-            ui.add(egui::Slider::new(&mut self.moteurs.1, 0.0..=1.0).text("droite (fine)"));
+            crate::outil::curseur(ui, egui::Slider::new(&mut self.moteurs.0, 0.0..=1.0).text("gauche (forte)"));
+            crate::outil::curseur(ui, egui::Slider::new(&mut self.moteurs.1, 0.0..=1.0).text("droite (fine)"));
             if self.moteurs != avant {
                 vibrer(self.numero, self.moteurs.0, self.moteurs.1);
             }

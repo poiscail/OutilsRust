@@ -696,7 +696,7 @@ impl Outil for Antennes {
             if choisir_lieu(ui, &mut self.lieu, &mut self.saisie, &mut self.message) {
                 self.chercher();
             }
-            ui.add(egui::Slider::new(&mut self.rayon_km, 0.5..=10.0).text("km autour").step_by(0.5));
+            crate::outil::curseur(ui, egui::Slider::new(&mut self.rayon_km, 0.5..=10.0).text("km autour").step_by(0.5));
             if ui.button(RichText::new("📡 Chercher les antennes").size(16.0)).clicked() {
                 self.chercher();
             }

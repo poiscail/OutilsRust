@@ -677,7 +677,7 @@ impl Outil for Agenda {
                 self.heure_txt.clear();
             }
         });
-        ui.weak("Les rappels arrivent en notification Windows, même quand Outils est réduit.");
+        ui.weak("Les rappels arrivent en notification, même quand Outils est réduit.");
     }
 }
 

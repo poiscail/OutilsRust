@@ -307,6 +307,17 @@ mod tests {
         assert_eq!(r, vec![PathBuf::from("vieux.txt")]);
     }
 
+    fn walkdir_simple(d: &Path) -> Vec<String> {
+        let mut v = vec![];
+        for e in std::fs::read_dir(d).into_iter().flatten().flatten() {
+            v.push(e.path().display().to_string());
+            if e.path().is_dir() {
+                v.extend(walkdir_simple(&e.path()));
+            }
+        }
+        v
+    }
+
     #[test]
     fn sauvegarde_reelle() {
         let base = std::env::temp_dir().join(format!("outils_sauv_{}", std::process::id()));
@@ -327,7 +338,8 @@ mod tests {
         assert!(!dest.join("sous/b.txt").exists());
         let versions: Vec<_> = std::fs::read_dir(dest.join(VERSIONS)).unwrap().flatten().collect();
         assert_eq!(versions.len(), 1);
-        assert_eq!(std::fs::read_to_string(versions[0].path().join("a.txt")).unwrap(), "1");
+        let contenu = |d: &Path| -> Vec<String> { walkdir_simple(d) };
+        assert_eq!(std::fs::read_to_string(versions[0].path().join("a.txt")).unwrap_or_else(|e| panic!("{e} ; versions : {:?} ; sauvegarde : {:?}", contenu(&versions[0].path()), contenu(&dest))), "1");
         let _ = std::fs::remove_dir_all(&base);
     }
 }

@@ -496,7 +496,7 @@ impl Outil for Fourmiliere {
             if c.morts > 0 {
                 ui.weak(format!("✝ {}", c.morts));
             }
-            ui.add(egui::Slider::new(&mut c.soldats_voulus, 0.0..=0.6).text("part de soldats").custom_formatter(|v, _| format!("{:.0} %", v * 100.0)));
+            crate::outil::curseur(ui, egui::Slider::new(&mut c.soldats_voulus, 0.0..=0.6).text("part de soldats").custom_formatter(|v, _| format!("{:.0} %", v * 100.0)));
             ui.selectable_value(&mut self.vitesse, 1.0, "×1");
             ui.selectable_value(&mut self.vitesse, 3.0, "×3");
             if ui.button("🆕 Nouvelle colonie").clicked() {

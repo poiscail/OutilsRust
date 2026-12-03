@@ -655,7 +655,7 @@ impl MonstresDessines {
                 }
             }
             ui.label("Épaisseur");
-            ui.add(egui::Slider::new(&mut self.epaisseur, 2..=30).show_value(false));
+            crate::outil::curseur(ui, egui::Slider::new(&mut self.epaisseur, 2..=30).show_value(false));
             ui.checkbox(&mut self.brouillon.yeux, "👀 Yeux");
             if ui.add_enabled(!self.brouillon.traits.is_empty(), egui::Button::new("↶ Annuler")).clicked() {
                 self.brouillon.traits.pop();

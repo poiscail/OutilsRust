@@ -215,9 +215,9 @@ impl Outil for EcosystemeOutil {
                 self.e.pousse = p;
             }
             ui.label("Herbe qui repousse");
-            ui.add(egui::Slider::new(&mut self.e.pousse, 0.01..=0.3).show_value(false));
+            crate::outil::curseur(ui, egui::Slider::new(&mut self.e.pousse, 0.01..=0.3).show_value(false));
             ui.label("Vitesse");
-            ui.add(egui::Slider::new(&mut self.vitesse, 0.25..=8.0).logarithmic(true).show_value(false));
+            crate::outil::curseur(ui, egui::Slider::new(&mut self.vitesse, 0.25..=8.0).logarithmic(true).show_value(false));
             let t = if self.pause { "▶" } else { "⏸" };
             ui.toggle_value(&mut self.pause, t);
         });

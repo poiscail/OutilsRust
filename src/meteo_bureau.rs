@@ -409,7 +409,7 @@ impl Outil for MeteoBureau {
         });
         ui.horizontal_wrapped(|ui| {
             ui.label("Intensité");
-            change |= ui.add(egui::Slider::new(&mut self.r.intensite, 0.2..=2.5).show_value(false)).changed();
+            change |= crate::outil::curseur(ui, egui::Slider::new(&mut self.r.intensite, 0.2..=2.5).show_value(false)).changed();
         });
         #[cfg(not(target_os = "android"))]
         ui.horizontal_wrapped(|ui| {

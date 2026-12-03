@@ -167,7 +167,7 @@ impl Outil for AtelierIa {
                     ui.add(egui::TextEdit::multiline(&mut c.passions).desired_rows(2).hint_text("le foot, les mangas, cuisiner, les plantes…"));
                     ui.end_row();
                     ui.label("Budget");
-                    ui.add(egui::Slider::new(&mut c.budget, 5..=500).logarithmic(true).suffix(" €"));
+                    crate::outil::curseur(ui, egui::Slider::new(&mut c.budget, 5..=500).logarithmic(true).suffix(" €"));
                     ui.end_row();
                 });
             }
@@ -184,7 +184,7 @@ impl Outil for AtelierIa {
                     });
                     ui.end_row();
                     ui.label("Durée");
-                    ui.add(egui::Slider::new(&mut c.minutes, 2..=30).suffix(" min"));
+                    crate::outil::curseur(ui, egui::Slider::new(&mut c.minutes, 2..=30).suffix(" min"));
                     ui.end_row();
                 });
             }

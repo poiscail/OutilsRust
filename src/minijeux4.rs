@@ -472,7 +472,8 @@ impl Cartes {
         if self.auto {
             ui.ctx().request_repaint_after(Duration::from_millis(100));
         }
-        let (zone, _) = ui.allocate_exact_size(Vec2::new(520.0, 170.0), Sense::hover());
+        let s = (ui.available_width() / 520.0).min(1.0);
+        let (zone, _) = ui.allocate_exact_size(Vec2::new(520.0, 170.0) * s, Sense::hover());
         ui.painter().rect_filled(zone, 10.0, Color32::from_rgb(25, 80, 50));
         // cartes visibles : les deux dernières face visible, les cachées des batailles entre elles
         let n = self.table.len();
@@ -480,8 +481,8 @@ impl Cartes {
             let joueur = k % 2;
             let rang = k / 2;
             let visible = rang % 2 == 0 || k + 2 >= n;
-            let x = zone.left() + 30.0 + joueur as f32 * 250.0 + rang as f32 * 16.0;
-            let r = Rect::from_min_size(egui::pos2(x, zone.top() + 20.0), Vec2::new(90.0, 130.0));
+            let x = zone.left() + (30.0 + joueur as f32 * 250.0 + rang as f32 * 16.0) * s;
+            let r = Rect::from_min_size(egui::pos2(x, zone.top() + 20.0 * s), Vec2::new(90.0, 130.0) * s);
             self.dessiner_carte(ui, r, visible.then_some(*c), false);
         }
         ui.label(RichText::new(&self.dernier).size(17.0));
@@ -503,15 +504,18 @@ impl Cartes {
         });
         let fini = self.main[0].is_empty() || self.main[1].is_empty();
         // main de l'ordi (dos)
-        let (zone, _) = ui.allocate_exact_size(Vec2::new(620.0, 92.0), Sense::hover());
+        let largeur = ui.available_width().min(640.0);
+        let (zone, _) = ui.allocate_exact_size(Vec2::new(largeur, 92.0), Sense::hover());
+        let pas_ordi = ((largeur - 60.0) / self.main[1].len().max(1) as f32).min(22.0);
         for k in 0..self.main[1].len() {
-            let r = Rect::from_min_size(zone.min + Vec2::new(k as f32 * 22.0, 0.0), Vec2::new(60.0, 88.0));
+            let r = Rect::from_min_size(zone.min + Vec2::new(k as f32 * pas_ordi, 0.0), Vec2::new(60.0, 88.0));
             self.dessiner_carte(ui, r, None, false);
         }
         // pioche et défausse
-        let (zone, _) = ui.allocate_exact_size(Vec2::new(620.0, 140.0), Sense::hover());
-        let rp = Rect::from_min_size(zone.min + Vec2::new(120.0, 5.0), Vec2::new(90.0, 130.0));
-        let rd = Rect::from_min_size(zone.min + Vec2::new(240.0, 5.0), Vec2::new(90.0, 130.0));
+        let (zone, _) = ui.allocate_exact_size(Vec2::new(largeur, 140.0), Sense::hover());
+        let x0 = if largeur < 400.0 { 20.0 } else { 120.0 };
+        let rp = Rect::from_min_size(zone.min + Vec2::new(x0, 5.0), Vec2::new(90.0, 130.0));
+        let rd = Rect::from_min_size(zone.min + Vec2::new(x0 + 120.0, 5.0), Vec2::new(90.0, 130.0));
         if !self.pioche.is_empty() || self.defausse.len() > 1 {
             self.dessiner_carte(ui, rp, None, false);
         }
@@ -532,8 +536,8 @@ impl Cartes {
         // ma main
         self.main[0].sort_by_key(|c| (c.c, c.v));
         let n = self.main[0].len();
-        let ecart = if n > 9 { 560.0 / n as f32 } else { 64.0 };
-        let (zone, _) = ui.allocate_exact_size(Vec2::new(640.0, 140.0), Sense::hover());
+        let ecart = ((largeur - 90.0) / n.saturating_sub(1).max(1) as f32).min(64.0);
+        let (zone, _) = ui.allocate_exact_size(Vec2::new(largeur, 140.0), Sense::hover());
         let mut jouee = None;
         for k in 0..n {
             let c = self.main[0][k];
@@ -783,7 +787,7 @@ impl Navale {
     }
 
     fn grille(&self, ui: &mut egui::Ui, id: &str, moi: bool, cliquable: bool) -> Option<usize> {
-        let c = 30.0;
+        let c = ((ui.available_width() - 2.0) / 10.0).clamp(20.0, 30.0);
         let (zone, _) = ui.allocate_exact_size(Vec2::splat(c * 10.0 + 2.0), Sense::hover());
         ui.painter().rect_filled(zone, 4.0, Color32::from_rgb(20, 50, 90));
         let mut clic = None;
@@ -916,7 +920,9 @@ impl Outil for Navale {
         });
         let peut_tirer = en_jeu && self.mon_tour && !self.attente_reponse;
         let mut tir = None;
-        ui.horizontal(|ui| {
+        // écran étroit (téléphone) : les deux grilles l'une sous l'autre
+        let disposition = if ui.available_width() < 2.0 * 302.0 + 24.0 { egui::Layout::top_down(egui::Align::Min) } else { egui::Layout::left_to_right(egui::Align::Min) };
+        ui.with_layout(disposition, |ui| {
             ui.vertical(|ui| {
                 ui.label("Ma flotte");
                 self.grille(ui, "moi", true, false);
@@ -1178,7 +1184,7 @@ impl Outil for SnakeDeux {
                 self.relancer();
             }
             if !client {
-                ui.add(egui::Slider::new(&mut self.vitesse, 60..=200).text("ms par pas").integer());
+                crate::outil::curseur(ui, egui::Slider::new(&mut self.vitesse, 60..=200).text("ms par pas").integer());
             }
         });
         ui.weak(if self.reseau {
@@ -1220,7 +1226,7 @@ impl Outil for SnakeDeux {
             }
         }
         // dessin
-        let c = 18.0;
+        let c = (ui.available_width() / SL as f32).clamp(8.0, 18.0);
         let (zone, _) = ui.allocate_exact_size(Vec2::new(SL as f32 * c, SH as f32 * c), Sense::hover());
         let p = ui.painter();
         p.rect_filled(zone, 6.0, Color32::from_rgb(22, 18, 32));
@@ -1498,7 +1504,7 @@ impl Outil for Dames {
             None if mes_coups.first().is_some_and(|m| !m.prises.is_empty()) => format!("À toi : prise obligatoire ({} pièce{})", mes_coups[0].prises.len(), if mes_coups[0].prises.len() > 1 { "s" } else { "" }),
             None => "À toi (blancs)".to_string(),
         }).size(17.0));
-        let c = 50.0;
+        let c = (ui.available_width() / 10.0).clamp(30.0, 50.0);
         let (zone, _) = ui.allocate_exact_size(Vec2::splat(c * 10.0), Sense::hover());
         let mut clic = None;
         let destinations: Vec<usize> = self.choisie.map(|s| mes_coups.iter().filter(|m| m.chemin[0] == s).map(|m| *m.chemin.last().unwrap()).collect()).unwrap_or_default();
@@ -1694,7 +1700,7 @@ impl Outil for SudokuJour {
                 enregistrer("sudoku_jour", &self.e);
             }
         }
-        let c = 46.0;
+        let c = (ui.available_width() / 9.0).clamp(32.0, 46.0);
         let (zone, _) = ui.allocate_exact_size(Vec2::splat(c * 9.0), Sense::hover());
         let sel = self.choisie.map(|i| saisie[i]).filter(|v| *v != 0);
         for i in 0..81 {
@@ -2037,7 +2043,7 @@ impl Outil for CourseFrappe {
         for (nom, n, coul) in [("Toi", a, ROSE), ("L'autre", self.son_avance, BLEU)] {
             ui.horizontal(|ui| {
                 ui.label(RichText::new(nom).color(coul).strong());
-                ui.add(egui::ProgressBar::new(n as f32 / total as f32).desired_width(420.0).fill(coul).text(format!("{} %", n * 100 / total.max(1))));
+                ui.add(egui::ProgressBar::new(n as f32 / total as f32).desired_width(ui.available_width().min(420.0)).fill(coul).text(format!("{} %", n * 100 / total.max(1))));
             });
         }
         // texte coloré : vert = juste, rouge = la faute
@@ -2052,7 +2058,7 @@ impl Outil for CourseFrappe {
         job.wrap.max_width = 620.0;
         ui.label(job);
         if self.mon_temps.is_none() {
-            let r = ui.add(egui::TextEdit::singleline(&mut self.tape).desired_width(620.0).font(FontId::proportional(20.0)));
+            let r = ui.add(egui::TextEdit::singleline(&mut self.tape).desired_width(ui.available_width().min(620.0)).font(FontId::proportional(20.0)));
             r.request_focus();
             let a = avance(&texte, &self.tape);
             if a != self.envoye {

@@ -269,7 +269,7 @@ impl Promos {
         });
         ui.horizontal(|ui| {
             ui.label("Me prévenir à partir de");
-            ui.add(egui::Slider::new(&mut d.remise_min, 0..=90).suffix(" % de remise"));
+            crate::outil::curseur(ui, egui::Slider::new(&mut d.remise_min, 0..=90).suffix(" % de remise"));
             ui.weak("(et toujours pour un prix plus bas que jamais, ou sous ton prix voulu). Les alertes arrivent aussi sur le téléphone associé.");
         });
         let e = self.etat.lock().unwrap().clone();

@@ -492,8 +492,8 @@ impl Outil for CreateurBd {
                 for (k, p) in case.persos.iter_mut().enumerate() {
                     ui.horizontal(|ui| {
                         ui.label(format!("🧍{}", k + 1));
-                        ui.add(egui::Slider::new(&mut p.x, 0.0..=1.0).show_value(false));
-                        ui.add(egui::Slider::new(&mut p.echelle, 0.2..=1.2).show_value(false));
+                        crate::outil::curseur(ui, egui::Slider::new(&mut p.x, 0.0..=1.0).show_value(false));
+                        crate::outil::curseur(ui, egui::Slider::new(&mut p.echelle, 0.2..=1.2).show_value(false));
                         ui.checkbox(&mut p.miroir, "↔");
                         if ui.small_button("✖").clicked() {
                             retirer = Some(k);
@@ -525,7 +525,7 @@ impl Outil for CreateurBd {
                             ui.selectable_value(&mut b.forme, f, n);
                         }
                     });
-                    ui.add(egui::Slider::new(&mut b.taille, 18.0..=70.0).text("taille"));
+                    crate::outil::curseur(ui, egui::Slider::new(&mut b.taille, 18.0..=70.0).text("taille"));
                     ui.weak("Glisse dans la case pour placer la bulle ; clic droit + glisser pour la pointe.");
                     if ui.small_button("🗑 Supprimer la bulle").clicked() {
                         case.bulles.remove(k);

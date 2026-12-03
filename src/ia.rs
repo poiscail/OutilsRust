@@ -714,7 +714,7 @@ impl Outil for VoixRealiste {
                 ui.selectable_value(&mut self.voix, k, *n);
             }
             ui.label("Vitesse");
-            ui.add(egui::Slider::new(&mut self.vitesse, 0.6..=1.6).show_value(false));
+            crate::outil::curseur(ui, egui::Slider::new(&mut self.vitesse, 0.6..=1.6).show_value(false));
         });
         ui.add(egui::TextEdit::multiline(&mut self.texte).desired_rows(8).desired_width(f32::INFINITY));
         let occupe = self.occupe.load(Relaxed);

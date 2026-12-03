@@ -438,7 +438,7 @@ impl Mixeur {
         egui::Grid::new("volumes").num_columns(4).spacing([12.0, 8.0]).show(ui, |ui| {
             ui.strong("🔊 Général");
             let mut v = self.glisse.get("__maitre").copied().unwrap_or(e.maitre) * 100.0;
-            let rep = ui.add(egui::Slider::new(&mut v, 0.0..=100.0).suffix(" %").fixed_decimals(0));
+            let rep = crate::outil::curseur(ui, egui::Slider::new(&mut v, 0.0..=100.0).suffix(" %").fixed_decimals(0));
             if rep.changed() {
                 self.glisse.insert("__maitre".into(), v / 100.0);
                 let _ = self.tx.send(Ordre::Maitre(v / 100.0));
@@ -454,7 +454,7 @@ impl Mixeur {
             for s in par_appli(&e.sessions) {
                 ui.label(s.nom.trim_end_matches(".exe"));
                 let mut v = self.glisse.get(&s.nom).copied().unwrap_or(s.volume) * 100.0;
-                let rep = ui.add(egui::Slider::new(&mut v, 0.0..=100.0).suffix(" %").fixed_decimals(0));
+                let rep = crate::outil::curseur(ui, egui::Slider::new(&mut v, 0.0..=100.0).suffix(" %").fixed_decimals(0));
                 if rep.changed() {
                     self.glisse.insert(s.nom.clone(), v / 100.0);
                     let _ = self.tx.send(Ordre::VolumeApp(s.nom.clone(), v / 100.0));

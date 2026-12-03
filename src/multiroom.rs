@@ -463,9 +463,9 @@ impl Outil for MusiqueMaison {
             }
             ui.horizontal_wrapped(|ui| {
                 ui.label("Volume");
-                ui.add(egui::Slider::new(&mut self.r.volume, 0..=100).suffix(" %"));
+                crate::outil::curseur(ui, egui::Slider::new(&mut self.r.volume, 0..=100).suffix(" %"));
                 ui.label("Décalage");
-                ui.add(egui::Slider::new(&mut self.r.decalage_ms, -500..=500).suffix(" ms")).on_hover_text("Si ce PC est un peu en avance ou en retard par rapport aux autres, corrige à l'oreille");
+                crate::outil::curseur(ui, egui::Slider::new(&mut self.r.decalage_ms, -500..=500).suffix(" ms")).on_hover_text("Si ce PC est un peu en avance ou en retard par rapport aux autres, corrige à l'oreille");
             });
             self.volume.store(self.r.volume, Relaxed);
             self.decalage.store(self.r.decalage_ms, Relaxed);

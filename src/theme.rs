@@ -693,13 +693,13 @@ impl Theme {
                 ui.end_row();
             }
             ui.label("Opacité des panneaux");
-            ui.add(egui::Slider::new(&mut self.r.opacite, 0.0..=1.0));
+            crate::outil::curseur(ui, egui::Slider::new(&mut self.r.opacite, 0.0..=1.0));
             ui.end_row();
             ui.label("Assombrir l'image");
-            ui.add(egui::Slider::new(&mut self.r.assombrir, 0.0..=1.0));
+            crate::outil::curseur(ui, egui::Slider::new(&mut self.r.assombrir, 0.0..=1.0));
             ui.end_row();
             ui.label("Taille de l'interface");
-            ui.add(egui::Slider::new(&mut self.r.zoom, 0.6..=2.0).step_by(0.05));
+            crate::outil::curseur(ui, egui::Slider::new(&mut self.r.zoom, 0.6..=2.0).step_by(0.05));
             ui.end_row();
         });
 
@@ -774,7 +774,7 @@ impl Theme {
             ui.checkbox(&mut self.r.neige, "❄ Neige");
             ui.checkbox(&mut self.r.lucioles, "✨ Lucioles");
         });
-        ui.add(egui::Slider::new(&mut self.r.intensite, 0.3..=3.0).text("intensité"));
+        crate::outil::curseur(ui, egui::Slider::new(&mut self.r.intensite, 0.3..=3.0).text("intensité"));
 
         ui.separator();
         ui.strong("Options");

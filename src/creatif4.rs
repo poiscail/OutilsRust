@@ -371,11 +371,11 @@ impl Outil for EditeurVideo {
                         });
                         ui.horizontal(|ui| {
                             ui.label("Début");
-                            ui.add(egui::Slider::new(&mut c.debut, 0.0..=c.duree).step_by(0.1).suffix(" s"));
+                            crate::outil::curseur(ui, egui::Slider::new(&mut c.debut, 0.0..=c.duree).step_by(0.1).suffix(" s"));
                         });
                         ui.horizontal(|ui| {
                             ui.label("Fin");
-                            ui.add(egui::Slider::new(&mut c.fin, 0.0..=c.duree).step_by(0.1).suffix(" s"));
+                            crate::outil::curseur(ui, egui::Slider::new(&mut c.fin, 0.0..=c.duree).step_by(0.1).suffix(" s"));
                         });
                         if c.fin <= c.debut {
                             c.fin = (c.debut + 0.5).min(c.duree);
@@ -416,7 +416,7 @@ impl Outil for EditeurVideo {
             }
             if let Some(m) = &self.musique {
                 ui.label(m.file_name().unwrap_or_default().to_string_lossy());
-                ui.add(egui::Slider::new(&mut self.volume, 0.05..=1.0).text("volume"));
+                crate::outil::curseur(ui, egui::Slider::new(&mut self.volume, 0.05..=1.0).text("volume"));
                 if ui.small_button("✖").clicked() {
                     self.musique = None;
                 }
@@ -508,11 +508,11 @@ impl Outil for MemesVideo {
                 ui.add(egui::TextEdit::singleline(&mut self.bas).hint_text("texte du bas").desired_width(300.0));
                 ui.horizontal(|ui| {
                     ui.label("De");
-                    ui.add(egui::Slider::new(&mut self.debut, 0.0..=self.duree).step_by(0.1).suffix(" s"));
+                    crate::outil::curseur(ui, egui::Slider::new(&mut self.debut, 0.0..=self.duree).step_by(0.1).suffix(" s"));
                 });
                 ui.horizontal(|ui| {
                     ui.label("À");
-                    ui.add(egui::Slider::new(&mut self.fin, 0.0..=self.duree).step_by(0.1).suffix(" s"));
+                    crate::outil::curseur(ui, egui::Slider::new(&mut self.fin, 0.0..=self.duree).step_by(0.1).suffix(" s"));
                 });
                 ui.checkbox(&mut self.gif, "Exporter en GIF (plus lourd, sans son)");
             });
@@ -845,9 +845,9 @@ impl Outil for Stickers {
         ui.horizontal(|ui| {
             self.sale |= ui.checkbox(&mut self.retirer, "Retirer le fond uni").changed();
             if self.retirer {
-                self.sale |= ui.add(egui::Slider::new(&mut self.tolerance, 0..=120).text("tolérance")).changed();
+                self.sale |= crate::outil::curseur(ui, egui::Slider::new(&mut self.tolerance, 0..=120).text("tolérance")).changed();
             }
-            self.sale |= ui.add(egui::Slider::new(&mut self.bord, 0..=20).text("contour")).changed();
+            self.sale |= crate::outil::curseur(ui, egui::Slider::new(&mut self.bord, 0..=20).text("contour")).changed();
         });
         if self.sale {
             self.sale = false;

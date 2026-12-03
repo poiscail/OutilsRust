@@ -415,7 +415,7 @@ impl Macros {
                 ui.add(egui::DragValue::new(&mut m.repetitions).range(0..=10_000));
                 ui.weak("fois (0 = en boucle jusqu'à Échap)");
             });
-            ui.add(egui::Slider::new(&mut m.vitesse, 0.25..=4.0).text("vitesse").logarithmic(true));
+            crate::outil::curseur(ui, egui::Slider::new(&mut m.vitesse, 0.25..=4.0).text("vitesse").logarithmic(true));
             ui.horizontal(|ui| {
                 ui.checkbox(&mut self.avec_souris, "Enregistrer la souris");
                 if ui.add_enabled(!enregistre && !joue, egui::Button::new("⏺ Enregistrer")).clicked() {

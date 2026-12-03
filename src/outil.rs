@@ -138,3 +138,13 @@ pub unsafe fn raccourci(h: windows_sys::Win32::Foundation::HWND, id: i32, mods: 
     }
     ok
 }
+
+/// Ajoute un curseur. Dans une rangée qui passe à la ligne, il va à la ligne suivante s'il ne rentre
+/// plus (sinon, sur un petit écran, il dépasse à droite).
+pub fn curseur(ui: &mut egui::Ui, s: egui::Slider<'_>) -> egui::Response {
+    let besoin = ui.spacing().slider_width + 70.0;
+    if ui.layout().main_wrap && ui.available_size_before_wrap().x < besoin && ui.cursor().left() > ui.max_rect().left() + 1.0 {
+        ui.end_row();
+    }
+    ui.add(s)
+}

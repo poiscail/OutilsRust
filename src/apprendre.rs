@@ -461,7 +461,7 @@ impl Maths {
         }
         ui.horizontal(|ui| {
             ui.label("Zoom");
-            ui.add(egui::Slider::new(&mut self.zoom, 1.0..=200.0).logarithmic(true).show_value(false));
+            crate::outil::curseur(ui, egui::Slider::new(&mut self.zoom, 1.0..=200.0).logarithmic(true).show_value(false));
             if ui.small_button("Recentrer").clicked() {
                 self.centre = (0.0, 0.0);
                 self.zoom = 10.0;

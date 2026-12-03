@@ -404,7 +404,7 @@ impl Outil for Compagnon {
             ui.label("Nom");
             ui.add(egui::TextEdit::singleline(&mut r.nom).desired_width(120.0));
             ui.label("Taille");
-            ui.add(egui::Slider::new(&mut r.taille, 3..=10));
+            crate::outil::curseur(ui, egui::Slider::new(&mut r.taille, 3..=10));
         });
         ui.checkbox(&mut r.suivre, "Il suit la souris quand elle passe près de lui");
         ui.checkbox(&mut r.cacher_en_jeu, "Il se cache pendant les jeux");

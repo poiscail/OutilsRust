@@ -243,17 +243,17 @@ impl Outil for Editeur {
         };
         let avant = self.r;
         ui.horizontal_wrapped(|ui| {
-            ui.add(egui::Slider::new(&mut self.r.luminosite, -100..=100).text("luminosité"));
-            ui.add(egui::Slider::new(&mut self.r.contraste, -60.0..=60.0).text("contraste"));
-            ui.add(egui::Slider::new(&mut self.r.nettete, 0.0..=3.0).text("netteté (photo floue)"));
-            ui.add(egui::Slider::new(&mut self.r.saturation, 0.0..=2.0).text("couleurs"));
+            crate::outil::curseur(ui, egui::Slider::new(&mut self.r.luminosite, -100..=100).text("luminosité"));
+            crate::outil::curseur(ui, egui::Slider::new(&mut self.r.contraste, -60.0..=60.0).text("contraste"));
+            crate::outil::curseur(ui, egui::Slider::new(&mut self.r.nettete, 0.0..=3.0).text("netteté (photo floue)"));
+            crate::outil::curseur(ui, egui::Slider::new(&mut self.r.saturation, 0.0..=2.0).text("couleurs"));
             if ui.small_button("Réinitialiser").clicked() {
                 self.r = Reglages::default();
             }
         });
         ui.horizontal_wrapped(|ui| {
             ui.add(egui::TextEdit::singleline(&mut self.texte).hint_text("texte à ajouter").desired_width(200.0));
-            ui.add(egui::Slider::new(&mut self.taille_texte, 12.0..=200.0).text("taille"));
+            crate::outil::curseur(ui, egui::Slider::new(&mut self.taille_texte, 12.0..=200.0).text("taille"));
             ui.color_edit_button_srgb(&mut self.couleur);
             ui.weak("puis clique sur l'image pour le placer");
             ui.separator();
@@ -483,7 +483,7 @@ impl Outil for Palettes {
             if ui.button("📂 Image…").clicked() {
                 nouvelle = ouvrir_image().map(|x| x.1);
             }
-            if ui.add(egui::Slider::new(&mut self.n, 3..=12).text("couleurs")).changed() {
+            if crate::outil::curseur(ui, egui::Slider::new(&mut self.n, 3..=12).text("couleurs")).changed() {
                 if let Some((i, _)) = &self.img {
                     self.couleurs = palette(i, self.n);
                 }
@@ -733,10 +733,10 @@ impl Outil for CreateurGif {
             ui.add(egui::TextEdit::singleline(&mut self.debut).desired_width(70.0));
             ui.end_row();
             ui.label("Durée");
-            ui.add(egui::Slider::new(&mut self.duree, 0.5..=20.0).suffix(" s"));
+            crate::outil::curseur(ui, egui::Slider::new(&mut self.duree, 0.5..=20.0).suffix(" s"));
             ui.end_row();
             ui.label("Images par seconde");
-            ui.add(egui::Slider::new(&mut self.fps, 5..=30));
+            crate::outil::curseur(ui, egui::Slider::new(&mut self.fps, 5..=30));
             ui.end_row();
             ui.label("Largeur");
             ui.horizontal(|ui| {

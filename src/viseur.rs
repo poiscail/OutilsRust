@@ -283,10 +283,10 @@ impl Viseur {
                     }
                 }
             });
-            ui.add(egui::Slider::new(&mut r.taille, 0..=40).text("longueur"));
-            ui.add(egui::Slider::new(&mut r.epaisseur, 1..=10).text("épaisseur"));
-            ui.add(egui::Slider::new(&mut r.ecart, 0..=20).text("écart au centre"));
-            ui.add(egui::Slider::new(&mut r.opacite, 0.1..=1.0).text("opacité"));
+            crate::outil::curseur(ui, egui::Slider::new(&mut r.taille, 0..=40).text("longueur"));
+            crate::outil::curseur(ui, egui::Slider::new(&mut r.epaisseur, 1..=10).text("épaisseur"));
+            crate::outil::curseur(ui, egui::Slider::new(&mut r.ecart, 0..=20).text("écart au centre"));
+            crate::outil::curseur(ui, egui::Slider::new(&mut r.opacite, 0.1..=1.0).text("opacité"));
             ui.checkbox(&mut r.contour, "Contour noir");
             ui.horizontal(|ui| {
                 ui.label("Décalage");
