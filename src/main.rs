@@ -68,6 +68,7 @@ mod detourage;
 mod manette_virtuelle;
 mod webcam_virtuelle;
 mod navigateur;
+mod webview2_paresseux;
 mod nav_extensions;
 mod physique;
 mod espace;
