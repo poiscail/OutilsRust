@@ -645,11 +645,13 @@ pub struct StopMotion {
     lecture: Option<Instant>,
     message: Arc<Mutex<String>>,
     cherche: bool,
+    /// webcams trouvées par le fil de recherche (ffmpeg peut mettre plusieurs secondes)
+    trouvees: Arc<Mutex<Option<Vec<(String, Vec<String>)>>>>,
 }
 
 impl StopMotion {
     pub fn new() -> Self {
-        StopMotion { cameras: Vec::new(), camera: 0, direct: Arc::default(), stop: Arc::new(AtomicBool::new(true)), images: Vec::new(), vignettes: Vec::new(), tex_direct: None, pelure: true, fps: 8, lecture: None, message: Arc::default(), cherche: false }
+        StopMotion { cameras: Vec::new(), camera: 0, direct: Arc::default(), stop: Arc::new(AtomicBool::new(true)), images: Vec::new(), vignettes: Vec::new(), tex_direct: None, pelure: true, fps: 8, lecture: None, message: Arc::default(), cherche: false, trouvees: Arc::default() }
     }
 
     fn allumer(&mut self) {
@@ -757,8 +759,18 @@ impl Outil for StopMotion {
             self.cherche = true;
             let m = self.message.clone();
             *m.lock().unwrap() = "Recherche des webcams…".into();
-            self.cameras = webcams();
-            *m.lock().unwrap() = if self.cameras.is_empty() { "Aucune webcam trouvée : tu peux aussi importer des photos.".into() } else { String::new() };
+            // en fond : lancer ffmpeg figerait la fenêtre plusieurs secondes
+            let t = self.trouvees.clone();
+            let ctx = ui.ctx().clone();
+            std::thread::spawn(move || {
+                *t.lock().unwrap() = Some(webcams());
+                ctx.request_repaint();
+            });
+        }
+        let trouvees = self.trouvees.lock().unwrap().take();
+        if let Some(c) = trouvees {
+            self.cameras = c;
+            *self.message.lock().unwrap() = if self.cameras.is_empty() { "Aucune webcam trouvée : tu peux aussi importer des photos.".into() } else { String::new() };
             if !self.cameras.is_empty() {
                 self.allumer();
             }
