@@ -126,7 +126,11 @@ pub fn refus_ui(ui: &mut egui::Ui, perm: &str) {
     if !crate::android::refusee(perm) {
         return;
     }
-    ui.colored_label(ORANGE, "Pas autorisé. Si Android ne pose plus la question : Réglages › Applis › Outils › Autorisations.");
+    if crate::android::etat_autorisation(perm) == 3 {
+        ui.colored_label(ORANGE, "Cette autorisation manque dans l'appli elle-même (erreur d'Outils) : signale-le, elle sera ajoutée.");
+        return;
+    }
+    ui.colored_label(ORANGE, "Pas autorisé. Android ne repose plus la question : ouvre les réglages d'Outils › Autorisations, et active-la.");
     if ui.button("⚙ Ouvrir les réglages d'Outils").clicked() {
         crate::android::ouvrir_reglage("android.settings.APPLICATION_DETAILS_SETTINGS", true);
     }
@@ -208,5 +212,39 @@ pub fn icone(nom: &str, dossier: bool) -> &'static str {
         "Applis (APK)" => "📦",
         "Archives" => "🗜",
         _ => "📃",
+    }
+}
+
+#[cfg(test)]
+mod tests_autorisations {
+    /// Toute autorisation demandée par l'appli doit être déclarée dans le manifeste,
+    /// sinon Android refuse en silence et la fenêtre ne s'affiche jamais.
+    #[test]
+    fn autorisations_declarees() {
+        let dossier = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+        let manifeste = std::fs::read_to_string(dossier.join("android/AndroidManifest.xml")).unwrap();
+        let re = regex::Regex::new(r#""(android\.permission\.[A-Z_]+)""#).unwrap();
+        let mut manquantes = vec![];
+        for e in std::fs::read_dir(dossier.join("src")).unwrap().flatten() {
+            let nom = e.file_name().to_string_lossy().to_string();
+            // la sécurité des applis cite les autorisations des AUTRES applis : ce ne sont pas des demandes
+            if nom == "secu_tel.rs" {
+                continue;
+            }
+            let texte = std::fs::read_to_string(e.path()).unwrap();
+            for l in texte.lines() {
+                // exemples de fausses applis dans les tests
+                if l.contains("permissions: vec!") {
+                    continue;
+                }
+                for c in re.captures_iter(l) {
+                    let p = c[1].to_string();
+                    if !manifeste.contains(&format!("\"{p}\"")) && !manquantes.contains(&(p.clone(), nom.clone())) {
+                        manquantes.push((p, nom.clone()));
+                    }
+                }
+            }
+        }
+        assert!(manquantes.is_empty(), "autorisations demandées mais absentes du manifeste : {manquantes:?}");
     }
 }

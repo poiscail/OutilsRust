@@ -1,6 +1,9 @@
 # Nouveautés d'Outils
 
 ## Prochaine version
+### Corrections
+- 📱 Téléphone : la fenêtre d'autorisation d'Android (caméra, micro, localisation, fichiers, notifications…) est maintenant demandée depuis le fil principal d'Android, ce qui la fait s'afficher sur tous les téléphones. Si Android ne repose plus la question (après deux refus), le bouton ouvre directement les réglages d'Outils
+- 🧪 Tous les outils sont testés automatiquement à chaque modification, sur PC Windows, Linux et téléphone (plantages, lenteurs, ce qui dépasse de l'écran)
 ### Partout
 - 🎲 Bouton « outil au hasard » en haut du menu (PC, Linux et téléphone) : il t'emmène sur un outil tiré au sort
 ### Jeux

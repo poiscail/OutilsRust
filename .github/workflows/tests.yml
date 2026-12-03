@@ -1,0 +1,91 @@
+# Tests automatiques de tous les outils, sur de vrais Windows, Linux et (pour le téléphone) Linux.
+# À chaque envoi sur GitHub : les tests normaux, puis chaque outil ouvert l'un après l'autre
+# (plantages, lenteurs, et ce qui dépasse de l'écran du téléphone). Le rapport est joint au résultat.
+name: Tests
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  windows:
+    name: PC Windows
+    runs-on: windows-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - name: Rust
+        run: rustup toolchain install stable --profile minimal && rustup default stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Tests
+        run: cargo test --release
+      - name: Tous les outils
+        run: cargo test --release tous_les_outils -- --ignored --nocapture
+      - name: Rapport
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rapport-windows
+          path: essai_outils_windows.txt
+          if-no-files-found: ignore
+
+  linux:
+    name: Linux
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    defaults:
+      run:
+        working-directory: linux
+    steps:
+      - uses: actions/checkout@v4
+      - name: Bibliothèques
+        run: sudo apt-get update && sudo apt-get install -y libgtk-3-dev libxkbcommon-dev libxcb-render0-dev libxcb-shape0-dev libxcb-xfixes0-dev libssl-dev
+      - name: Rust
+        run: rustup toolchain install stable --profile minimal && rustup default stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: linux
+      - name: Tests
+        run: cargo test --release
+      - name: Tous les outils
+        run: cargo test --release tous_les_outils -- --ignored --nocapture
+      - name: Rapport
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rapport-linux
+          path: linux/essai_outils_linux.txt
+          if-no-files-found: ignore
+
+  telephone:
+    name: Téléphone (essai sur Linux)
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - uses: actions/checkout@v4
+      - name: Bibliothèques
+        run: sudo apt-get update && sudo apt-get install -y libxkbcommon-dev libxcb-render0-dev libxcb-shape0-dev libxcb-xfixes0-dev libssl-dev
+      - name: Rust
+        run: rustup toolchain install stable --profile minimal && rustup default stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: mobile
+      - name: Tests
+        run: cargo test --release --lib
+      - name: Tous les outils
+        run: cargo test --release --lib tous_les_outils -- --ignored --nocapture
+      - name: Rapport
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rapport-telephone
+          path: mobile/essai_outils_telephone.txt
+          if-no-files-found: ignore

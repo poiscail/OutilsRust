@@ -232,7 +232,27 @@ static DEMANDEES: std::sync::Mutex<Vec<String>> = std::sync::Mutex::new(Vec::new
 
 /// Outils l'a déjà demandée et elle n'est toujours pas donnée (refus, ou Android ne repose plus la question).
 pub fn refusee(p: &str) -> bool {
-    !a_permission(p) && DEMANDEES.lock().unwrap().iter().any(|x| x == p)
+    !a_permission(p) && (DEMANDEES.lock().unwrap().iter().any(|x| x == p) || etat_autorisation(p) == 2)
+}
+
+/// État d'une autorisation : 0 donnée, 1 Android peut la demander, 2 refusée pour de bon (Android ne
+/// repose plus la question : il faut passer par les réglages), 3 pas déclarée dans l'appli.
+pub fn etat_autorisation(p: &str) -> i32 {
+    #[cfg(target_os = "android")]
+    {
+        use jni::objects::{JClass, JValue};
+        return jni_::avec(|env, act| {
+            let c = JClass::from(classe_appli(env, act, "fr.poiscail.outils.Autorisations")?);
+            let s = env.new_string(p)?;
+            env.call_static_method(&c, "etat", "(Landroid/app/Activity;Ljava/lang/String;)I", &[JValue::Object(act), JValue::Object(&s)])?.i()
+        })
+        .unwrap_or(if a_permission(p) { 0 } else { 1 });
+    }
+    #[allow(unreachable_code)]
+    {
+        let _ = p;
+        0
+    }
 }
 
 /// Affiche la demande d'autorisation d'Android (la réponse se lit ensuite avec `a_permission`).
@@ -240,12 +260,31 @@ pub fn demander(perms: &[&str]) {
     DEMANDEES.lock().unwrap().extend(perms.iter().map(|p| p.to_string()));
     #[cfg(target_os = "android")]
     {
-        use jni::objects::JValue;
-        let _ = jni_::avec(|env, act| {
-            let t = jni_::tableau(env, perms)?;
-            env.call_method(act, "requestPermissions", "([Ljava/lang/String;I)V", &[JValue::Object(&t), JValue::Int(7)])?;
+        use jni::objects::{JClass, JValue};
+        // Android ne repose plus la question (deux refus) : on ouvre directement les réglages d'Outils
+        if perms.iter().any(|p| etat_autorisation(p) == 2) {
+            ouvrir_reglage("android.settings.APPLICATION_DETAILS_SETTINGS", true);
+            return;
+        }
+        let a_demander: Vec<&str> = perms.iter().copied().filter(|p| etat_autorisation(p) != 0).collect();
+        if a_demander.is_empty() {
+            return;
+        }
+        // la fenêtre est demandée depuis le fil principal d'Android
+        let ok = jni_::avec(|env, act| {
+            let c = JClass::from(classe_appli(env, act, "fr.poiscail.outils.Autorisations")?);
+            let t = jni_::tableau(env, &a_demander)?;
+            env.call_static_method(&c, "demander", "(Landroid/app/Activity;[Ljava/lang/String;)V", &[JValue::Object(act), JValue::Object(&t)])?;
             Ok(())
         });
+        if ok.is_none() {
+            // secours : l'ancienne façon
+            let _ = jni_::avec(|env, act| {
+                let t = jni_::tableau(env, &a_demander)?;
+                env.call_method(act, "requestPermissions", "([Ljava/lang/String;I)V", &[JValue::Object(&t), JValue::Int(7)])?;
+                Ok(())
+            });
+        }
     }
     let _ = perms;
 }

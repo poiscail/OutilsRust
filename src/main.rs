@@ -1,6 +1,8 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 //! Outils : tous les outils dans un seul programme.
 mod bureau;
+#[cfg(test)]
+mod essai;
 mod bureau_vivant;
 mod bureau_vivant2;
 mod atelier_ia;
@@ -1250,5 +1252,83 @@ impl App {
             }
         }
         self.palette = if fermer { None } else { Some((q, sel)) };
+    }
+}
+
+#[cfg(test)]
+mod essai_tous {
+    use super::*;
+
+    /// Ouvre chaque outil (les historiques et tous les autres) sur quelques images, sans fenêtre :
+    /// `cargo test --release tous_les_outils -- --ignored --nocapture`
+    #[test]
+    #[ignore]
+    fn tous_les_outils() {
+        // réglages dans un dossier jetable : l'essai ne touche pas aux vrais
+        let d = essai::dossier_jetable();
+        std::env::set_var("APPDATA", &d);
+        std::env::set_var("LOCALAPPDATA", d.join("local"));
+        let racine = racine();
+        let theme = theme::Theme::new();
+        let fonds = theme.dossier_fonds().to_path_buf();
+        let minecraft = minecraft::Minecraft::new();
+        let sauvegardes = sauvegardes::Sauvegardes::new();
+        let planif = planif::Planif::new(planif::Executeur { mc: minecraft.pilote(), jeux: sauvegardes.poignee() });
+        let telephone = telephone::Telephone::new(minecraft.pilote());
+        let moniteur = moniteur::Moniteur::new(&racine);
+        let _ = telephone::MESURES.set(moniteur.lecteur());
+        let extras = extras::tous(minecraft.pilote(), moniteur.lecteur());
+        let mut liste: Vec<essai::AEssayer> = vec![];
+        macro_rules! ajoute {
+            ($k:expr, $o:expr) => {{
+                let mut o = $o;
+                liste.push((ONGLETS[$k].to_string(), Box::new(move |ui: &mut egui::Ui| {
+                    let _ = o.ui(ui);
+                })));
+            }};
+        }
+        ajoute!(1, tri::Tri::new(&racine));
+        ajoute!(2, lanceur::Lanceur::new());
+        ajoute!(3, coffre::CoffreUi::new());
+        ajoute!(4, traducteur::Traducteur::new());
+        ajoute!(5, pressepapiers::PressePapiers::new());
+        ajoute!(6, minecraft);
+        ajoute!(7, moniteur);
+        ajoute!(8, optimiseur::Optimiseur::new());
+        ajoute!(9, renommer::Renommer::new());
+        ajoute!(10, minuteur::Minuteur::new());
+        ajoute!(12, disque::Disque::new());
+        ajoute!(13, sauvegardes);
+        ajoute!(14, convertisseur::Convertisseur::new());
+        ajoute!(15, notes::Notes::new());
+        ajoute!(16, reseau::Reseau::new());
+        ajoute!(17, discord::Discord::new());
+        ajoute!(18, capture::Capture::new());
+        ajoute!(19, mixeur::Mixeur::new());
+        ajoute!(20, planif);
+        ajoute!(21, telephone);
+        {
+            let (mut d, m) = (dnd::Dnd::new(), mixeur::Mixeur::new());
+            liste.push((ONGLETS[22].to_string(), Box::new(move |ui: &mut egui::Ui| d.ui(ui, &m))));
+        }
+        ajoute!(23, demarrage::DemarragePc::new());
+        ajoute!(24, promos::Promos::new());
+        ajoute!(25, mods::Mods::new());
+        ajoute!(26, majlogiciels::MajLogiciels::new());
+        ajoute!(27, santedisque::SanteDisque::new());
+        ajoute!(28, coffrefichiers::CoffreFichiers::new());
+        ajoute!(29, viseur::Viseur::new());
+        ajoute!(30, macros::Macros::new());
+        ajoute!(31, tradinstant::TradInstant::new());
+        ajoute!(32, economiseur::Economiseur::new(fonds));
+        ajoute!(11, theme);
+        for mut o in extras {
+            liste.push((o.nom().to_string(), Box::new(move |ui: &mut egui::Ui| o.ui(ui))));
+        }
+        let r = essai::essayer(liste, 6, 1280.0, 800.0, None);
+        let t = r.texte();
+        println!("{t}");
+        let _ = std::fs::write("essai_outils_windows.txt", &t);
+        assert!(r.plantages.is_empty(), "des outils plantent :\n{t}");
     }
 }

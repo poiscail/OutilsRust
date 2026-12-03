@@ -579,3 +579,30 @@ fn main() -> eframe::Result {
     };
     eframe::run_native("Outils", options, Box::new(|cc| Ok(Box::new(App::new(cc)))))
 }
+
+#[cfg(test)]
+#[path = "../../src/essai.rs"]
+mod essai;
+
+#[cfg(test)]
+mod essai_tous {
+    use eframe::egui;
+
+    /// Ouvre chaque outil sur quelques images : `cargo test --release tous_les_outils -- --ignored --nocapture`
+    #[test]
+    #[ignore]
+    fn tous_les_outils() {
+        let d = crate::essai::dossier_jetable();
+        std::env::set_var("HOME", &d);
+        std::env::set_var("XDG_CONFIG_HOME", d.join(".config"));
+        let liste: Vec<crate::essai::AEssayer> = super::outils()
+            .into_iter()
+            .map(|mut o| (o.nom().to_string(), Box::new(move |ui: &mut egui::Ui| o.ui(ui)) as Box<dyn FnMut(&mut egui::Ui)>))
+            .collect();
+        let r = crate::essai::essayer(liste, 6, 1280.0, 800.0, None);
+        let t = r.texte();
+        println!("{t}");
+        let _ = std::fs::write("essai_outils_linux.txt", &t);
+        assert!(r.plantages.is_empty(), "des outils plantent :\n{t}");
+    }
+}

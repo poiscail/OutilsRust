@@ -977,3 +977,30 @@ pub fn lancer_bureau() -> eframe::Result {
     let options = eframe::NativeOptions { viewport: egui::ViewportBuilder::default().with_inner_size([412.0, 870.0]), ..Default::default() };
     eframe::run_native("Outils (téléphone)", options, Box::new(|cc| Ok(Box::new(App::new(cc)))))
 }
+
+#[cfg(test)]
+#[path = "../../src/essai.rs"]
+mod essai;
+
+#[cfg(test)]
+mod essai_tous {
+    use eframe::egui;
+
+    /// Ouvre chaque outil sur un écran de téléphone : `cargo test --release tous_les_outils -- --ignored --nocapture`
+    #[test]
+    #[ignore]
+    fn tous_les_outils() {
+        let d = crate::essai::dossier_jetable();
+        let _ = crate::outil::DOSSIER.set(d.clone());
+        let liste: Vec<crate::essai::AEssayer> = super::catalogue()
+            .into_iter()
+            .map(|mut f| (f.outil.nom().to_string(), Box::new(move |ui: &mut egui::Ui| f.outil.ui(ui)) as Box<dyn FnMut(&mut egui::Ui)>))
+            .collect();
+        // écran d'un téléphone courant (412 × 870 points)
+        let r = crate::essai::essayer(liste, 6, 412.0, 870.0, Some(412.0));
+        let t = r.texte();
+        println!("{t}");
+        let _ = std::fs::write("essai_outils_telephone.txt", &t);
+        assert!(r.plantages.is_empty(), "des outils plantent :\n{t}");
+    }
+}
