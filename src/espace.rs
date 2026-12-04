@@ -252,6 +252,9 @@ impl Outil for Planetarium {
                 let jour = (local / 86400.0).floor() * 86400.0;
                 self.decalage_h = (jour + 22.0 * 3600.0 - local) / 3600.0;
             }
+            if ui.available_size_before_wrap().x < 230.0 {
+                ui.end_row(); // le curseur ne se coupe pas tout seul en fin de ligne
+            }
             ui.label("Accéléré");
             ui.add(egui::Slider::new(&mut self.defile, 0.0..=2000.0).logarithmic(true).show_value(false));
             ui.checkbox(&mut self.lignes, "Constellations");

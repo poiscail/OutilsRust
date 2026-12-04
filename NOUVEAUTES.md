@@ -3,6 +3,7 @@
 ## Prochaine version
 - 📍 Téléphone : les Wi-Fi voisins se scannent vraiment (autorisation « changer le Wi-Fi » ajoutée), et Ma box, Wi-Fi, Audit Wi-Fi et Radar Bluetooth préviennent quand la localisation du téléphone est coupée, avec un bouton pour l'allumer
 - 🛠 PC : Outils.exe démarre de nouveau tout seul, sans le fichier WebView2Loader.dll à côté (il est maintenant rangé dans l'exe)
+- 📱 Téléphone : textes bien affichés sur les petits écrans. Le nom de l'outil en haut ne passe plus sous les boutons (il finit par « … »), les rangées de boutons, curseurs, grilles et plateaux de jeu tiennent dans la largeur de l'écran au lieu d'être coupés ou rapetissés (une soixantaine d'outils : échecs, petite ville, agenda, emploi du temps, fourmilière, sudoku, calculatrice…), et les Cartes de créatures n'affichent plus de petits carrés à la place des lettres
 
 ## 0.19.0 — Salles d'arcade, de casse-têtes et de gestion, réseau de la maison, atelier photo, téléphone 0.10 et Linux 0.5
 ### Partout

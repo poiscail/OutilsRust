@@ -390,6 +390,9 @@ impl Outil for CartesCreatures {
         let mut supprimer = false;
         let large = ui.available_width() > 700.0;
         let mut formulaire = |ui: &mut egui::Ui, c: &mut Carte| {
+            if ui.available_width() < 400.0 {
+                ui.spacing_mut().slider_width = 110.0; // téléphone : la grille tient dans l'écran
+            }
             egui::Grid::new("carte_creature").num_columns(2).spacing([8.0, 6.0]).show(ui, |ui| {
                 ui.label("Nom");
                 ui.text_edit_singleline(&mut c.nom);
@@ -411,8 +414,11 @@ impl Outil for CartesCreatures {
                     ui.label(format!("Attaque {}", i + 1));
                     ui.vertical(|ui| {
                         ui.text_edit_singleline(&mut a.nom);
-                        ui.horizontal(|ui| {
+                        ui.horizontal_wrapped(|ui| {
                             ui.add(egui::Slider::new(&mut a.degats, 0..=200).step_by(10.0).text("dégâts"));
+                            if ui.available_size_before_wrap().x < 250.0 {
+                                ui.end_row(); // le curseur ne se coupe pas tout seul en fin de ligne
+                            }
                             ui.add(egui::Slider::new(&mut a.cout, 0..=4).text("énergie"));
                         });
                     });
@@ -864,6 +870,9 @@ impl Outil for Sable {
             ui.checkbox(&mut self.arc_en_ciel, "🌈 Arc-en-ciel");
             if !self.arc_en_ciel {
                 ui.color_edit_button_srgb(&mut self.couleur);
+            }
+            if ui.available_size_before_wrap().x < 250.0 {
+                ui.end_row(); // le curseur ne se coupe pas tout seul en fin de ligne
             }
             ui.add(egui::Slider::new(&mut self.pinceau, 1.0..=10.0).text("pinceau"));
         });

@@ -654,6 +654,9 @@ impl MonstresDessines {
                     self.crayon = k as u8;
                 }
             }
+            if ui.available_size_before_wrap().x < 230.0 {
+                ui.end_row(); // le curseur ne se coupe pas tout seul en fin de ligne
+            }
             ui.label("Épaisseur");
             ui.add(egui::Slider::new(&mut self.epaisseur, 2..=30).show_value(false));
             ui.checkbox(&mut self.brouillon.yeux, "👀 Yeux");
@@ -665,8 +668,10 @@ impl MonstresDessines {
             }
         });
         ui.weak("Dessine ton monstre. Sa couleur principale donne son élément, les pointes son attaque, les traits épais et les formes fermées sa défense, et un petit monstre est rapide.");
-        let cote = (ui.available_height() - 60.0).min(ui.available_width() * 0.55).max(220.0);
-        ui.horizontal(|ui| {
+        // téléphone : le monstre vivant passe sous la feuille de dessin
+        let etroit = ui.available_width() < 600.0;
+        let cote = (ui.available_height() - 60.0).min(ui.available_width() * if etroit { 1.0 } else { 0.55 }).max(220.0);
+        ui.with_layout(if etroit { egui::Layout::top_down(egui::Align::Min) } else { egui::Layout::left_to_right(egui::Align::Center) }, |ui| {
             let (r, p) = ui.allocate_painter(Vec2::splat(cote), Sense::drag());
             p.rect_filled(r.rect, 8.0, Color32::from_rgb(250, 248, 240));
             let vers = |q: Pos2| -> [i16; 2] {
@@ -856,15 +861,17 @@ impl MonstresDessines {
                 self.affiche_pv[k] += (vrai - self.affiche_pv[k]) * (dt * 5.0).min(1.0);
             }
         }
+        let lb = ((ui.available_width() - 70.0) / 2.0).min(220.0);
         ui.horizontal(|ui| {
             for k in 0..2 {
                 let c = &cb.c[k];
                 ui.vertical(|ui| {
+                    ui.set_max_width(lb);
                     ui.label(RichText::new(format!("{} · niv. {} · {}", c.m.nom, c.m.niveau, c.f.element.nom())).strong().color(if k == 0 { Color32::from_rgb(120, 180, 255) } else { Color32::from_rgb(255, 150, 130) }));
-                    let (r, p) = ui.allocate_painter(Vec2::new(220.0, 14.0), Sense::hover());
+                    let (r, p) = ui.allocate_painter(Vec2::new(lb, 14.0), Sense::hover());
                     p.rect_filled(r.rect, 4.0, Color32::from_black_alpha(120));
                     let v = self.affiche_pv[k].clamp(0.0, 1.0);
-                    p.rect_filled(Rect::from_min_size(r.rect.min, Vec2::new(220.0 * v, 14.0)), 4.0, if v > 0.5 { VERT } else if v > 0.2 { OR } else { ROUGE });
+                    p.rect_filled(Rect::from_min_size(r.rect.min, Vec2::new(lb * v, 14.0)), 4.0, if v > 0.5 { VERT } else if v > 0.2 { OR } else { ROUGE });
                     let mut etats = vec![];
                     if c.brulure > 0 {
                         etats.push("🔥 brûle");
@@ -888,7 +895,7 @@ impl MonstresDessines {
         let pouvoir = cb.c[0].recharge == 0;
         let mut action = None;
         let mut quitter = false;
-        ui.horizontal(|ui| {
+        ui.horizontal_wrapped(|ui| {
             if ui.add_enabled(pret, egui::Button::new(RichText::new("⚔ Attaque").size(16.0))).clicked() {
                 action = Some(Action::Attaque);
             }
@@ -1014,7 +1021,7 @@ impl MonstresDessines {
             ui.weak("Dessine d'abord un monstre.");
         } else {
             self.choisi = self.choisi.min(self.col.miens.len() - 1);
-            ui.horizontal(|ui| {
+            ui.horizontal_wrapped(|ui| {
                 egui::ComboBox::from_id_salt("monstre_partage").selected_text(self.col.miens[self.choisi].nom.clone()).show_ui(ui, |ui| {
                     for (k, m) in self.col.miens.iter().enumerate() {
                         ui.selectable_value(&mut self.choisi, k, m.nom.clone());
@@ -1057,7 +1064,7 @@ impl Outil for MonstresDessines {
         self.dernier = Instant::now();
         let t = self.debut.elapsed().as_secs_f32();
         ui.ctx().request_repaint_after(Duration::from_millis(33));
-        ui.horizontal(|ui| {
+        ui.horizontal_wrapped(|ui| {
             for (o, n) in [(Onglet::Dessiner, "✏ Dessiner"), (Onglet::Collection, "🐾 Ma collection"), (Onglet::Combat, "⚔ Combat"), (Onglet::Echanger, "🔗 Échanger")] {
                 if ui.selectable_label(self.onglet == o, RichText::new(n).size(16.0)).clicked() {
                     self.onglet = o;

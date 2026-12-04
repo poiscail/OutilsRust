@@ -360,7 +360,9 @@ impl Outil for FaceAFace {
                     p.text(centre, Align2::CENTER_CENTER, self.score[k].to_string(), FontId::proportional(60.0), Color32::WHITE);
                 }
                 // le joueur du haut lit à l'envers
-                p.text(Pos2::new(zone.center().x, milieu + 30.0), Align2::CENTER_CENTER, &self.message, FontId::proportional(20.0), Color32::WHITE);
+                // message coupé en lignes pour tenir dans la largeur de l'écran
+                let g = p.layout(self.message.clone(), FontId::proportional(20.0), Color32::WHITE, zone.width() - 24.0);
+                p.galley(Pos2::new(zone.center().x, milieu + 30.0) - g.size() / 2.0, g, Color32::WHITE);
                 if self.signal.is_some() {
                     p.text(Pos2::new(zone.center().x, milieu - 30.0), Align2::CENTER_CENTER, "TOUCHE !", FontId::proportional(28.0), Color32::BLACK);
                 }

@@ -428,7 +428,7 @@ impl Outil for Echecs {
         if fin.is_none() && self.pos.trait_ != moi && !reflechit && fini.is_none() {
             self.ordi();
         }
-        ui.horizontal(|ui| {
+        ui.horizontal_wrapped(|ui| {
             for (n, k) in [("Facile", 1), ("Moyen", 2), ("Difficile", 4)] {
                 ui.selectable_value(&mut self.niveau, k, n);
             }
@@ -699,7 +699,7 @@ impl Outil for Solitaire {
         Cat::Fun
     }
     fn ui(&mut self, ui: &mut egui::Ui) {
-        ui.horizontal(|ui| {
+        ui.horizontal_wrapped(|ui| {
             ui.heading("Solitaire");
             if ui.button("Nouvelle partie").clicked() {
                 *self = Solitaire { victoires: self.victoires, ..Solitaire::new() };
@@ -721,7 +721,7 @@ impl Outil for Solitaire {
         } else {
             ui.ctx().request_repaint_after(Duration::from_secs(1));
         }
-        let lc = ((ui.available_width() - 20.0) / 7.0).clamp(60.0, 100.0);
+        let lc = ((ui.available_width() - 20.0) / 7.0).clamp(40.0, 100.0);
         let (cl, ch, ecart) = (lc - 8.0, (lc - 8.0) * 1.4, (lc - 8.0) * 0.28);
         let hauteur = ch + 20.0 + ch + 18.0 * ecart;
         let (zone, _) = ui.allocate_exact_size(Vec2::new(lc * 7.0, hauteur), Sense::hover());
@@ -928,8 +928,9 @@ impl Outil for MotsMeles {
             }
         });
         let n = self.n;
-        let c = ((ui.available_height() - 60.0).min(ui.available_width() - 200.0) / n as f32).clamp(22.0, 40.0);
-        ui.horizontal_top(|ui| {
+        let etroit = ui.available_width() < 520.0;
+        let c = ((ui.available_height() - 60.0).min(ui.available_width() - if etroit { 0.0 } else { 200.0 }) / n as f32).clamp(20.0, 40.0);
+        ui.with_layout(if etroit { egui::Layout::top_down(egui::Align::Min) } else { egui::Layout::left_to_right(egui::Align::Min) }, |ui| {
             let (zone, rep) = ui.allocate_exact_size(Vec2::splat(c * n as f32), Sense::click_and_drag());
             let p = ui.painter_at(zone);
             p.rect_filled(zone, 6.0, Color32::from_rgb(30, 22, 40));
@@ -969,7 +970,7 @@ impl Outil for MotsMeles {
                 }
                 self.debut_sel = None;
             }
-            ui.vertical(|ui| {
+            let liste = |ui: &mut egui::Ui| {
                 for (m, ..) in &self.mots {
                     let trouve = self.trouves.iter().any(|t| {
                         let s: String = t.iter().map(|i| self.g[*i]).collect();
@@ -987,7 +988,12 @@ impl Outil for MotsMeles {
                         ui.ctx().request_repaint_after(Duration::from_secs(1));
                     }
                 }
-            });
+            };
+            if etroit {
+                ui.horizontal_wrapped(liste);
+            } else {
+                ui.vertical(liste);
+            }
         });
         ui.weak("Fais glisser la souris de la première à la dernière lettre d'un mot (dans tous les sens, même en diagonale).");
     }
@@ -1222,7 +1228,7 @@ impl Outil for Clicker {
         let ps = Self::par_seconde_de(&self.e);
         ui.label(RichText::new(format!("🍡 {}", grand_nombre(self.e.dangos))).size(34.0).strong());
         ui.weak(format!("{} par seconde · {} par clic · {} clics", grand_nombre(ps), 1 + self.e.puissance_clic, self.e.clics));
-        ui.horizontal_top(|ui| {
+        ui.with_layout(if ui.available_width() < 600.0 { egui::Layout::top_down(egui::Align::Min) } else { egui::Layout::left_to_right(egui::Align::Min) }, |ui| {
             let (r, rep) = ui.allocate_exact_size(Vec2::splat(220.0), Sense::click());
             let presse = rep.is_pointer_button_down_on();
             let taille = if presse { 150.0 } else if rep.hovered() { 170.0 } else { 160.0 };
@@ -1255,7 +1261,7 @@ impl Outil for Clicker {
                         ui.weak("❓ ???");
                         break;
                     }
-                    let b = egui::Button::new(format!("{emoji} {n} ×{deja} — {} 🍡 (+{}/s)", grand_nombre(prix), grand_nombre(*prod))).min_size(Vec2::new(340.0, 28.0));
+                    let b = egui::Button::new(format!("{emoji} {n} ×{deja} — {} 🍡 (+{}/s)", grand_nombre(prix), grand_nombre(*prod))).min_size(Vec2::new(ui.available_width().min(340.0), 28.0));
                     if ui.add_enabled(self.e.dangos >= prix, b).clicked() {
                         self.e.dangos -= prix;
                         self.e.possedes[k] += 1;
@@ -1263,7 +1269,7 @@ impl Outil for Clicker {
                 }
             });
         });
-        ui.horizontal(|ui| {
+        ui.horizontal_wrapped(|ui| {
             ui.weak(format!("Total fabriqué : {}", grand_nombre(self.e.total)));
             if ui.small_button("Recommencer à zéro").clicked() && rfd::MessageDialog::new().set_description("Tout recommencer ?").set_buttons(rfd::MessageButtons::YesNo).show() == rfd::MessageDialogResult::Yes {
                 self.e = EtatClicker::default();
@@ -1325,7 +1331,7 @@ impl Outil for ADeux {
     }
     fn ui(&mut self, ui: &mut egui::Ui) {
         ui.heading("Jeux à deux sur le même PC");
-        ui.horizontal(|ui| {
+        ui.horizontal_wrapped(|ui| {
             for (k, n) in ["✊ Pierre-feuille-ciseaux", "⚡ Duel de réflexes", "❌ Morpion", "🔴 4 en ligne"].iter().enumerate() {
                 if ui.selectable_label(self.jeu == k as u8, *n).clicked() {
                     self.jeu = k as u8;
@@ -1334,7 +1340,7 @@ impl Outil for ADeux {
                 }
             }
         });
-        ui.horizontal(|ui| {
+        ui.horizontal_wrapped(|ui| {
             ui.add(egui::TextEdit::singleline(&mut self.noms.0).desired_width(110.0));
             ui.label(RichText::new(format!("{}  —  {}", self.score.0, self.score.1)).size(24.0).strong());
             ui.add(egui::TextEdit::singleline(&mut self.noms.1).desired_width(110.0));
@@ -1476,7 +1482,7 @@ impl Outil for ADeux {
                     Some(_) => "Match nul".into(),
                     None => format!("À {} ({})", if self.tour == 1 { &n1 } else { &n2 }, if self.tour == 1 { "rose" } else { "jaune" }),
                 });
-                let c = 58.0;
+                let c = (ui.available_width() / C4L as f32).min(58.0);
                 let (zone, rep) = ui.allocate_exact_size(Vec2::new(c * C4L as f32, c * C4H as f32), Sense::click());
                 ui.painter().rect_filled(zone, 10.0, Color32::from_rgb(50, 40, 110));
                 for l in 0..C4H {
@@ -1606,11 +1612,11 @@ impl Outil for Reseau {
         let connecte = self.partie.lock().unwrap().connecte;
         if !connecte {
             ui.add_enabled_ui(!self.attente.load(Relaxed), |ui| {
-                ui.horizontal(|ui| {
+                ui.horizontal_wrapped(|ui| {
                     ui.selectable_value(&mut self.jeu, JeuReseau::Quatre, "🔴 4 en ligne");
                     ui.selectable_value(&mut self.jeu, JeuReseau::Morpion, "❌ Morpion");
                 });
-                ui.horizontal(|ui| {
+                ui.horizontal_wrapped(|ui| {
                     if ui.button(RichText::new("🏠 Créer une partie").size(16.0)).clicked() {
                         self.hote = true;
                         self.attente.store(true, Relaxed);
@@ -1635,8 +1641,8 @@ impl Outil for Reseau {
                     }
                     ui.weak(format!("Ton adresse : {}", crate::telephone::ip_locale().unwrap_or_default()));
                 });
-                ui.horizontal(|ui| {
-                    ui.add(egui::TextEdit::singleline(&mut self.ip).hint_text("adresse de l'autre PC (ex. 192.168.1.20)").desired_width(220.0));
+                ui.horizontal_wrapped(|ui| {
+                    ui.add(egui::TextEdit::singleline(&mut self.ip).hint_text("adresse de l'autre PC (ex. 192.168.1.20)").desired_width(ui.available_width().min(220.0)));
                     if ui.button("🔗 Rejoindre").clicked() && !self.ip.trim().is_empty() {
                         self.hote = false;
                         match format!("{}:{PORT_JEU}", self.ip.trim()).parse().map_err(|_| "adresse invalide".to_string()).and_then(|a| std::net::TcpStream::connect_timeout(&a, Duration::from_secs(5)).map_err(|e| e.to_string())) {
@@ -1656,7 +1662,7 @@ impl Outil for Reseau {
                 });
             });
             if self.attente.load(Relaxed) {
-                ui.horizontal(|ui| {
+                ui.horizontal_wrapped(|ui| {
                     ui.spinner();
                     ui.label("En attente de l'autre joueur… (sur l'autre PC : Rejoindre avec ton adresse)");
                 });

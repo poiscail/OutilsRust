@@ -335,7 +335,7 @@ impl Arcade {
     }
 
     fn menu(&mut self, ui: &mut egui::Ui) {
-        ui.horizontal(|ui| {
+        ui.horizontal_wrapped(|ui| {
             ui.label(RichText::new(format!("{} · {} jeux", self.titre, self.jeux.len())).strong().size(18.0));
             ui.add(egui::TextEdit::singleline(&mut self.cherche).hint_text("🔎 chercher un jeu").desired_width(180.0));
             if ui.button("🎲 Au hasard").clicked() {
@@ -351,6 +351,7 @@ impl Arcade {
         ui.add_space(6.0);
         let cherche = self.cherche.to_lowercase();
         let mut lance = None;
+        let lb = ((ui.available_width() - 16.0) / 2.0).min(190.0); // au moins deux jeux par ligne sur un téléphone
         egui::ScrollArea::vertical().show(ui, |ui| {
             ui.horizontal_wrapped(|ui| {
                 for (k, d) in self.jeux.iter().enumerate() {
@@ -359,7 +360,7 @@ impl Arcade {
                     }
                     let rec = self.records.get(d.nom).copied().unwrap_or(0);
                     let texte = if rec > 0 { format!("{}\nrecord {}", d.nom, rec) } else { d.nom.to_string() };
-                    if ui.add_sized([190.0, 46.0], egui::Button::new(texte)).on_hover_text(d.aide).clicked() {
+                    if ui.add_sized([lb, 46.0], egui::Button::new(texte).wrap()).on_hover_text(d.aide).clicked() {
                         lance = Some(k);
                     }
                 }
