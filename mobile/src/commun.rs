@@ -133,6 +133,18 @@ pub fn refus_ui(ui: &mut egui::Ui, perm: &str) {
     ui.ctx().request_repaint_after(Duration::from_secs(1));
 }
 
+/// Avertit si la localisation du téléphone est coupée (Wi-Fi voisins, nom du Wi-Fi, Bluetooth sur Android 11 et moins).
+pub fn localisation_ui(ui: &mut egui::Ui) {
+    if crate::android::localisation_active() {
+        return;
+    }
+    ui.colored_label(ORANGE, "La localisation du téléphone est coupée : Android cache alors les réseaux et appareils autour. Allume-la (Outils ne s'en sert pas pour te localiser).");
+    if ui.button("📍 Ouvrir les réglages de localisation").clicked() {
+        crate::android::ouvrir_reglage("android.settings.LOCATION_SOURCE_SETTINGS", false);
+    }
+    ui.ctx().request_repaint_after(Duration::from_secs(1));
+}
+
 /// Bloc « autorisation » : pourquoi, bouton qui la demande, et l'aide après un refus.
 /// Renvoie vrai si la première autorisation de `perms` est donnée.
 pub fn autorisation(ui: &mut egui::Ui, perms: &[&str], pourquoi: &str, bouton: &str) -> bool {

@@ -32,6 +32,9 @@ impl Outil for RadarTel {
             }
             return;
         }
+        if crate::android::version_android() < 31 {
+            crate::commun::localisation_ui(ui); // jusqu'à Android 11, pas de Bluetooth autour sans localisation
+        }
         self.0.ui(ui);
     }
 }

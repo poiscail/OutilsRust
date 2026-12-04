@@ -168,6 +168,7 @@ impl Outil for Wifi {
                         crate::android::demander(&["android.permission.ACCESS_FINE_LOCATION", "android.permission.ACCESS_COARSE_LOCATION"]);
                     }
                     crate::commun::refus_ui(ui, "android.permission.ACCESS_FINE_LOCATION");
+                    crate::commun::localisation_ui(ui);
                 }
             }
             1 => {

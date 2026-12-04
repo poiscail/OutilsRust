@@ -355,7 +355,10 @@ fn voisins_ou_permission(ui: &mut egui::Ui) -> bool {
         &["android.permission.ACCESS_FINE_LOCATION", "android.permission.ACCESS_COARSE_LOCATION"],
         "Pour voir les Wi-Fi des voisins, Android exige l'autorisation « localisation » (choisis « Position exacte » ; Outils ne s'en sert pas pour te localiser).",
         "📍 Autoriser",
-    )
+    ) && {
+        crate::commun::localisation_ui(ui);
+        true
+    }
 }
 
 impl Outil for MaBox {
@@ -372,6 +375,7 @@ impl Outil for MaBox {
         match self.onglet {
             0 => {
                 ui.weak("Un bouton, une minute : signal, bande, canal, débit, ping, stabilité et DNS, avec une note et quoi faire.");
+                voisins_ou_permission(ui); // sans elle, les Wi-Fi voisins sur ton canal ne sont pas comptés
                 if gros_bouton(ui, "🩺 Lancer le diagnostic") && !occupe {
                     let d = self.diag.clone();
                     en_fond(&self.e, "Mesures en cours (environ 30 s)…", move || {
