@@ -205,7 +205,7 @@ impl Outil for Des {
                 }
             }
         });
-        ui.horizontal(|ui| {
+        ui.horizontal_wrapped(|ui| {
             ui.add(egui::TextEdit::singleline(&mut self.formule).desired_width(100.0));
             let lance = ui.button("🎲 Lancer").clicked();
             if ui.button("🪙 Pile ou face").clicked() {
@@ -228,7 +228,7 @@ impl Outil for Des {
         ui.separator();
         ui.strong("Tirer au sort dans une liste (une ligne par choix)");
         ui.add(egui::TextEdit::multiline(&mut self.choix).desired_rows(5).desired_width(300.0));
-        ui.horizontal(|ui| {
+        ui.horizontal_wrapped(|ui| {
             let items: Vec<&str> = self.choix.lines().map(str::trim).filter(|l| !l.is_empty()).collect();
             if ui.add_enabled(!items.is_empty(), egui::Button::new("🎯 Tirer")).clicked() {
                 let x = items[hasard(items.len() as u64) as usize].to_string();

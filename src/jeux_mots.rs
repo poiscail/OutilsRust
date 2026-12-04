@@ -284,7 +284,7 @@ impl ChiffresLettres {
     }
 
     fn ui_chiffres(&mut self, ui: &mut egui::Ui) {
-        ui.horizontal(|ui| {
+        ui.horizontal_wrapped(|ui| {
             ui.label(RichText::new(format!("🎯 {}", self.cible)).size(40.0).strong().color(OR));
             ui.add_space(20.0);
             let reste = self.duree.saturating_sub(self.debut.elapsed().as_secs());
@@ -310,7 +310,7 @@ impl ChiffresLettres {
                 }
             }
         });
-        ui.horizontal(|ui| {
+        ui.horizontal_wrapped(|ui| {
             for op in ['+', '-', '×', '÷'] {
                 let b = egui::Button::new(RichText::new(op.to_string()).size(26.0)).min_size(egui::vec2(56.0, 46.0)).selected(self.op == Some(op));
                 if ui.add(b).clicked() && self.choix.is_some() {
@@ -365,7 +365,7 @@ impl ChiffresLettres {
             ui.label(format!("Le plus proche pour l'instant : {proche} (à {})", proche.abs_diff(self.cible)));
         }
         ui.add_space(6.0);
-        ui.horizontal(|ui| {
+        ui.horizontal_wrapped(|ui| {
             if ui.button(RichText::new("🔄 Nouveau tirage").size(16.0)).clicked() {
                 self.nouveau_compte();
             }
@@ -392,7 +392,7 @@ impl ChiffresLettres {
     fn ui_lettres(&mut self, ui: &mut egui::Ui) {
         if self.tirage.is_empty() {
             ui.label("Combien de voyelles ?");
-            ui.horizontal(|ui| {
+            ui.horizontal_wrapped(|ui| {
                 for n in 2..=6 {
                     if ui.button(RichText::new(format!("{n} voyelles")).size(16.0)).clicked() {
                         self.nouvelles_lettres(n);
@@ -405,8 +405,9 @@ impl ChiffresLettres {
             return;
         }
         ui.horizontal(|ui| {
+            let lt = (ui.available_width() / self.tirage.chars().count().max(1) as f32 - ui.spacing().item_spacing.x).min(46.0);
             for c in self.tirage.chars() {
-                let (r, p) = ui.allocate_painter(egui::vec2(46.0, 54.0), egui::Sense::hover());
+                let (r, p) = ui.allocate_painter(egui::vec2(lt, 54.0), egui::Sense::hover());
                 p.rect_filled(r.rect.shrink(2.0), 6.0, Color32::from_rgb(40, 70, 140));
                 p.text(r.rect.center(), egui::Align2::CENTER_CENTER, c, egui::FontId::proportional(30.0), Color32::WHITE);
             }
@@ -419,7 +420,7 @@ impl ChiffresLettres {
                 ui.ctx().request_repaint_after(std::time::Duration::from_millis(250));
             }
         }
-        ui.horizontal(|ui| {
+        ui.horizontal_wrapped(|ui| {
             if !self.fini {
                 ui.label(RichText::new(format!("⏱ {reste} s")).size(20.0).color(if reste < 10 { ROSE } else { Color32::GRAY }));
                 let r = ui.add(egui::TextEdit::singleline(&mut self.saisie).hint_text("ton mot").font(egui::TextStyle::Heading).desired_width(220.0));
@@ -464,12 +465,15 @@ impl Outil for ChiffresLettres {
         Cat::Fun
     }
     fn ui(&mut self, ui: &mut egui::Ui) {
-        ui.horizontal(|ui| {
+        ui.horizontal_wrapped(|ui| {
             if ui.selectable_label(!self.lettres_mode, RichText::new("🔢 Le compte est bon").size(18.0)).clicked() {
                 self.lettres_mode = false;
             }
             if ui.selectable_label(self.lettres_mode, RichText::new("🔤 Le mot le plus long").size(18.0)).clicked() {
                 self.lettres_mode = true;
+            }
+            if ui.available_size_before_wrap().x < 280.0 {
+                ui.end_row();
             }
             ui.add(egui::Slider::new(&mut self.duree, 30..=180).text("secondes").integer());
         });
@@ -618,7 +622,7 @@ impl Outil for Anagrammes {
             self.preparer();
         }
         let n = self.e.trouves.iter().filter(|t| **t).count();
-        ui.horizontal(|ui| {
+        ui.horizontal_wrapped(|ui| {
             ui.label(RichText::new(format!("{n} / {} trouvées", self.mots.len())).size(20.0).strong());
             ui.label(format!("🔥 série : {} jour(s) · {} jours terminés en tout", self.e.serie, self.e.jours_finis));
         });
@@ -627,6 +631,7 @@ impl Outil for Anagrammes {
         for k in 0..self.mots.len() {
             let choisi = k == self.actuel;
             ui.horizontal(|ui| {
+                ui.spacing_mut().item_spacing.x = 2.0;
                 let r = ui.selectable_label(choisi, RichText::new(format!("{}.", k + 1)).size(18.0));
                 if r.clicked() && !self.e.trouves[k] {
                     self.actuel = k;
@@ -634,6 +639,7 @@ impl Outil for Anagrammes {
                 }
                 let lettres: Vec<char> = self.melanges[k].chars().collect();
                 let sol: Vec<char> = sans_accents(&self.mots[k]).chars().collect();
+                let lt = (ui.available_width() / lettres.len().max(1) as f32 - 2.0).min(34.0); // tient sur un écran de téléphone
                 for (i, c) in lettres.iter().enumerate() {
                     let (montre, fond) = if self.e.trouves[k] {
                         (sol[i], Color32::from_rgb(50, 120, 70))
@@ -642,7 +648,7 @@ impl Outil for Anagrammes {
                     } else {
                         (*c, if choisi { Color32::from_rgb(60, 80, 150) } else { Color32::from_rgb(55, 55, 70) })
                     };
-                    let (r, p) = ui.allocate_painter(egui::vec2(34.0, 40.0), egui::Sense::click());
+                    let (r, p) = ui.allocate_painter(egui::vec2(lt, 40.0), egui::Sense::click());
                     p.rect_filled(r.rect.shrink(2.0), 5.0, fond);
                     p.text(r.rect.center(), egui::Align2::CENTER_CENTER, montre, egui::FontId::proportional(22.0), Color32::WHITE);
                     if r.clicked() && !self.e.trouves[k] {
@@ -656,7 +662,7 @@ impl Outil for Anagrammes {
         }
         ui.add_space(6.0);
         if n < self.mots.len() {
-            ui.horizontal(|ui| {
+            ui.horizontal_wrapped(|ui| {
                 ui.label(format!("Mot {} :", self.actuel + 1));
                 let r = ui.add(egui::TextEdit::singleline(&mut self.saisie).hint_text("ta réponse").font(egui::TextStyle::Heading).desired_width(200.0));
                 if r.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter)) {

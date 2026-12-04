@@ -155,7 +155,7 @@ impl Outil for Wifi {
                 }).collect();
                 ui.painter().add(egui::Shape::line(pts, egui::Stroke::new(2.5_f32, ROSE)));
                 ui.weak("Promène-toi avec le téléphone : la courbe montre où le signal est le meilleur (pour placer un répéteur ou ton PC).");
-                egui::Grid::new("infos_wifi").striped(true).show(ui, |ui| {
+                egui::Grid::new("infos_wifi").striped(true).max_col_width(ui.available_width() / 2.0).show(ui, |ui| {
                     let bande = if infos.frequence > 5900 { "6 GHz" } else if infos.frequence > 4900 { "5 GHz (rapide, porte moins loin)" } else { "2,4 GHz (porte loin, plus lent)" };
                     for (a, b) in [("Bande", bande.to_string()), ("Vitesse de liaison", format!("{} Mb/s", infos.vitesse)), ("Adresse du téléphone", infos.ip.clone()), ("Box (passerelle)", infos.passerelle.clone()), ("DNS", infos.dns.clone())] {
                         ui.label(a);

@@ -116,7 +116,8 @@ impl Outil for Roue {
             ui.ctx().request_repaint();
         }
         let cases = self.cases().clone();
-        ui.horizontal_top(|ui| {
+        // téléphone : la liste des cases passe sous la roue
+        ui.with_layout(if ui.available_width() < 600.0 { egui::Layout::top_down(egui::Align::Min) } else { egui::Layout::left_to_right(egui::Align::Min) }, |ui| {
             let cote = ui.available_width().min(420.0).max(240.0);
             let (r, rep) = ui.allocate_exact_size(egui::vec2(cote, cote), Sense::click());
             let p = ui.painter_at(r);

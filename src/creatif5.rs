@@ -362,10 +362,12 @@ impl Outil for Affiches {
                 }
             }
         });
-        let largeur_apercu = (ui.available_width() * 0.42).clamp(220.0, 520.0);
-        ui.horizontal_top(|ui| {
+        // téléphone : l'aperçu passe sous les champs, en pleine largeur
+        let etroit = ui.available_width() < 600.0;
+        let largeur_apercu = if etroit { ui.available_width() } else { (ui.available_width() * 0.42).clamp(220.0, 520.0) };
+        ui.with_layout(if etroit { egui::Layout::top_down(egui::Align::Min) } else { egui::Layout::left_to_right(egui::Align::Min) }, |ui| {
             ui.vertical(|ui| {
-                ui.set_width((ui.available_width() - largeur_apercu - 16.0).max(260.0));
+                ui.set_width(if etroit { ui.available_width() } else { (ui.available_width() - largeur_apercu - 16.0).max(260.0) });
                 let noms = ["Titre", "Sous-titre", "Date", "Lieu", "Texte", "Contact (téléphone…)"];
                 egui::Grid::new("affiche_champs").num_columns(2).show(ui, |ui| {
                     for (k, n) in noms.iter().enumerate() {
@@ -413,7 +415,7 @@ impl Outil for Affiches {
                         self.sale = true;
                     }
                 });
-                ui.horizontal(|ui| {
+                ui.horizontal_wrapped(|ui| {
                     if ui.button(RichText::new("💾 Enregistrer en image (A4)").size(16.0)).clicked() {
                         if let Some(i) = &self.image {
                             self.message = enregistrer_png(i, "affiche.png");
@@ -704,6 +706,9 @@ impl Outil for Motifs {
             if ui.add(egui::Slider::new(&mut self.m.densite, 0.05..=1.0).text("densité")).changed() {
                 self.sale = true;
             }
+            if ui.available_size_before_wrap().x < 300.0 {
+                ui.end_row(); // le curseur ne se coupe pas tout seul en fin de ligne
+            }
             if ui.add(egui::Slider::new(&mut self.m.taille, 128..=512).step_by(64.0).text("taille de la tuile")).changed() {
                 self.sale = true;
             }
@@ -719,7 +724,7 @@ impl Outil for Motifs {
             self.tuile = Some(t);
             enregistrer("motif", &self.m);
         }
-        ui.horizontal(|ui| {
+        ui.horizontal_wrapped(|ui| {
             if let Some(t) = &self.tuile {
                 if ui.button("💾 Tuile (PNG)").on_hover_text("La petite image qui se répète : pour un logiciel de couture ou de dessin").clicked() {
                     self.message = enregistrer_png(t, "motif.png");

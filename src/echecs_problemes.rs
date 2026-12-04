@@ -440,7 +440,7 @@ impl Outil for ProblemesEchecs {
                 self.charger_pb(v[self.entrainement - 1].clone());
             }
         });
-        ui.horizontal(|ui| {
+        ui.horizontal_wrapped(|ui| {
             let camp = if self.moi == 1 { "Les blancs" } else { "Les noirs" };
             let t = if self.pb.solution.is_empty() { format!("{camp} jouent et matent en {}", self.pb.n) } else { format!("{camp} jouent : trouve la meilleure suite ({} coup(s))", self.pb.n) };
             ui.label(RichText::new(t).size(20.0).strong().color(OR));
@@ -453,7 +453,7 @@ impl Outil for ProblemesEchecs {
             }
             Fin::Rate(t) => {
                 let t = t.clone();
-                ui.horizontal(|ui| {
+                ui.horizontal_wrapped(|ui| {
                     ui.label(RichText::new(format!("❌ {t}")).color(ROSE));
                     if ui.button("↺ Recommencer").clicked() {
                         self.recommencer();
@@ -461,7 +461,7 @@ impl Outil for ProblemesEchecs {
                 });
             }
             Fin::Non => {
-                ui.horizontal(|ui| {
+                ui.horizontal_wrapped(|ui| {
                     ui.label(if self.pos.trait_ == self.moi { "À toi : clique une pièce puis sa case d'arrivée." } else { "L'adversaire répond…" });
                     if ui.button("💡 Indice").clicked() {
                         self.indice = true;
