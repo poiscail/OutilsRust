@@ -7,6 +7,7 @@
 use crate::android;
 use crate::commun::*;
 use crate::outil::{Cat, Outil};
+use crate::optimiseur_secu as secu;
 use crate::traqueurs_tel;
 use eframe::egui::{self, RichText};
 use std::path::{Path, PathBuf};
@@ -248,6 +249,8 @@ struct Applis {
     demarrage: Vec<(String, String)>,
     /// (nom, octets en arrière-plan sur les données mobiles)
     en_fond: Vec<(String, u64)>,
+    /// exemptées de l'économie de batterie (tournent sans arrêt)
+    sans_economie: Vec<(String, String)>,
 }
 
 pub struct Optimiseur {
@@ -266,6 +269,10 @@ pub struct Optimiseur {
     exclues: Vec<String>,
     toutes: Arc<Mutex<Option<Vec<(String, String)>>>>,
     bloques: Vec<(String, u64)>,
+    bilan: Arc<Mutex<Option<secu::Bilan>>>,
+    e_secu: Etat,
+    notifs: secu::Notifs,
+    reglages: std::collections::HashMap<String, String>,
 }
 
 impl Optimiseur {
@@ -285,6 +292,10 @@ impl Optimiseur {
             exclues,
             toutes: Arc::default(),
             bloques: vec![],
+            bilan: Arc::default(),
+            e_secu: Arc::default(),
+            notifs: Default::default(),
+            reglages: Default::default(),
         }
     }
 
@@ -300,6 +311,7 @@ impl Optimiseur {
         let mut b: Vec<(String, u64)> = std::fs::read_to_string(fichier("bouclier_bloques.txt")).unwrap_or_default().lines().filter_map(|l| l.split_once('\t').and_then(|(d, n)| Some((d.to_string(), n.parse().ok()?)))).collect();
         b.sort_by_key(|x| std::cmp::Reverse(x.1));
         self.bloques = b;
+        self.reglages = secu::cles(&android::java_texte("Securite", "reglages"));
     }
 
     fn etat(&mut self, ui: &mut egui::Ui) {
@@ -345,8 +357,7 @@ impl Optimiseur {
         }
         ui.separator();
         ui.label(RichText::new("Pour aller plus vite").strong());
-        reglage(ui, "⚡ Animations 2 fois plus rapides", "android.settings.APPLICATION_DEVELOPMENT_SETTINGS");
-        ui.weak("Mets « Échelle animation fenêtres », « transitions » et « durée animation » sur 0,5x. Si l'écran ne s'ouvre pas : Réglages › À propos du téléphone › touche 7 fois « Numéro de build ».");
+        self.developpeur(ui);
         reglage(ui, "💾 Stockage d'Android (gros fichiers, applis)", "android.settings.INTERNAL_STORAGE_SETTINGS");
         reglage(ui, "📱 Vider le cache d'une appli", "android.settings.MANAGE_APPLICATIONS_SETTINGS");
         ui.weak("Choisis l'appli › Stockage › Vider le cache (Outils n'a pas le droit de le faire à ta place).");
@@ -559,7 +570,9 @@ impl Optimiseur {
                     let debut = fin - 30 * 86_400;
                     let utilisees: Vec<String> = android::temps_par_appli(debut, fin).into_iter().map(|x| x.0).collect();
                     let mut x = Applis::default();
-                    for a in android::applis().into_iter().filter(|a| !a.systeme && a.paquet != "fr.poiscail.outils") {
+                    let applis: Vec<_> = android::applis().into_iter().filter(|a| !a.systeme && a.paquet != "fr.poiscail.outils").collect();
+                    let noms: Vec<(String, String)> = applis.iter().map(|a| (a.nom.clone(), a.paquet.clone())).collect();
+                    for a in applis {
                         if a.permissions.iter().any(|p| p == "android.permission.RECEIVE_BOOT_COMPLETED") {
                             x.demarrage.push((a.nom.clone(), a.paquet.clone()));
                         }
@@ -569,6 +582,14 @@ impl Optimiseur {
                     }
                     x.endormies.sort();
                     x.demarrage.sort();
+                    for l in android::java_texte("Securite", "applis").lines() {
+                        let v: Vec<&str> = l.split('\t').collect();
+                        if v.len() == 4 && v[2] == "true" && v[0] != "fr.poiscail.outils" {
+                            let nom = noms.iter().find(|a| a.1 == v[0]).map_or(v[0].to_string(), |a| a.0.clone());
+                            x.sans_economie.push((nom, v[0].to_string()));
+                        }
+                    }
+                    x.sans_economie.sort();
                     x.en_fond = android::conso_en_fond(true, debut, fin).into_iter().map(|(n, rx, tx)| (n, rx + tx)).filter(|y| y.1 > 5_000_000).take(10).collect();
                     *r.lock().unwrap() = Some(x);
                     Ok(String::new())
@@ -576,19 +597,7 @@ impl Optimiseur {
             }
             return;
         };
-        let liste_applis = |ui: &mut egui::Ui, v: &[(String, String)], effacer: bool| {
-            for (nom, paquet) in v {
-                ui.horizontal_wrapped(|ui| {
-                    ui.strong(nom);
-                    if effacer && ui.small_button("🗑 Désinstaller").clicked() {
-                        android::desinstaller(paquet);
-                    }
-                    if ui.small_button("⚙ Fiche").clicked() {
-                        android::fiche_appli(paquet);
-                    }
-                });
-            }
-        };
+        let liste_applis = secu::liste;
         egui::CollapsingHeader::new(RichText::new(format!("💤 Pas ouvertes depuis 30 jours : {}", a.endormies.len())).strong()).id_salt("dort").default_open(true).show(ui, |ui| {
             ui.weak("Elles prennent de la place et peuvent tourner en cachette (notifications, position). Désinstalle celles qui ne servent plus.");
             liste_applis(ui, &a.endormies, true);
@@ -604,9 +613,41 @@ impl Optimiseur {
             }
             reglage(ui, "📱 Ouvrir la liste des applis", "android.settings.MANAGE_APPLICATIONS_SETTINGS");
         });
+        egui::CollapsingHeader::new(RichText::new(format!("🔋 Échappent à l'économie de batterie : {}", a.sans_economie.len())).strong()).id_salt("eco").show(ui, |ui| {
+            ui.weak("Elles ont le droit de tourner sans arrêt en arrière-plan. Normal pour un réveil, une montre ou une messagerie ; sinon, dans la fiche : Batterie › « Optimisée ».");
+            liste_applis(ui, &a.sans_economie, false);
+        });
         if ui.button("🔄 Recommencer").clicked() {
             *self.applis.lock().unwrap() = None;
         }
+    }
+
+    /// Réglages cachés des « options pour les développeurs », expliqués un par un.
+    fn developpeur(&mut self, ui: &mut egui::Ui) {
+        let r = &self.reglages;
+        let ram_go = self.infos.ram.map_or(8, |x| x.1 >> 30);
+        if r.get("dev").is_some_and(|d| d != "1") {
+            ui.colored_label(ORANGE, "Les options pour les développeurs sont cachées. Pour les faire apparaître : Réglages › À propos du téléphone › touche 7 fois « Numéro de build » (sur Xiaomi : « Version de MIUI/HyperOS »).");
+            reglage(ui, "ℹ À propos du téléphone", "android.settings.DEVICE_INFO_SETTINGS");
+        }
+        if let Some(a) = r.get("animation").and_then(|a| a.parse::<f32>().ok()) {
+            ui.label(format!("Animations actuelles : {a}x{}", if a <= 0.5 { " ✔" } else { "" }));
+        }
+        let conseils: Vec<(&str, String)> = vec![
+            ("⚡ Animations", "« Échelle animation fenêtres », « transitions » et « durée animation » sur 0,5x : tout s'ouvre 2 fois plus vite.".into()),
+            ("🧊 Geler les applis en cache", "« Suspendre l'exécution des applis en cache » : Activé. Les applis en arrière-plan ne prennent plus le processeur ni la batterie.".into()),
+            ("🚦 Limite d'applis en arrière-plan", if ram_go <= 4 { format!("Ton téléphone a {ram_go} Go de mémoire : « Limite de processus en arrière-plan » sur « Au plus 4 processus ». Plus fluide, mais les applis se rechargent plus souvent.") } else { format!("Ton téléphone a {ram_go} Go de mémoire : laisse « Limite standard », il n'en a pas besoin.") }),
+            ("🌙 Mode sombre partout", "« Forcer le mode sombre » (ou « Ignorer l'activation forcée du mode sombre ») : Activé. Les applis sans thème sombre passent en sombre : moins de batterie sur un écran OLED, plus doux le soir.".into()),
+            ("📶 Données mobiles toujours actives", "Désactivé si tu es surtout en Wi-Fi : la 4G/5G ne reste plus allumée pour rien.".into()),
+            ("📡 Limitation de la recherche Wi-Fi", "Laisse-la Activée : le téléphone cherche moins souvent les Wi-Fi, ça économise la batterie.".into()),
+        ];
+        for (titre, texte) in conseils {
+            egui::CollapsingHeader::new(titre).id_salt(titre).show(ui, |ui| {
+                ui.label(texte);
+            });
+        }
+        reglage(ui, "🛠 Ouvrir les options pour les développeurs", "android.settings.APPLICATION_DEVELOPMENT_SETTINGS");
+        ui.weak("Les noms changent un peu selon la marque. En cas de souci, tout se remet comme avant en coupant les options pour les développeurs.");
     }
 }
 
@@ -623,12 +664,18 @@ impl Outil for Optimiseur {
             self.rafraichir();
         }
         ui.ctx().request_repaint_after(Duration::from_secs(3));
-        onglets(ui, &mut self.onglet, &["📊 État", "🧹 Nettoyer", "🛡 Traqueurs", "💤 Applis"]);
+        onglets(ui, &mut self.onglet, &["📊 État", "🧹 Nettoyer", "🛡 Traqueurs", "💤 Applis", "🕵 Sécurité", "🔒 Vie privée", "🔔 Notifs"]);
         match self.onglet {
             0 => self.etat(ui),
             1 => self.nettoyer(ui),
             2 => self.traqueurs(ui),
-            _ => self.applis(ui),
+            3 => self.applis(ui),
+            4 | 5 => {
+                if let Some(b) = secu::bilan(ui, &self.bilan, &self.e_secu) {
+                    if self.onglet == 4 { secu::securite(ui, &b) } else { secu::vie_privee(ui, &b) }
+                }
+            }
+            _ => self.notifs.ui(ui),
         }
     }
 }

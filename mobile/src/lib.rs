@@ -124,6 +124,7 @@ mod appli;
 mod batterie_tel;
 mod optimiseur_tel;
 mod traqueurs_tel;
+mod optimiseur_secu;
 mod photos_tel;
 mod partage_tel;
 mod secu_tel;

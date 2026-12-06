@@ -1337,6 +1337,42 @@ pub fn bouclier_actif() -> bool {
     false
 }
 
+/// Appelle une fonction Java d'Outils « static String methode(Context) » (Securite.java…).
+pub fn java_texte(classe: &str, methode: &str) -> String {
+    #[cfg(target_os = "android")]
+    {
+        use jni::objects::{JClass, JValue};
+        return jni_::avec(|env, act| {
+            let c = JClass::from(classe_appli(env, act, &format!("fr.poiscail.outils.{classe}"))?);
+            let r = env.call_static_method(&c, methode, "(Landroid/content/Context;)Ljava/lang/String;", &[JValue::Object(act)])?.l()?;
+            jni_::chaine(env, &r)
+        })
+        .unwrap_or_default();
+    }
+    #[allow(unreachable_code)]
+    match (classe, methode) {
+        ("Securite", "reglages") => "verrou=true\nadb=1\nadb_wifi=0\ndev=1\nanimation=1.0\nsources_inconnues=false\ncertificats=0\nchiffre=true\nprotection_avancee=\nfabricant=samsung\n".into(),
+        ("Securite", "admins") => "com.free.vpn.cracked\n".into(),
+        ("Securite", "lecteurs") => "notif\tcom.free.vpn.cracked\necran\tcom.free.vpn.cracked\n".into(),
+        ("Securite", "applis") => "com.whatsapp\tfalse\ttrue\tAAAA\ncom.free.vpn.cracked\ttrue\ttrue\tBBBB\ncom.systemservice\ttrue\tfalse\tCCCC\n".into(),
+        _ => String::new(),
+    }
+}
+
+/// Ouvre une adresse web dans le navigateur.
+pub fn ouvrir_lien(url: &str) {
+    #[cfg(target_os = "android")]
+    {
+        use jni::objects::JValue;
+        let _ = jni_::avec(|env, act| {
+            let i = jni_::intention(env, "android.intent.action.VIEW", Some(url))?;
+            env.call_method(act, "startActivity", "(Landroid/content/Intent;)V", &[JValue::Object(&i)])?;
+            Ok(())
+        });
+    }
+    let _ = url;
+}
+
 /// Thème sombre activé dans Android ?
 pub fn mode_sombre() -> bool {
     #[cfg(target_os = "android")]
