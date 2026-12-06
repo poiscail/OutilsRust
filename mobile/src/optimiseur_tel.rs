@@ -1,10 +1,13 @@
-//! 🚀 Optimiseur : état du téléphone (stockage, mémoire, batterie), ménage des fichiers inutiles,
-//! blocage des traqueurs (DNS privé), applis jamais utilisées et raccourcis vers les bons réglages.
+//! 🚀 Optimiseur : note de santé et « Tout optimiser », état du téléphone (stockage, mémoire, batterie,
+//! correctif de sécurité), ménage des fichiers inutiles et des médias des messageries, bouclier
+//! anti-traqueurs appli par appli (Bouclier.java) ou DNS privé, traqueurs cachés dans les applis,
+//! applis endormies, lancées au démarrage ou gourmandes en données en cachette.
 //! Sans « root », Android interdit de vider le cache des autres applis ou de les fermer : Outils fait
 //! le ménage qu'il a le droit de faire et ouvre les réglages pour le reste.
 use crate::android;
 use crate::commun::*;
 use crate::outil::{Cat, Outil};
+use crate::traqueurs_tel;
 use eframe::egui::{self, RichText};
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
@@ -19,8 +22,26 @@ const GROUPES: [(&str, &str, bool); 6] = [
     ("📁 Dossiers vides", "", true),
     ("🗑 Corbeille d'Outils", "Supprimés pour de bon.", false),
 ];
+/// Ménage sans danger (« Tout optimiser ») : miniatures, temporaires, dossiers vides.
+const SANS_DANGER: [bool; 6] = [true, true, false, false, true, false];
 
-type Trouves = [Vec<(PathBuf, u64)>; 6];
+/// (messagerie, dossiers de ses médias dans le stockage)
+const MESSAGERIES: [(&str, &[&str]); 4] = [
+    ("WhatsApp", &["Android/media/com.whatsapp/WhatsApp/Media", "WhatsApp/Media"]),
+    ("WhatsApp Business", &["Android/media/com.whatsapp.w4b/WhatsApp Business/Media", "WhatsApp Business/Media"]),
+    ("Telegram", &["Android/media/org.telegram.messenger/Telegram", "Telegram"]),
+    ("Snapchat", &["Snapchat"]),
+];
+
+type Liste = Vec<(PathBuf, u64)>;
+type Trouves = [Liste; 6];
+
+#[derive(Clone, Default)]
+pub struct Menage {
+    groupes: Trouves,
+    /// (messagerie, taille totale, médias de plus de 6 mois)
+    messageries: Vec<(&'static str, u64, Liste)>,
+}
 
 /// Range les fichiers inutiles du stockage dans les 6 groupes ci-dessus.
 pub fn chercher(racine: &Path, corbeille: &Path, maintenant: u64) -> Trouves {
@@ -65,6 +86,54 @@ pub fn chercher(racine: &Path, corbeille: &Path, maintenant: u64) -> Trouves {
     ctx.0
 }
 
+/// Taille des médias de chaque messagerie, et ceux de plus de 6 mois.
+pub fn messageries(racine: &Path, maintenant: u64) -> Vec<(&'static str, u64, Liste)> {
+    fn parcourir(d: &Path, limite: u64, total: &mut u64, vieux: &mut Liste) {
+        for e in std::fs::read_dir(d).into_iter().flatten().flatten() {
+            let Ok(m) = e.metadata() else { continue };
+            if m.is_dir() {
+                parcourir(&e.path(), limite, total, vieux);
+            } else if e.file_name() != ".nomedia" {
+                *total += m.len();
+                if date_fichier(&e.path()) < limite {
+                    vieux.push((e.path(), m.len()));
+                }
+            }
+        }
+    }
+    let limite = maintenant.saturating_sub(180 * 86_400);
+    MESSAGERIES
+        .iter()
+        .filter_map(|(nom, dossiers)| {
+            let (mut total, mut vieux) = (0, vec![]);
+            for d in dossiers.iter() {
+                parcourir(&racine.join(d), limite, &mut total, &mut vieux);
+            }
+            (total > 0).then_some((*nom, total, vieux))
+        })
+        .collect()
+}
+
+/// Supprime (ou met à la corbeille d'Outils) les groupes cochés : (octets libérés, fichiers à la corbeille).
+fn faire_menage(t: &Trouves, coches: [bool; 6]) -> (u64, usize) {
+    let (mut libere, mut corb) = (0, 0);
+    for (k, g) in t.iter().enumerate().filter(|(k, _)| coches[*k]) {
+        for (p, o) in g {
+            let ok = match k {
+                2 | 3 => mettre_a_la_corbeille(p).is_ok(),
+                4 => std::fs::remove_dir(p).is_ok(),
+                _ => std::fs::remove_file(p).is_ok(),
+            };
+            if ok && matches!(k, 2 | 3) {
+                corb += 1;
+            } else if ok {
+                libere += o;
+            }
+        }
+    }
+    (libere, corb)
+}
+
 /// (libre, total) en octets du disque qui contient `p`.
 fn espace(p: &str) -> Option<(u64, u64)> {
     #[cfg(unix)]
@@ -89,9 +158,62 @@ pub fn memoire(texte: &str) -> Option<(u64, u64)> {
     Some((val("MemAvailable:")?, val("MemTotal:")?))
 }
 
-/// Domaines de régies de pub et de traqueurs, pour vérifier qu'ils sont bloqués.
-const TRAQUEURS: [&str; 6] = ["doubleclick.net", "google-analytics.com", "app-measurement.com", "adservice.google.com", "an.facebook.com", "analytics.tiktok.com"];
-const BLOQUEUR: &str = "dns.adguard-dns.com";
+/// Âge en jours d'un correctif de sécurité « 2026-10-01 ».
+pub fn age_correctif(date: &str, maintenant: u64) -> Option<i64> {
+    let mut x = date.split('-').map(|n| n.parse::<u32>().ok());
+    let (a, m, j) = (x.next()??, x.next()??, x.next()??);
+    Some(maintenant as i64 / 86_400 - crate::quotidien2::jours_depuis_1970(a as i32, m, j))
+}
+
+#[derive(Clone, Default)]
+struct Infos {
+    disque: Option<(u64, u64)>,
+    ram: Option<(u64, u64)>,
+    batt: Option<android::Batterie>,
+    dns: Option<String>,
+    bouclier: bool,
+    correctif: Option<String>,
+}
+
+impl Infos {
+    /// Note sur 100 et ce qui fait perdre des points.
+    fn note(&self) -> (i32, Vec<String>) {
+        let mut v = vec![];
+        let mut retirer = |n: i32, t: String| v.push((n, t));
+        if let Some((l, t)) = self.disque {
+            let part = l as f32 / t.max(1) as f32;
+            if part < 0.10 {
+                retirer(30, "Stockage presque plein".into());
+            } else if part < 0.20 {
+                retirer(15, "Stockage bientôt plein".into());
+            }
+        }
+        if !self.bouclier && self.dns.is_none() {
+            retirer(20, "Traqueurs pas bloqués".into());
+        }
+        if let Some(j) = self.correctif.as_deref().and_then(|d| age_correctif(d, maintenant())) {
+            if j > 180 {
+                retirer(25, format!("Correctif de sécurité vieux de {} mois", j / 30));
+            } else if j > 90 {
+                retirer(15, format!("Correctif de sécurité vieux de {} mois", j / 30));
+            }
+        }
+        if let Some((l, t)) = self.ram {
+            if (l as f32) < t as f32 * 0.15 {
+                retirer(10, "Mémoire presque pleine".into());
+            }
+        }
+        if self.batt.as_ref().is_some_and(|b| b.temperature >= 40.0) {
+            retirer(10, "Téléphone chaud".into());
+        }
+        (100 - v.iter().map(|x| x.0).sum::<i32>(), v.into_iter().map(|x| format!("−{} : {}", x.0, x.1)).collect())
+    }
+}
+
+/// Fichier d'échange avec le bouclier (dossier privé d'Outils).
+fn fichier(nom: &str) -> PathBuf {
+    crate::outil::chemin("x").with_file_name(nom)
+}
 
 /// Un nom est bloqué s'il ne donne aucune adresse, ou seulement 0.0.0.0 / 127.0.0.1.
 fn bloque(nom: &str) -> bool {
@@ -101,6 +223,9 @@ fn bloque(nom: &str) -> bool {
         Err(_) => true,
     }
 }
+
+const BLOQUEUR: &str = "dns.adguard-dns.com";
+const TESTS: [&str; 6] = ["doubleclick.net", "google-analytics.com", "app-measurement.com", "adservice.google.com", "an.facebook.com", "analytics.tiktok.com"];
 
 fn barre(ui: &mut egui::Ui, titre: &str, libre: u64, total: u64) {
     let part = if total > 0 { libre as f32 / total as f32 } else { 1.0 };
@@ -115,46 +240,107 @@ fn reglage(ui: &mut egui::Ui, texte: &str, action: &str) {
     }
 }
 
+/// Résultat de l'analyse des applis.
+#[derive(Clone, Default)]
+struct Applis {
+    /// (nom, paquet)
+    endormies: Vec<(String, String)>,
+    demarrage: Vec<(String, String)>,
+    /// (nom, octets en arrière-plan sur les données mobiles)
+    en_fond: Vec<(String, u64)>,
+}
+
 pub struct Optimiseur {
     onglet: usize,
     vu: Instant,
-    infos: (Option<(u64, u64)>, Option<(u64, u64)>, Option<android::Batterie>, Option<String>),
-    trouves: Arc<Mutex<Option<Trouves>>>,
+    infos: Infos,
+    menage: Arc<Mutex<Option<Menage>>>,
     coches: [bool; 6],
+    coches_msg: Vec<bool>,
     e: Etat,
     test: Etat,
-    endormies: Arc<Mutex<Option<Vec<(String, String)>>>>,
+    applis: Arc<Mutex<Option<Applis>>>,
+    /// (appli, traqueurs trouvés), et (fait, total) pendant la recherche
+    traqueurs: Arc<Mutex<(Vec<(String, Vec<&'static str>)>, usize, usize)>>,
+    /// applis non protégées par le bouclier ; liste des applis pour les choisir
+    exclues: Vec<String>,
+    toutes: Arc<Mutex<Option<Vec<(String, String)>>>>,
+    bloques: Vec<(String, u64)>,
 }
 
 impl Optimiseur {
     pub fn new() -> Self {
+        let exclues = std::fs::read_to_string(fichier("bouclier_exclues.txt")).unwrap_or_default().lines().map(String::from).collect();
         Optimiseur {
             onglet: 0,
             vu: Instant::now() - Duration::from_secs(9),
-            infos: (None, None, None, None),
-            trouves: Arc::default(),
+            infos: Infos::default(),
+            menage: Arc::default(),
             coches: GROUPES.map(|g| g.2),
+            coches_msg: vec![],
             e: Arc::default(),
             test: Arc::default(),
-            endormies: Arc::default(),
+            applis: Arc::default(),
+            traqueurs: Arc::default(),
+            exclues,
+            toutes: Arc::default(),
+            bloques: vec![],
         }
     }
 
+    fn rafraichir(&mut self) {
+        self.infos = Infos {
+            disque: espace(if Path::new(android::STOCKAGE).exists() { android::STOCKAGE } else { "/" }),
+            ram: std::fs::read_to_string("/proc/meminfo").ok().and_then(|t| memoire(&t)),
+            batt: android::batterie(),
+            dns: android::dns_prive(),
+            bouclier: android::bouclier_actif(),
+            correctif: android::correctif_securite(),
+        };
+        let mut b: Vec<(String, u64)> = std::fs::read_to_string(fichier("bouclier_bloques.txt")).unwrap_or_default().lines().filter_map(|l| l.split_once('\t').and_then(|(d, n)| Some((d.to_string(), n.parse().ok()?)))).collect();
+        b.sort_by_key(|x| std::cmp::Reverse(x.1));
+        self.bloques = b;
+    }
+
     fn etat(&mut self, ui: &mut egui::Ui) {
-        let (disque, ram, batt, _) = self.infos.clone();
-        if let Some((l, t)) = disque {
-            barre(ui, "💾 Stockage", l, t);
-            if (l as f32) < t as f32 * 0.10 {
-                ui.colored_label(ROUGE, "Presque plein : le téléphone ralentit. Fais le ménage (onglet « Nettoyer »).");
-            }
+        let i = self.infos.clone();
+        let (note, raisons) = i.note();
+        let c = if note >= 80 { VERT } else if note >= 50 { ORANGE } else { ROUGE };
+        ui.vertical_centered(|ui| {
+            ui.label(RichText::new(format!("{note}/100")).size(54.0).strong().color(c));
+            ui.label(if note >= 80 { "Ton téléphone est en forme" } else if note >= 50 { "Peut mieux faire" } else { "Ton téléphone a besoin d'aide" });
+        });
+        for r in &raisons {
+            ui.colored_label(ORANGE, r);
         }
-        if let Some((l, t)) = ram {
+        if !etat_ui(ui, &self.e) && gros_bouton(ui, "✨ Tout optimiser") {
+            en_fond(&self.e, "J'optimise…", || {
+                let t = chercher(Path::new(android::STOCKAGE), &corbeille(), maintenant());
+                let (libere, _) = faire_menage(&t, SANS_DANGER);
+                android::presse_vider();
+                Ok(format!("✔ {} libérés, presse-papiers vidé. Pour la suite : onglets Traqueurs et Applis.", taille(libere)))
+            });
+        }
+        ui.weak("Fait le ménage sans danger (miniatures, fichiers temporaires, dossiers vides) et vide le presse-papiers. Il faut l'accès aux fichiers (onglet Nettoyer).");
+        ui.separator();
+        if let Some((l, t)) = i.disque {
+            barre(ui, "💾 Stockage", l, t);
+        }
+        if let Some((l, t)) = i.ram {
             barre(ui, "🧠 Mémoire", l, t);
         }
-        if let Some(b) = batt {
+        if let Some(b) = &i.batt {
             ui.label(RichText::new(format!("🔋 Batterie : {} % · {:.0} °C · santé {}", b.niveau, b.temperature, b.sante)).strong());
             if b.temperature >= 40.0 {
                 ui.colored_label(ORANGE, "Téléphone chaud : il se bride tout seul. Enlève la coque, arrête les jeux un moment.");
+            }
+        }
+        if let Some(d) = &i.correctif {
+            let age = age_correctif(d, maintenant()).unwrap_or(0);
+            ui.label(RichText::new(format!("🔐 Correctif de sécurité du {d} (il y a {} mois)", age / 30)).strong());
+            if age > 90 {
+                ui.colored_label(ORANGE, "Plus de 3 mois : des failles connues ne sont pas corrigées. Cherche une mise à jour (Réglages › Système › Mise à jour). S'il n'y en a plus, ton téléphone n'est plus suivi : évite les applis venues d'ailleurs que le Play Store.");
+                reglage(ui, "🔄 Chercher une mise à jour", "android.settings.SYSTEM_UPDATE_SETTINGS");
             }
         }
         ui.separator();
@@ -173,20 +359,26 @@ impl Optimiseur {
         if !acces_fichiers_ui(ui) {
             return;
         }
+        if ui.add(egui::Button::new("👯 Doublons et plus gros fichiers").wrap()).clicked() {
+            *crate::outil::OUVRIR.lock().unwrap() = Some("📂 Fichiers du téléphone".into());
+        }
         let occupe = etat_ui(ui, &self.e);
-        let trouves = self.trouves.lock().unwrap().clone();
-        let Some(t) = trouves else {
+        let menage = self.menage.lock().unwrap().clone();
+        let Some(m) = menage else {
             if !occupe && gros_bouton(ui, "🔍 Chercher les fichiers inutiles") {
-                let r = self.trouves.clone();
+                let r = self.menage.clone();
                 en_fond(&self.e, "Je fouille le stockage…", move || {
-                    let v = chercher(Path::new(android::STOCKAGE), &corbeille(), maintenant());
-                    let n: usize = v.iter().map(|g| g.len()).sum();
-                    *r.lock().unwrap() = Some(v);
+                    let racine = Path::new(android::STOCKAGE);
+                    let m = Menage { groupes: chercher(racine, &corbeille(), maintenant()), messageries: messageries(racine, maintenant()) };
+                    let n: usize = m.groupes.iter().map(|g| g.len()).sum();
+                    *r.lock().unwrap() = Some(m);
                     Ok(format!("{n} élément(s) trouvé(s)"))
                 });
             }
             return;
         };
+        self.coches_msg.resize(m.messageries.len(), false);
+        let t = &m.groupes;
         let mut total = 0;
         for (k, (titre, aide, _)) in GROUPES.iter().enumerate() {
             let o: u64 = t[k].iter().map(|x| x.1).sum();
@@ -205,23 +397,25 @@ impl Optimiseur {
                 });
             }
         }
+        if !m.messageries.is_empty() {
+            ui.separator();
+            ui.label(RichText::new("💬 Photos et vidéos reçues dans les messageries").strong());
+            for (k, (nom, tot, vieux)) in m.messageries.iter().enumerate() {
+                let o: u64 = vieux.iter().map(|x| x.1).sum();
+                if self.coches_msg[k] {
+                    total += o;
+                }
+                ui.label(format!("{nom} : {} en tout", taille(*tot)));
+                ui.add_enabled(!vieux.is_empty(), egui::Checkbox::new(&mut self.coches_msg[k], format!("plus de 6 mois : {} fichier(s) · {}", vieux.len(), taille(o))));
+            }
+            ui.weak("Ils vont dans la corbeille d'Outils. Les discussions restent : seuls les médias reçus partent.");
+        }
         if !occupe && gros_bouton(ui, &format!("🧹 Nettoyer ({})", taille(total))) {
-            let (coches, r) = (self.coches, self.trouves.clone());
+            let (coches, msg, r) = (self.coches, self.coches_msg.clone(), self.menage.clone());
             en_fond(&self.e, "Je nettoie…", move || {
-                let (mut libere, mut corb) = (0u64, 0usize);
-                for (k, g) in t.iter().enumerate().filter(|(k, _)| coches[*k]) {
-                    for (p, o) in g {
-                        let ok = match k {
-                            2 | 3 => mettre_a_la_corbeille(p).is_ok(),
-                            4 => std::fs::remove_dir(p).is_ok(),
-                            _ => std::fs::remove_file(p).is_ok(),
-                        };
-                        if ok && matches!(k, 2 | 3) {
-                            corb += 1;
-                        } else if ok {
-                            libere += o;
-                        }
-                    }
+                let (libere, mut corb) = faire_menage(&m.groupes, coches);
+                for (_, (_, _, vieux)) in m.messageries.iter().enumerate().filter(|(k, _)| msg[*k]) {
+                    corb += vieux.iter().filter(|(p, _)| mettre_a_la_corbeille(p).is_ok()).count();
                 }
                 *r.lock().unwrap() = None;
                 Ok(format!("✔ {} libérés{}", taille(libere), if corb > 0 { format!(", {corb} fichier(s) dans la corbeille d'Outils (vidée après 30 jours)") } else { String::new() }))
@@ -229,75 +423,189 @@ impl Optimiseur {
         }
     }
 
-    fn traqueurs(&mut self, ui: &mut egui::Ui) {
-        match &self.infos.3 {
-            Some(h) => ui.colored_label(VERT, format!("🛡 DNS privé actif : {h}")),
-            None => ui.colored_label(ORANGE, "Aucun bloqueur : applis et sites envoient librement tes infos aux régies de pub."),
-        };
-        ui.label("Le plus efficace sans rien installer : le « DNS privé » d'Android. Il bloque les pubs et les traqueurs dans toutes les applis et dans Chrome.");
-        if gros_bouton(ui, "🛡 Activer le bloqueur") {
-            android::presse_ecrire(BLOQUEUR);
-            android::ouvrir_reglage("android.settings.WIRELESS_SETTINGS", false);
+    fn bouclier(&mut self, ui: &mut egui::Ui) {
+        ui.label(RichText::new("🛡 Bouclier anti-traqueurs").strong());
+        if self.infos.bouclier {
+            ui.colored_label(VERT, format!("Actif : {} traqueurs bloqués", self.bloques.iter().map(|x| x.1).sum::<u64>()));
+            for (d, n) in self.bloques.iter().take(5) {
+                ui.small(format!("{d} : {n}"));
+            }
+            if ui.button("⏹ Couper le bouclier").clicked() {
+                android::bouclier(false);
+            }
+        } else {
+            ui.label("Il bloque les traqueurs dans toutes les applis, et tu choisis les applis à protéger. Android le montre comme un VPN (clé en haut de l'écran), mais rien ne sort du téléphone : seules les recherches d'adresses passent par lui.");
+            if gros_bouton(ui, "🛡 Allumer le bouclier") {
+                let _ = std::fs::write(fichier("bouclier_domaines.txt"), traqueurs_tel::DOMAINES.join("\n"));
+                if !android::bouclier(true) {
+                    *self.test.lock().unwrap() = (false, "Android demande ton accord : touche « OK », puis touche encore « Allumer le bouclier ».".into());
+                }
+            }
+            ui.weak("Android n'accepte qu'un seul VPN : un autre VPN serait coupé. Mets aussi le DNS privé sur « Désactivé ».");
         }
-        ui.weak(format!("L'adresse {BLOQUEUR} (AdGuard, gratuit) est copiée. Dans l'écran qui s'ouvre : DNS privé › « Nom d'hôte du fournisseur » › colle › Enregistrer. Sur Samsung : Connexions › Plus de paramètres › DNS privé."));
+        egui::CollapsingHeader::new(format!("Applis protégées ({} non protégée(s))", self.exclues.len())).id_salt("protegees").show(ui, |ui| {
+            let liste = self.toutes.lock().unwrap().clone();
+            let Some(v) = liste else {
+                let r = self.toutes.clone();
+                *r.lock().unwrap() = Some(vec![]);
+                std::thread::spawn(move || {
+                    let mut v: Vec<(String, String)> = android::applis().into_iter().filter(|a| !a.systeme).map(|a| (a.nom, a.paquet)).collect();
+                    v.sort();
+                    *r.lock().unwrap() = Some(v);
+                });
+                return;
+            };
+            ui.weak("Décoche une appli qui ne marche plus avec le bouclier.");
+            let mut change = false;
+            for (nom, paquet) in &v {
+                let mut protegee = !self.exclues.contains(paquet);
+                if ui.checkbox(&mut protegee, nom).changed() {
+                    change = true;
+                    if protegee { self.exclues.retain(|p| p != paquet) } else { self.exclues.push(paquet.clone()) }
+                }
+            }
+            if change {
+                let _ = std::fs::write(fichier("bouclier_exclues.txt"), self.exclues.join("\n"));
+                if self.infos.bouclier {
+                    android::bouclier(true); // relance avec la nouvelle liste
+                }
+            }
+        });
+    }
+
+    fn traqueurs(&mut self, ui: &mut egui::Ui) {
+        if self.infos.bouclier {
+            ui.colored_label(VERT, "🛡 Bouclier actif");
+        } else if let Some(h) = &self.infos.dns {
+            ui.colored_label(VERT, format!("🛡 DNS privé actif : {h}"));
+        } else {
+            ui.colored_label(ORANGE, "Aucun bloqueur : applis et sites envoient librement tes infos aux régies de pub.");
+        }
+        self.bouclier(ui);
+        egui::CollapsingHeader::new("Sans VPN : le DNS privé d'Android").id_salt("dns").show(ui, |ui| {
+            ui.label("Il bloque aussi les traqueurs dans toutes les applis, mais pour toutes à la fois.");
+            if ui.add(egui::Button::new("🛡 Copier l'adresse et ouvrir les réglages").wrap()).clicked() {
+                android::presse_ecrire(BLOQUEUR);
+                android::ouvrir_reglage("android.settings.WIRELESS_SETTINGS", false);
+            }
+            ui.weak(format!("L'adresse {BLOQUEUR} (AdGuard, gratuit) est copiée. Dans l'écran qui s'ouvre : DNS privé › « Nom d'hôte du fournisseur » › colle › Enregistrer. Sur Samsung : Connexions › Plus de paramètres › DNS privé."));
+        });
         if !etat_ui(ui, &self.test) && ui.button("🔍 Tester le blocage").clicked() {
             en_fond(&self.test, "Je teste…", || {
                 if bloque("wikipedia.org") {
                     return Err("Pas d'internet : impossible de tester.".into());
                 }
-                let n = TRAQUEURS.iter().filter(|d| bloque(d)).count();
-                Ok(if n == TRAQUEURS.len() { format!("✔ {n} traqueurs sur {n} bloqués") } else { format!("⚠ {n} traqueurs bloqués sur {} : le bloqueur n'est pas actif", TRAQUEURS.len()) })
+                let n = TESTS.iter().filter(|d| bloque(d)).count();
+                Ok(if n == TESTS.len() { format!("✔ {n} traqueurs sur {n} bloqués") } else { format!("⚠ {n} traqueurs bloqués sur {} : le blocage n'est pas actif", TESTS.len()) })
             });
         }
         ui.separator();
+        ui.label(RichText::new("🕵 Traqueurs cachés dans tes applis").strong());
+        let (liste, fait, total) = self.traqueurs.lock().unwrap().clone();
+        if total > 0 && fait < total {
+            ui.add(egui::ProgressBar::new(fait as f32 / total as f32).text(format!("{fait}/{total} applis")));
+            ui.ctx().request_repaint_after(Duration::from_millis(300));
+        } else if ui.add(egui::Button::new(if liste.is_empty() { "🔍 Chercher les traqueurs dans mes applis" } else { "🔄 Recommencer" }).wrap()).clicked() {
+            let r = self.traqueurs.clone();
+            std::thread::spawn(move || {
+                let applis: Vec<_> = android::applis().into_iter().filter(|a| !a.systeme).collect();
+                *r.lock().unwrap() = (vec![], 0, applis.len());
+                for a in applis {
+                    let t = android::apk(&a.paquet).map(|p| traqueurs_tel::dans_apk(Path::new(&p))).unwrap_or_default();
+                    let mut g = r.lock().unwrap();
+                    g.0.push((a.nom, t));
+                    g.0.sort_by(|x, y| y.1.len().cmp(&x.1.len()).then(x.0.cmp(&y.0)));
+                    g.1 += 1;
+                }
+            });
+        }
+        ui.weak("Outils lit le code de chaque appli et cherche les morceaux connus de régies de pub et de mesure d'audience (comme Exodus Privacy). Un traqueur dans le code ne veut pas dire qu'il est utilisé à chaque fois.");
+        for (nom, t) in &liste {
+            let c = if t.len() >= 5 { ROUGE } else if t.is_empty() { VERT } else { ORANGE };
+            egui::CollapsingHeader::new(RichText::new(format!("{nom} : {} traqueur(s)", t.len())).color(c)).id_salt(("traq", nom)).show(ui, |ui| {
+                for x in t {
+                    ui.small(*x);
+                }
+            });
+        }
+        ui.separator();
+        if ui.button("📋 Vider le presse-papiers").clicked() {
+            android::presse_vider();
+        }
+        ui.weak("Un mot de passe ou un code copié y reste longtemps, et les applis peuvent le lire.");
         reglage(ui, "🆔 Supprimer mon identifiant publicitaire", "com.google.android.gms.settings.ADS_PRIVACY");
         ui.weak("Ce numéro sert aux applis à te reconnaître d'une appli à l'autre. Une fois supprimé, elles ne peuvent plus relier ce que tu fais.");
-        if ui.button("🛡 Voir quelles applis ont accès au micro, à la position…").clicked() {
+        if ui.add(egui::Button::new("🛡 Voir quelles applis ont accès au micro, à la position…").wrap()).clicked() {
             *crate::outil::OUVRIR.lock().unwrap() = Some("🛡 Permissions des applis".into());
         }
         ui.separator();
-        ui.weak("Limites : les pubs de YouTube, Facebook ou Instagram ne sont pas bloquées (elles viennent des mêmes adresses que les vidéos). Si une appli ou un site ne marche plus, remets le DNS privé sur « Automatique ».");
+        ui.weak("Limites : les pubs de YouTube, Facebook ou Instagram ne sont pas bloquées (elles viennent des mêmes adresses que les vidéos).");
     }
 
     fn applis(&mut self, ui: &mut egui::Ui) {
         if !android::acces_statistiques() {
-            ui.label("Pour savoir quelles applis tu n'utilises jamais, Outils doit voir le temps passé sur chacune.");
+            ui.label("Pour savoir quelles applis tu n'utilises jamais et lesquelles consomment en cachette, Outils doit voir l'utilisation de chacune.");
             reglage(ui, "📊 Autoriser l'accès à l'utilisation", "android.settings.USAGE_ACCESS_SETTINGS");
             ui.weak("Trouve Outils dans la liste et active-le, puis reviens avec ←.");
             ui.ctx().request_repaint_after(Duration::from_secs(1));
             return;
         }
-        let liste = self.endormies.lock().unwrap().clone();
-        let Some(v) = liste else {
-            if !etat_ui(ui, &self.e) && gros_bouton(ui, "🔍 Chercher les applis endormies") {
-                let r = self.endormies.clone();
+        let liste = self.applis.lock().unwrap().clone();
+        let Some(a) = liste else {
+            if !etat_ui(ui, &self.e) && gros_bouton(ui, "🔍 Analyser mes applis") {
+                let r = self.applis.clone();
                 en_fond(&self.e, "Je regarde tes applis…", move || {
                     let fin = maintenant();
-                    let utilisees: Vec<String> = android::temps_par_appli(fin - 30 * 86_400, fin).into_iter().map(|x| x.0).collect();
-                    let mut v: Vec<(String, String)> = android::applis().into_iter().filter(|a| !a.systeme && a.paquet != "fr.poiscail.outils" && a.installee + 30 * 86_400 < fin && !utilisees.contains(&a.nom)).map(|a| (a.nom, a.paquet)).collect();
-                    v.sort();
-                    let n = v.len();
-                    *r.lock().unwrap() = Some(v);
-                    Ok(format!("{n} appli(s) pas ouverte(s) depuis 30 jours"))
+                    let debut = fin - 30 * 86_400;
+                    let utilisees: Vec<String> = android::temps_par_appli(debut, fin).into_iter().map(|x| x.0).collect();
+                    let mut x = Applis::default();
+                    for a in android::applis().into_iter().filter(|a| !a.systeme && a.paquet != "fr.poiscail.outils") {
+                        if a.permissions.iter().any(|p| p == "android.permission.RECEIVE_BOOT_COMPLETED") {
+                            x.demarrage.push((a.nom.clone(), a.paquet.clone()));
+                        }
+                        if a.installee + 30 * 86_400 < fin && !utilisees.contains(&a.nom) {
+                            x.endormies.push((a.nom, a.paquet));
+                        }
+                    }
+                    x.endormies.sort();
+                    x.demarrage.sort();
+                    x.en_fond = android::conso_en_fond(true, debut, fin).into_iter().map(|(n, rx, tx)| (n, rx + tx)).filter(|y| y.1 > 5_000_000).take(10).collect();
+                    *r.lock().unwrap() = Some(x);
+                    Ok(String::new())
                 });
             }
             return;
         };
-        etat_ui(ui, &self.e);
-        ui.weak("Une appli qui dort prend de la place et peut tourner en cachette (notifications, position). Désinstalle celles qui ne servent plus.");
-        for (nom, paquet) in &v {
-            ui.horizontal_wrapped(|ui| {
-                ui.strong(nom);
-                if ui.small_button("🗑 Désinstaller").clicked() {
-                    android::desinstaller(paquet);
-                }
-                if ui.small_button("⚙ Fiche").clicked() {
-                    android::fiche_appli(paquet);
-                }
-            });
-        }
+        let liste_applis = |ui: &mut egui::Ui, v: &[(String, String)], effacer: bool| {
+            for (nom, paquet) in v {
+                ui.horizontal_wrapped(|ui| {
+                    ui.strong(nom);
+                    if effacer && ui.small_button("🗑 Désinstaller").clicked() {
+                        android::desinstaller(paquet);
+                    }
+                    if ui.small_button("⚙ Fiche").clicked() {
+                        android::fiche_appli(paquet);
+                    }
+                });
+            }
+        };
+        egui::CollapsingHeader::new(RichText::new(format!("💤 Pas ouvertes depuis 30 jours : {}", a.endormies.len())).strong()).id_salt("dort").default_open(true).show(ui, |ui| {
+            ui.weak("Elles prennent de la place et peuvent tourner en cachette (notifications, position). Désinstalle celles qui ne servent plus.");
+            liste_applis(ui, &a.endormies, true);
+        });
+        egui::CollapsingHeader::new(RichText::new(format!("🚀 Se lancent au démarrage : {}", a.demarrage.len())).strong()).id_salt("demarre").show(ui, |ui| {
+            ui.weak("Elles démarrent avec le téléphone et restent en veille. Dans la fiche : Batterie › « Restreinte » pour celles dont tu n'as pas besoin tout le temps.");
+            liste_applis(ui, &a.demarrage, false);
+        });
+        egui::CollapsingHeader::new(RichText::new(format!("📶 Données mobiles en cachette : {}", a.en_fond.len())).strong()).id_salt("fond").show(ui, |ui| {
+            ui.weak("Ce qu'elles ont envoyé ou reçu sur 30 jours quand tu ne t'en servais pas. Pour les calmer : fiche de l'appli › Données mobiles › couper « Données en arrière-plan ».");
+            for (nom, o) in &a.en_fond {
+                ui.label(format!("{nom} : {}", taille(*o)));
+            }
+            reglage(ui, "📱 Ouvrir la liste des applis", "android.settings.MANAGE_APPLICATIONS_SETTINGS");
+        });
         if ui.button("🔄 Recommencer").clicked() {
-            *self.endormies.lock().unwrap() = None;
+            *self.applis.lock().unwrap() = None;
         }
     }
 }
@@ -312,9 +620,7 @@ impl Outil for Optimiseur {
     fn ui(&mut self, ui: &mut egui::Ui) {
         if self.vu.elapsed() > Duration::from_secs(3) {
             self.vu = Instant::now();
-            let disque = espace(if Path::new(android::STOCKAGE).exists() { android::STOCKAGE } else { "/" });
-            let ram = std::fs::read_to_string("/proc/meminfo").ok().and_then(|t| memoire(&t));
-            self.infos = (disque, ram, android::batterie(), android::dns_prive());
+            self.rafraichir();
         }
         ui.ctx().request_repaint_after(Duration::from_secs(3));
         onglets(ui, &mut self.onglet, &["📊 État", "🧹 Nettoyer", "🛡 Traqueurs", "💤 Applis"]);
@@ -336,15 +642,16 @@ mod tests {
         let r = std::env::temp_dir().join(format!("optim_{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&r);
         let corb = r.join(".Outils-corbeille");
-        for d in ["DCIM/.thumbnails", "Download", "Musique", "Documents/vide/rien", "Android/data/x"] {
+        for d in ["DCIM/.thumbnails", "Download", "Musique", "Documents/vide/rien", "Android/data/x", "WhatsApp/Media/Images"] {
             std::fs::create_dir_all(r.join(d)).unwrap();
         }
         std::fs::create_dir_all(&corb).unwrap();
-        for (f, n) in [("DCIM/.thumbnails/a.jpg", 10), ("Download/jeu.apk", 20), ("Download/note.log", 5), ("Musique/chanson.mp3", 99), ("Android/data/x/c.tmp", 1), (".Outils-corbeille/1__z.txt", 3)] {
+        for (f, n) in [("DCIM/.thumbnails/a.jpg", 10), ("Download/jeu.apk", 20), ("Download/note.log", 5), ("Musique/chanson.mp3", 99), ("Android/data/x/c.tmp", 1), (".Outils-corbeille/1__z.txt", 3), ("WhatsApp/Media/Images/photo.jpg", 40), ("WhatsApp/Media/Images/.nomedia", 0)] {
             std::fs::write(r.join(f), vec![0u8; n]).unwrap();
         }
-        // « maintenant » dans 1 an : tout Download est vieux
-        let t = chercher(&r, &corb, maintenant() + 365 * 86_400);
+        // « maintenant » dans 1 an : tout est vieux
+        let dans_un_an = maintenant() + 365 * 86_400;
+        let t = chercher(&r, &corb, dans_un_an);
         let noms = |g: usize| t[g].iter().map(|x| x.0.file_name().unwrap().to_string_lossy().to_string()).collect::<Vec<_>>();
         assert_eq!(noms(0), ["a.jpg"]);
         assert_eq!(noms(1), ["note.log"]);
@@ -352,11 +659,24 @@ mod tests {
         assert!(t[3].is_empty());
         assert_eq!(noms(4), ["rien"]);
         assert_eq!(noms(5), ["1__z.txt"]);
+        let m = messageries(&r, dans_un_an);
+        assert_eq!(m.len(), 1);
+        assert_eq!((m[0].0, m[0].1, m[0].2.len()), ("WhatsApp", 40, 1));
+        assert!(messageries(&r, maintenant())[0].2.is_empty());
         let _ = std::fs::remove_dir_all(&r);
     }
 
     #[test]
     fn lit_la_memoire() {
         assert_eq!(memoire("MemTotal:  8000 kB\nMemFree: 1 kB\nMemAvailable:  2000 kB\n"), Some((2000 * 1024, 8000 * 1024)));
+    }
+
+    #[test]
+    fn age_du_correctif_et_note() {
+        assert_eq!(age_correctif("1970-01-11", 20 * 86_400), Some(10));
+        assert_eq!(age_correctif("pas une date", 0), None);
+        let i = Infos { disque: Some((5, 100)), dns: Some("x".into()), ..Default::default() };
+        assert_eq!(i.note().0, 70);
+        assert_eq!(Infos { bouclier: true, ..Default::default() }.note().0, 100);
     }
 }

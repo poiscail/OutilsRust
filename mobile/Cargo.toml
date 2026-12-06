@@ -23,6 +23,7 @@ serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 ureq = { version = "2", features = ["json"] }
 libc = "0.2"
+miniz_oxide = "0.8"
 log = "0.4"
 # les dialogues de fichiers n'existent pas sur téléphone : version vide
 rfd = { path = "shims/rfd" }

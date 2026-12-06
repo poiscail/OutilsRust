@@ -2027,7 +2027,7 @@ dependencies = [
 
 [[package]]
 name = "outils-mobile"
-version = "0.9.0"
+version = "0.10.0"
 dependencies = [
  "ab_glyph",
  "aes-gcm",
@@ -2041,6 +2041,7 @@ dependencies = [
  "jni 0.21.1",
  "libc",
  "log",
+ "miniz_oxide 0.8.9",
  "ndk",
  "ndk-context",
  "ndk-sys 0.6.0+11769913",
