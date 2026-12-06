@@ -272,6 +272,7 @@ pub struct Optimiseur {
     bilan: Arc<Mutex<Option<secu::Bilan>>>,
     e_secu: Etat,
     notifs: secu::Notifs,
+    pouvoirs: crate::superpouvoirs_tel::SuperPouvoirs,
     reglages: std::collections::HashMap<String, String>,
 }
 
@@ -295,6 +296,7 @@ impl Optimiseur {
             bilan: Arc::default(),
             e_secu: Arc::default(),
             notifs: Default::default(),
+            pouvoirs: Default::default(),
             reglages: Default::default(),
         }
     }
@@ -664,7 +666,7 @@ impl Outil for Optimiseur {
             self.rafraichir();
         }
         ui.ctx().request_repaint_after(Duration::from_secs(3));
-        onglets(ui, &mut self.onglet, &["📊 État", "🧹 Nettoyer", "🛡 Traqueurs", "💤 Applis", "🕵 Sécurité", "🔒 Vie privée", "🔔 Notifs"]);
+        onglets(ui, &mut self.onglet, &["📊 État", "🧹 Nettoyer", "🛡 Traqueurs", "💤 Applis", "🕵 Sécurité", "🔒 Vie privée", "🔔 Notifs", "🦸 Super-pouvoirs"]);
         match self.onglet {
             0 => self.etat(ui),
             1 => self.nettoyer(ui),
@@ -675,7 +677,8 @@ impl Outil for Optimiseur {
                     if self.onglet == 4 { secu::securite(ui, &b) } else { secu::vie_privee(ui, &b) }
                 }
             }
-            _ => self.notifs.ui(ui),
+            6 => self.notifs.ui(ui),
+            _ => self.pouvoirs.ui(ui),
         }
     }
 }

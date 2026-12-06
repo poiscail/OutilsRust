@@ -125,6 +125,8 @@ mod batterie_tel;
 mod optimiseur_tel;
 mod traqueurs_tel;
 mod optimiseur_secu;
+mod adb_tel;
+mod superpouvoirs_tel;
 mod photos_tel;
 mod partage_tel;
 mod secu_tel;

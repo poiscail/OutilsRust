@@ -28,6 +28,8 @@
     <uses-permission android:name="android.permission.REQUEST_DELETE_PACKAGES" />
     <!-- Android 16 : savoir si la Protection avancée est allumée -->
     <uses-permission android:name="android.permission.QUERY_ADVANCED_PROTECTION_MODE" />
+    <!-- donnée par le débogage sans fil (super-pouvoirs) : allumer et couper ce débogage tout seul -->
+    <uses-permission android:name="android.permission.WRITE_SECURE_SETTINGS" />
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <uses-permission android:name="android.permission.CHANGE_WIFI_MULTICAST_STATE" />
@@ -90,6 +92,10 @@
                 <action android:name="android.service.notification.NotificationListenerService" />
             </intent-filter>
         </service>
+        <!-- super-pouvoirs : code d'association tapé dans la notification -->
+        <receiver
+            android:name="fr.poiscail.outils.SuperPouvoirs$Recu"
+            android:exported="false" />
         <!-- « Partager › Outils » depuis les autres applis -->
         <activity
             android:name="fr.poiscail.outils.Partage"
