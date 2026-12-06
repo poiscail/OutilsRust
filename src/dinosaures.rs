@@ -230,7 +230,8 @@ impl Dinosaures {
                 ui.label(RichText::new("pas un dinosaure !").color(Color32::from_rgb(240, 160, 80)).strong());
             }
         });
-        ui.horizontal_top(|ui| {
+        // téléphone : la fiche passe sous la photo
+        ui.with_layout(if ui.available_width() < 600.0 { egui::Layout::top_down(egui::Align::Min) } else { egui::Layout::left_to_right(egui::Align::Min) }, |ui| {
             if let Some(f) = w.as_ref().and_then(|w| w.image.clone()) {
                 if !self.textures.contains_key(e.nom) {
                     if let Ok(i) = image::open(&f) {
@@ -246,7 +247,7 @@ impl Dinosaures {
             ui.vertical(|ui| {
                 let poids = if e.poids >= 1.0 { format!("{:.1} t", e.poids).replace(".0 t", " t") } else { format!("{:.0} kg", e.poids * 1000.0) };
                 let mesure = if e.forme == Volant { "Envergure" } else { "Longueur" };
-                egui::Grid::new("fiche_dino").num_columns(2).show(ui, |ui| {
+                egui::Grid::new("fiche_dino").num_columns(2).max_col_width(ui.available_width() - 100.0).show(ui, |ui| {
                     for (k, v) in [
                         ("Époque", format!("{} · il y a {}{} millions d'années", e.periode(), e.ma.0, if e.ma.0 != e.ma.1 { format!(" à {}", e.ma.1) } else { String::new() })),
                         (mesure, format!("{} m", e.longueur)),
@@ -264,7 +265,7 @@ impl Dinosaures {
         });
         // comparaison de taille
         ui.add_space(6.0);
-        ui.horizontal(|ui| {
+        ui.horizontal_wrapped(|ui| {
             ui.label(RichText::new("📏 À côté de toi").strong());
             ui.label("ta taille :");
             if ui.add(egui::DragValue::new(&mut self.r.taille_cm).range(80.0..=220.0).suffix(" cm")).changed() {
@@ -309,7 +310,7 @@ impl Dinosaures {
                 ui.weak("Texte et image : Wikipédia (licence CC BY-SA)");
             }
         } else if self.en_cours.lock().unwrap().iter().any(|x| x == e.nom) {
-            ui.horizontal(|ui| {
+            ui.horizontal_wrapped(|ui| {
                 ui.spinner();
                 ui.weak("Chargement de la photo et du texte (Wikipédia)…");
             });
@@ -379,7 +380,7 @@ impl Dinosaures {
             }
             (a, b, None)
         });
-        ui.horizontal(|ui| {
+        ui.horizontal_wrapped(|ui| {
             for k in [a, b] {
                 if ui.add_enabled(rep.is_none(), egui::Button::new(RichText::new(ESPECES[k].nom).size(18.0)).min_size(Vec2::new(200.0, 44.0))).clicked() {
                     let bon = ESPECES[k].longueur >= ESPECES[if k == a { b } else { a }].longueur;
@@ -410,7 +411,7 @@ impl Outil for Dinosaures {
         Cat::Fun
     }
     fn ui(&mut self, ui: &mut egui::Ui) {
-        ui.horizontal(|ui| {
+        ui.horizontal_wrapped(|ui| {
             ui.heading("🦖 Dinosaures");
             ui.selectable_value(&mut self.vue, 0, "📖 Fiches");
             ui.selectable_value(&mut self.vue, 1, "🕰 Frise du temps");

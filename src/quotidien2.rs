@@ -584,7 +584,7 @@ impl Outil for Agenda {
         ui.heading("Agenda");
         let (auj, _) = maintenant();
         let (a, m) = self.mois;
-        ui.horizontal(|ui| {
+        ui.horizontal_wrapped(|ui| {
             if ui.button("◀").clicked() {
                 self.mois = if m == 1 { (a - 1, 12) } else { (a, m - 1) };
             }
@@ -602,7 +602,9 @@ impl Outil for Agenda {
         let ev = self.ev.lock().unwrap().clone();
         let premier = jour_semaine(a, m, 1);
         let nb = jours_dans_mois(a, m);
+        let lj = ((ui.available_width() - 24.0) / 7.0).min(52.0); // 7 jours sur la largeur d'un téléphone
         egui::Grid::new("calendrier").spacing([4.0, 4.0]).show(ui, |ui| {
+            ui.spacing_mut().button_padding.x = ui.spacing().button_padding.x.min(4.0);
             for j in ["lun", "mar", "mer", "jeu", "ven", "sam", "dim"] {
                 ui.weak(j);
             }
@@ -617,7 +619,7 @@ impl Outil for Agenda {
                 if d == auj {
                     t = t.color(Color32::from_rgb(255, 120, 170)).strong();
                 }
-                if ui.add(egui::Button::new(t).selected(d == self.choisi).min_size(egui::vec2(52.0, 34.0))).clicked() {
+                if ui.add(egui::Button::new(t).selected(d == self.choisi).min_size(egui::vec2(lj, 34.0))).clicked() {
                     self.choisi = d.clone();
                 }
                 if (premier + j) % 7 == 0 {
@@ -632,7 +634,7 @@ impl Outil for Agenda {
         du_jour.sort_by_key(|e| e.heure);
         let mut retirer = None;
         for e in &du_jour {
-            ui.horizontal(|ui| {
+            ui.horizontal_wrapped(|ui| {
                 ui.label(RichText::new(texte_heure(e.heure)).monospace());
                 ui.label(&e.titre);
                 if e.repete != Repete::Jamais {
@@ -655,11 +657,18 @@ impl Outil for Agenda {
         ui.horizontal_wrapped(|ui| {
             ui.add(egui::TextEdit::singleline(&mut self.nouveau.titre).hint_text("nouvel événement").desired_width(200.0));
             ui.add(egui::TextEdit::singleline(&mut self.heure_txt).hint_text("14h30").desired_width(60.0));
+            // une liste déroulante ne passe pas toute seule à la ligne
+            if ui.available_size_before_wrap().x < 190.0 {
+                ui.end_row();
+            }
             egui::ComboBox::from_id_salt("rappel").selected_text(match self.nouveau.rappel { 0 => "rappel à l'heure".to_string(), r => format!("rappel {r} min avant") }).show_ui(ui, |ui| {
                 for r in [0, 5, 15, 30, 60, 120, 240] {
                     ui.selectable_value(&mut self.nouveau.rappel, r, if r == 0 { "à l'heure".to_string() } else { format!("{r} min avant") });
                 }
             });
+            if ui.available_size_before_wrap().x < 160.0 {
+                ui.end_row();
+            }
             egui::ComboBox::from_id_salt("repete").selected_text(match self.nouveau.repete { Repete::Jamais => "une fois", Repete::Semaine => "chaque semaine", Repete::Mois => "chaque mois", Repete::Annee => "chaque année" }).show_ui(ui, |ui| {
                 ui.selectable_value(&mut self.nouveau.repete, Repete::Jamais, "une fois");
                 ui.selectable_value(&mut self.nouveau.repete, Repete::Semaine, "chaque semaine");
@@ -852,12 +861,12 @@ impl Outil for EauCalories {
         let (oe, ok) = (s.objectif_eau, s.objectif_kcal);
         let j = s.jours.entry(d.clone()).or_default();
         ui.strong("💧 Eau");
-        ui.horizontal(|ui| {
+        ui.horizontal_wrapped(|ui| {
             for i in 0..oe.max(j.eau) {
                 ui.label(RichText::new(if i < j.eau { "🥛" } else { "◻" }).size(24.0));
             }
         });
-        ui.horizontal(|ui| {
+        ui.horizontal_wrapped(|ui| {
             if ui.button(RichText::new("➕ Un verre").size(16.0)).clicked() {
                 j.eau += 1;
             }
@@ -869,7 +878,7 @@ impl Outil for EauCalories {
         ui.separator();
         let total: u32 = j.repas.iter().map(|r| r.1).sum();
         ui.strong(format!("🍽 Calories : {total} / {ok} kcal"));
-        ui.add(egui::ProgressBar::new(total as f32 / ok.max(1) as f32).desired_width(400.0));
+        ui.add(egui::ProgressBar::new(total as f32 / ok.max(1) as f32).desired_width(ui.available_width().min(400.0)));
         let mut retirer = None;
         for (i, (n, k)) in j.repas.iter().enumerate() {
             ui.horizontal(|ui| {
@@ -882,7 +891,7 @@ impl Outil for EauCalories {
         if let Some(i) = retirer {
             j.repas.remove(i);
         }
-        ui.horizontal(|ui| {
+        ui.horizontal_wrapped(|ui| {
             ui.add(egui::TextEdit::singleline(&mut self.nom).hint_text("aliment").desired_width(160.0));
             ui.add(egui::DragValue::new(&mut self.kcal).range(0..=5000).suffix(" kcal"));
             if ui.button("➕").clicked() && !self.nom.trim().is_empty() {
@@ -902,7 +911,7 @@ impl Outil for EauCalories {
         ui.strong("7 derniers jours");
         let (a, m, jj) = lire_date(&d).unwrap_or((2026, 1, 1));
         let n0 = jours_depuis_1970(a, m, jj);
-        let (r, _) = ui.allocate_exact_size(egui::vec2(420.0, 110.0), egui::Sense::hover());
+        let (r, _) = ui.allocate_exact_size(egui::vec2(ui.available_width().min(420.0), 110.0), egui::Sense::hover());
         for k in 0..7 {
             let (ya, ym, yj) = date_de_jours(n0 - 6 + k);
             let x = s.jours.get(&texte_date(ya, ym, yj)).cloned().unwrap_or_default();
@@ -921,13 +930,13 @@ impl Outil for EauCalories {
         });
         ui.separator();
         ui.collapsing("⚙ Réglages", |ui| {
-            ui.horizontal(|ui| {
+            ui.horizontal_wrapped(|ui| {
                 ui.label("Objectif eau");
                 ui.add(egui::DragValue::new(&mut s.objectif_eau).range(1..=20).suffix(" verres"));
                 ui.label("Objectif calories");
                 ui.add(egui::DragValue::new(&mut s.objectif_kcal).range(800..=6000).suffix(" kcal"));
             });
-            ui.horizontal(|ui| {
+            ui.horizontal_wrapped(|ui| {
                 ui.checkbox(&mut s.rappel_eau, "Me rappeler de boire toutes les");
                 ui.add(egui::DragValue::new(&mut s.intervalle).range(15..=240).suffix(" min"));
                 ui.weak("(de 9 h à 22 h, pas pendant un jeu)");

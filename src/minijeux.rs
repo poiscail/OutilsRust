@@ -262,7 +262,7 @@ impl Outil for MiniJeux {
         match self.onglet {
             0 => {
                 let s = &mut self.serpent;
-                ui.horizontal(|ui| {
+                ui.horizontal_wrapped(|ui| {
                     ui.label(RichText::new(format!("Score {} · record {}", s.score, self.records.serpent)).strong());
                     if ui.button("Nouvelle partie").clicked() {
                         *s = Serpent::new();
@@ -286,7 +286,7 @@ impl Outil for MiniJeux {
                         enregistrer("minijeux", &self.records);
                     }
                 }
-                let c = 18.0;
+                let c = (ui.available_width() / GRILLE as f32).min(18.0);
                 let (zone, _) = ui.allocate_exact_size(Vec2::splat(c * GRILLE as f32), Sense::hover());
                 let p = ui.painter_at(zone);
                 p.rect_filled(zone, 6.0, Color32::from_rgb(20, 14, 28));
@@ -303,7 +303,7 @@ impl Outil for MiniJeux {
             }
             1 => {
                 let b = &mut self.briques;
-                ui.horizontal(|ui| {
+                ui.horizontal_wrapped(|ui| {
                     ui.label(RichText::new(format!("Score {} · vies {} · record {}", b.score, b.vies, self.records.briques)).strong());
                     if ui.button("Nouvelle partie").clicked() {
                         *b = Briques::new();
@@ -345,7 +345,7 @@ impl Outil for MiniJeux {
             n if n >= 3 => self.salle.ui(ui, n as usize - 3),
             _ => {
                 let d = &mut self.demineur;
-                ui.horizontal(|ui| {
+                ui.horizontal_wrapped(|ui| {
                     for (n, l, h, m) in [("Facile", 9, 9, 10), ("Moyen", 16, 12, 30), ("Difficile", 24, 14, 70)] {
                         if ui.button(n).clicked() {
                             *d = Demineur::new(l, h, m);
@@ -358,7 +358,7 @@ impl Outil for MiniJeux {
                     }
                     ui.weak("clic droit : drapeau");
                 });
-                let c = 28.0;
+                let c = (ui.available_width() / d.l as f32).min(28.0);
                 let (zone, _) = ui.allocate_exact_size(Vec2::new(c * d.l as f32, c * d.h as f32), Sense::hover());
                 for i in 0..d.cases.len() {
                     let r = Rect::from_min_size(zone.min + Vec2::new((i % d.l) as f32 * c, (i / d.l) as f32 * c), Vec2::splat(c)).shrink(1.0);

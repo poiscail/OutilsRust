@@ -555,7 +555,7 @@ impl Outil for Maths {
     }
     fn ui(&mut self, ui: &mut egui::Ui) {
         ui.heading("Aide aux maths");
-        ui.horizontal(|ui| {
+        ui.horizontal_wrapped(|ui| {
             for (k, n) in ["📝 Équations", "📈 Courbes", "➗ Fractions", "🔢 Nombres"].iter().enumerate() {
                 ui.selectable_value(&mut self.onglet, k as u8, *n);
             }
@@ -598,7 +598,7 @@ impl Outil for Maths {
                 }
             }
             _ => {
-                ui.horizontal(|ui| {
+                ui.horizontal_wrapped(|ui| {
                     ui.label("a =");
                     ui.add(egui::TextEdit::singleline(&mut self.nombres.0).desired_width(120.0));
                     ui.label("b =");
@@ -843,26 +843,29 @@ impl Outil for Periodique {
     fn ui(&mut self, ui: &mut egui::Ui) {
         ui.heading("Tableau périodique");
         let cote = ((ui.available_width() - 20.0) / 18.0).clamp(26.0, 52.0);
-        let (r, _) = ui.allocate_exact_size(egui::vec2(cote * 18.0, cote * 10.3), egui::Sense::hover());
-        let p = ui.painter_at(r);
-        for z in 1..=118u32 {
-            let (l, c) = case(z);
-            let y = r.top() + l as f32 * cote + if l >= 8 { cote * 0.3 } else { 0.0 };
-            let rect = egui::Rect::from_min_size(Pos2::new(r.left() + c as f32 * cote, y), egui::vec2(cote - 2.0, cote - 2.0));
-            let f = FAMILLES[famille(z)].1;
-            let choisi = z == self.choisi;
-            p.rect_filled(rect, 3.0, Color32::from_rgb(f[0], f[1], f[2]).gamma_multiply(if choisi { 1.0 } else { 0.75 }));
-            if choisi {
-                p.rect_stroke(rect, 3.0, Stroke::new(2.5_f32, Color32::WHITE), egui::StrokeKind::Outside);
+        // sur téléphone le tableau défile tout seul en largeur : le texte dessous garde la largeur de l'écran
+        egui::ScrollArea::horizontal().id_salt("tableau_large").show(ui, |ui| {
+            let (r, _) = ui.allocate_exact_size(egui::vec2(cote * 18.0, cote * 10.3), egui::Sense::hover());
+            let p = ui.painter_at(r);
+            for z in 1..=118u32 {
+                let (l, c) = case(z);
+                let y = r.top() + l as f32 * cote + if l >= 8 { cote * 0.3 } else { 0.0 };
+                let rect = egui::Rect::from_min_size(Pos2::new(r.left() + c as f32 * cote, y), egui::vec2(cote - 2.0, cote - 2.0));
+                let f = FAMILLES[famille(z)].1;
+                let choisi = z == self.choisi;
+                p.rect_filled(rect, 3.0, Color32::from_rgb(f[0], f[1], f[2]).gamma_multiply(if choisi { 1.0 } else { 0.75 }));
+                if choisi {
+                    p.rect_stroke(rect, 3.0, Stroke::new(2.5_f32, Color32::WHITE), egui::StrokeKind::Outside);
+                }
+                p.text(rect.center() + egui::vec2(0.0, cote * 0.08), egui::Align2::CENTER_CENTER, ELEMENTS[z as usize - 1].0, FontId::proportional(cote * 0.38), Color32::BLACK);
+                p.text(rect.left_top() + egui::vec2(2.0, 1.0), egui::Align2::LEFT_TOP, z.to_string(), FontId::proportional(cote * 0.2), Color32::from_black_alpha(180));
+                let rep = ui.interact(rect, ui.id().with(("el", z)), egui::Sense::click());
+                if rep.clicked() {
+                    self.choisi = z;
+                }
+                rep.on_hover_text(ELEMENTS[z as usize - 1].1);
             }
-            p.text(rect.center() + egui::vec2(0.0, cote * 0.08), egui::Align2::CENTER_CENTER, ELEMENTS[z as usize - 1].0, FontId::proportional(cote * 0.38), Color32::BLACK);
-            p.text(rect.left_top() + egui::vec2(2.0, 1.0), egui::Align2::LEFT_TOP, z.to_string(), FontId::proportional(cote * 0.2), Color32::from_black_alpha(180));
-            let rep = ui.interact(rect, ui.id().with(("el", z)), egui::Sense::click());
-            if rep.clicked() {
-                self.choisi = z;
-            }
-            rep.on_hover_text(ELEMENTS[z as usize - 1].1);
-        }
+        });
         let z = self.choisi;
         let (s, n, m) = ELEMENTS[z as usize - 1];
         let (per, gr) = position(z);
@@ -874,7 +877,7 @@ impl Outil for Periodique {
         ui.label(format!("Numéro atomique {z} · masse molaire {} g/mol · période {per}, groupe {gr} · {} à 25 °C", joli((m * 1000.0).round() / 1000.0), etat(z)));
         ui.label(format!("{z} protons, {z} électrons, environ {} neutrons · configuration : {}", (m.round() as i64 - z as i64).max(0), configuration(z)));
         ui.separator();
-        ui.horizontal(|ui| {
+        ui.horizontal_wrapped(|ui| {
             ui.strong("⚖ Masse molaire");
             ui.add(egui::TextEdit::singleline(&mut self.formule).desired_width(180.0).hint_text("H2SO4, Ca(OH)2…"));
             match masse_molaire(&self.formule) {
@@ -899,7 +902,7 @@ impl Outil for Periodique {
         });
         if let Some((bon, choix, reponse)) = self.quiz.clone() {
             ui.label(format!("Quel est le symbole de « {} » ?", ELEMENTS[bon as usize - 1].1));
-            ui.horizontal(|ui| {
+            ui.horizontal_wrapped(|ui| {
                 for c in &choix {
                     let mut b = egui::Button::new(RichText::new(ELEMENTS[*c as usize - 1].0).size(20.0)).min_size(egui::vec2(60.0, 40.0));
                     if let Some(r) = reponse {

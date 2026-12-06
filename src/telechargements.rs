@@ -246,8 +246,8 @@ impl Outil for Telechargements {
     fn ui(&mut self, ui: &mut egui::Ui) {
         ui.heading("Gestionnaire de téléchargements");
         ui.weak("Colle un lien direct vers un fichier : téléchargement en pause / reprise, même après avoir fermé Outils ou perdu la connexion.");
-        ui.horizontal(|ui| {
-            let r = ui.add(egui::TextEdit::singleline(&mut self.url).hint_text("https://…").desired_width(420.0));
+        ui.horizontal_wrapped(|ui| {
+            let r = ui.add(egui::TextEdit::singleline(&mut self.url).hint_text("https://…").desired_width(ui.available_width().min(420.0)));
             let entree = r.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter));
             if ui.button("⬇ Télécharger").clicked() || entree {
                 let u = std::mem::take(&mut self.url);
@@ -264,7 +264,7 @@ impl Outil for Telechargements {
                 }
             }
         });
-        ui.horizontal(|ui| {
+        ui.horizontal_wrapped(|ui| {
             ui.label("En même temps :");
             let mut s = *self.simultanes.lock().unwrap();
             if ui.add(egui::DragValue::new(&mut s).range(1..=8)).changed() {
@@ -281,12 +281,12 @@ impl Outil for Telechargements {
         egui::ScrollArea::vertical().show(ui, |ui| {
             for d in ll.iter_mut().rev() {
                 egui::Frame::group(ui.style()).show(ui, |ui| {
-                    ui.horizontal(|ui| {
+                    ui.horizontal_wrapped(|ui| {
                         ui.strong(d.dest.file_name().unwrap_or_default().to_string_lossy());
                         ui.weak(d.url.chars().take(70).collect::<String>());
                     });
                     let f = if d.total > 0 { d.recu as f32 / d.total as f32 } else { 0.0 };
-                    ui.horizontal(|ui| {
+                    ui.horizontal_wrapped(|ui| {
                         let txt = match &d.etat {
                             EtatDl::Attente => "en attente".to_string(),
                             EtatDl::EnCours => format!("{} / {} · {}/s", taille(d.recu), if d.total > 0 { taille(d.total) } else { "?".into() }, taille(d.vitesse as u64)),

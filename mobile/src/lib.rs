@@ -490,7 +490,9 @@ impl App {
             s.spacing.interact_size = Vec2::new(44.0, 40.0);
             s.spacing.item_spacing = Vec2::new(10.0, 9.0);
             s.spacing.scroll.bar_width = 6.0;
-            s.spacing.slider_width = 200.0;
+            // un écran de téléphone fait ~360 points de large : curseurs et champs plus courts pour tenir sur une ligne
+            s.spacing.slider_width = 140.0;
+            s.spacing.text_edit_width = 180.0;
             s.visuals.selection.bg_fill = ROSE.gamma_multiply(0.6);
             s.visuals.hyperlink_color = ROSE;
         });
@@ -625,7 +627,13 @@ impl App {
             ui.add_space(30.0);
             deborde = ui.min_rect().right() - debut;
         });
-        if deborde > dispo + 12.0 {
+        // exemple bureau : OUTILS_MESURE=1 dit si l'outil sort de l'écran (OUTILS_LARGEUR=360 pour un petit téléphone)
+        #[cfg(not(target_os = "android"))]
+        if std::env::var("OUTILS_MESURE").is_ok() {
+            eprintln!("MESURE {} dispo={dispo:.0} deborde={deborde:.0} zoom={:.2}", self.fiches[k].outil.nom(), ui.ctx().zoom_factor());
+        }
+        // pas pendant une image de mise en place (grilles, fenêtres…) : elle déborde souvent une seule fois
+        if deborde > dispo + 12.0 && !ui.ctx().will_discard() {
             let z = (ui.ctx().zoom_factor() * dispo / deborde).max(0.8); // en dessous, le texte devient illisible : on fait défiler
             if z < ui.ctx().zoom_factor() - 0.01 {
                 ui.ctx().set_zoom_factor(z);
@@ -899,16 +907,7 @@ impl eframe::App for App {
                     self.ouvert = None;
                     self.clavier = false;
                 }
-                match ouvert {
-                    Some(k) => {
-                        let nom = self.fiches[k].outil.nom();
-                        let nom = if ui.fonts(|f| f.has_glyphs(&egui::FontId::proportional(20.0), nom)) { nom } else { nom.split_once(' ').map_or(nom, |x| x.1) };
-                        ui.label(RichText::new(nom).size(20.0).strong());
-                    }
-                    None => {
-                        ui.label(RichText::new("Accueil").size(18.0).weak());
-                    }
-                }
+                // boutons de droite d'abord : le titre prend la place qui reste, coupé par « … » s'il est trop long
                 ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                     ui.toggle_value(&mut self.clavier, RichText::new("⌨").size(22.0));
                     if ui.add(egui::Button::new(RichText::new(ou(ui, "🎲", "?")).size(22.0))).on_hover_text("Un outil au hasard").clicked() {
@@ -918,6 +917,16 @@ impl eframe::App for App {
                             self.clavier = false;
                         }
                     }
+                    ui.with_layout(egui::Layout::left_to_right(egui::Align::Center), |ui| match ouvert {
+                        Some(k) => {
+                            let nom = self.fiches[k].outil.nom();
+                            let nom = if ui.fonts(|f| f.has_glyphs(&egui::FontId::proportional(20.0), nom)) { nom } else { nom.split_once(' ').map_or(nom, |x| x.1) };
+                            ui.add(egui::Label::new(RichText::new(nom).size(20.0).strong()).truncate());
+                        }
+                        None => {
+                            ui.label(RichText::new("Accueil").size(18.0).weak());
+                        }
+                    });
                 });
             });
             ui.add_space(2.0);
@@ -983,6 +992,7 @@ fn android_main(app: winit::platform::android::activity::AndroidApp) {
 
 /// Pour essayer l'appli sur PC : `cargo run --example bureau`.
 pub fn lancer_bureau() -> eframe::Result {
-    let options = eframe::NativeOptions { viewport: egui::ViewportBuilder::default().with_inner_size([412.0, 870.0]), ..Default::default() };
+    let largeur = std::env::var("OUTILS_LARGEUR").ok().and_then(|x| x.parse().ok()).unwrap_or(412.0);
+    let options = eframe::NativeOptions { viewport: egui::ViewportBuilder::default().with_inner_size([largeur, 870.0]), ..Default::default() };
     eframe::run_native("Outils (téléphone)", options, Box::new(|cc| Ok(Box::new(App::new(cc)))))
 }

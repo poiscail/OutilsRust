@@ -214,8 +214,14 @@ impl Outil for EcosystemeOutil {
                 self.e = Ecosysteme::nouveau(self.lapins, self.renards, crate::outil::hasard(u64::MAX));
                 self.e.pousse = p;
             }
+            if ui.available_size_before_wrap().x < 300.0 {
+                ui.end_row();
+            }
             ui.label("Herbe qui repousse");
             ui.add(egui::Slider::new(&mut self.e.pousse, 0.01..=0.3).show_value(false));
+            if ui.available_size_before_wrap().x < 210.0 {
+                ui.end_row();
+            }
             ui.label("Vitesse");
             ui.add(egui::Slider::new(&mut self.vitesse, 0.25..=8.0).logarithmic(true).show_value(false));
             let t = if self.pause { "▶" } else { "⏸" };

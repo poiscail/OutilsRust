@@ -462,7 +462,7 @@ impl Outil for ImageEspace {
         });
         if !self.message.is_empty() {
             ui.colored_label(ROSE, &self.message);
-            ui.horizontal(|ui| {
+            ui.horizontal_wrapped(|ui| {
                 ui.label("Ta clé NASA (facultative) :");
                 if ui.add(egui::TextEdit::singleline(&mut self.cle).desired_width(260.0)).changed() {
                     enregistrer("apod_reglages", &ReglagesApod { cle: self.cle.clone(), anglais: !self.francais });
@@ -695,6 +695,9 @@ impl Outil for Antennes {
         ui.horizontal_wrapped(|ui| {
             if choisir_lieu(ui, &mut self.lieu, &mut self.saisie, &mut self.message) {
                 self.chercher();
+            }
+            if ui.available_size_before_wrap().x < 260.0 {
+                ui.end_row(); // le curseur ne se coupe pas tout seul en fin de ligne
             }
             ui.add(egui::Slider::new(&mut self.rayon_km, 0.5..=10.0).text("km autour").step_by(0.5));
             if ui.button(RichText::new("📡 Chercher les antennes").size(16.0)).clicked() {
