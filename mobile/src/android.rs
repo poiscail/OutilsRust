@@ -1061,6 +1061,15 @@ pub fn acces_statistiques() -> bool {
 /// Données consommées par appli entre deux dates (secondes Unix) : (nom, reçu, envoyé), triées.
 /// `mobile` : données mobiles, sinon Wi-Fi.
 pub fn conso_par_appli(mobile: bool, debut: u64, fin: u64) -> Vec<(String, u64, u64)> {
+    conso(mobile, debut, fin, false)
+}
+
+/// Pareil, mais seulement ce qui passe quand l'appli n'est pas à l'écran (en arrière-plan).
+pub fn conso_en_fond(mobile: bool, debut: u64, fin: u64) -> Vec<(String, u64, u64)> {
+    conso(mobile, debut, fin, true)
+}
+
+fn conso(mobile: bool, debut: u64, fin: u64, fond: bool) -> Vec<(String, u64, u64)> {
     #[cfg(target_os = "android")]
     {
         use jni::objects::{JObject, JValue};
@@ -1072,6 +1081,10 @@ pub fn conso_par_appli(mobile: bool, debut: u64, fin: u64) -> Vec<(String, u64, 
             while env.call_method(&st, "hasNextBucket", "()Z", &[])?.z()? {
                 env.call_method(&st, "getNextBucket", "(Landroid/app/usage/NetworkStats$Bucket;)Z", &[JValue::Object(&b)])?;
                 let uid = env.call_method(&b, "getUid", "()I", &[])?.i()?;
+                // STATE_FOREGROUND = 2
+                if fond && env.call_method(&b, "getState", "()I", &[])?.i()? == 2 {
+                    continue;
+                }
                 let rx = env.call_method(&b, "getRxBytes", "()J", &[])?.j()?.max(0) as u64;
                 let tx = env.call_method(&b, "getTxBytes", "()J", &[])?.j()?.max(0) as u64;
                 let e = par_uid.entry(uid).or_default();
@@ -1115,7 +1128,7 @@ pub fn conso_par_appli(mobile: bool, debut: u64, fin: u64) -> Vec<(String, u64, 
     }
     #[allow(unreachable_code)]
     {
-        let _ = (mobile, debut, fin);
+        let _ = (mobile, debut, fin, fond);
         vec![("YouTube".into(), 2_400_000_000, 30_000_000), ("TikTok".into(), 1_100_000_000, 80_000_000), ("Snapchat".into(), 300_000_000, 200_000_000), ("Système Android".into(), 90_000_000, 20_000_000)]
     }
 }
@@ -1210,6 +1223,154 @@ pub fn sans_optimisation_batterie() -> bool {
     }
     #[allow(unreachable_code)]
     true
+}
+
+/// Nom du « DNS privé » réglé dans Android (ex. « dns.adguard-dns.com »), s'il y en a un.
+pub fn dns_prive() -> Option<String> {
+    #[cfg(target_os = "android")]
+    {
+        use jni::objects::JValue;
+        return jni_::avec(|env, act| {
+            if jni_::sdk(env) < 28 {
+                return Ok(String::new());
+            }
+            let cm = jni_::service(env, act, "connectivity")?;
+            let n = env.call_method(&cm, "getActiveNetwork", "()Landroid/net/Network;", &[])?.l()?;
+            if n.is_null() {
+                return Ok(String::new());
+            }
+            let lp = env.call_method(&cm, "getLinkProperties", "(Landroid/net/Network;)Landroid/net/LinkProperties;", &[JValue::Object(&n)])?.l()?;
+            if lp.is_null() {
+                return Ok(String::new());
+            }
+            let s = env.call_method(&lp, "getPrivateDnsServerName", "()Ljava/lang/String;", &[])?.l()?;
+            jni_::chaine(env, &s)
+        })
+        .filter(|s| !s.is_empty());
+    }
+    #[allow(unreachable_code)]
+    None
+}
+
+/// Date du dernier correctif de sécurité d'Android (« 2026-10-01 »).
+pub fn correctif_securite() -> Option<String> {
+    #[cfg(target_os = "android")]
+    {
+        return jni_::avec(|env, _| {
+            let s = env.get_static_field("android/os/Build$VERSION", "SECURITY_PATCH", "Ljava/lang/String;")?.l()?;
+            jni_::chaine(env, &s)
+        })
+        .filter(|s| !s.is_empty());
+    }
+    #[allow(unreachable_code)]
+    Some("2026-08-05".into())
+}
+
+/// Vide le presse-papiers.
+pub fn presse_vider() {
+    #[cfg(target_os = "android")]
+    {
+        let _ = jni_::avec(|env, act| {
+            let cm = jni_::service(env, act, "clipboard")?;
+            env.call_method(&cm, "clearPrimaryClip", "()V", &[])?;
+            Ok(())
+        });
+    }
+}
+
+/// Fichier .apk d'une appli installée.
+pub fn apk(paquet: &str) -> Option<String> {
+    #[cfg(target_os = "android")]
+    {
+        use jni::objects::JValue;
+        return jni_::avec(|env, act| {
+            let pm = env.call_method(act, "getPackageManager", "()Landroid/content/pm/PackageManager;", &[])?.l()?;
+            let p = env.new_string(paquet)?;
+            let ai = env.call_method(&pm, "getApplicationInfo", "(Ljava/lang/String;I)Landroid/content/pm/ApplicationInfo;", &[JValue::Object(&p), JValue::Int(0)])?.l()?;
+            let s = env.get_field(&ai, "sourceDir", "Ljava/lang/String;")?.l()?;
+            jni_::chaine(env, &s)
+        })
+        .filter(|s| !s.is_empty());
+    }
+    #[allow(unreachable_code)]
+    {
+        let _ = paquet;
+        None
+    }
+}
+
+/// Allume ou éteint le bouclier anti-traqueurs (Bouclier.java). À l'allumage, faux si Android
+/// a ouvert sa fenêtre d'accord : il faut toucher « OK » puis recommencer.
+pub fn bouclier(allumer: bool) -> bool {
+    #[cfg(target_os = "android")]
+    {
+        use jni::objects::{JClass, JValue};
+        return jni_::avec(|env, act| {
+            let c = JClass::from(classe_appli(env, act, "fr.poiscail.outils.Bouclier")?);
+            if allumer {
+                env.call_static_method(&c, "demarrer", "(Landroid/app/Activity;)Z", &[JValue::Object(act)])?.z()
+            } else {
+                env.call_static_method(&c, "arreter", "(Landroid/content/Context;)V", &[JValue::Object(act)])?;
+                Ok(true)
+            }
+        })
+        .unwrap_or(false);
+    }
+    #[allow(unreachable_code)]
+    {
+        let _ = allumer;
+        false
+    }
+}
+
+pub fn bouclier_actif() -> bool {
+    #[cfg(target_os = "android")]
+    {
+        use jni::objects::JClass;
+        return jni_::avec(|env, act| {
+            let c = JClass::from(classe_appli(env, act, "fr.poiscail.outils.Bouclier")?);
+            env.call_static_method(&c, "actif", "()Z", &[])?.z()
+        })
+        .unwrap_or(false);
+    }
+    #[allow(unreachable_code)]
+    false
+}
+
+/// Appelle une fonction Java d'Outils « static String methode(Context) » (Securite.java…).
+pub fn java_texte(classe: &str, methode: &str) -> String {
+    #[cfg(target_os = "android")]
+    {
+        use jni::objects::{JClass, JValue};
+        return jni_::avec(|env, act| {
+            let c = JClass::from(classe_appli(env, act, &format!("fr.poiscail.outils.{classe}"))?);
+            let r = env.call_static_method(&c, methode, "(Landroid/content/Context;)Ljava/lang/String;", &[JValue::Object(act)])?.l()?;
+            jni_::chaine(env, &r)
+        })
+        .unwrap_or_default();
+    }
+    #[allow(unreachable_code)]
+    match (classe, methode) {
+        ("Securite", "reglages") => "verrou=true\nadb=1\nadb_wifi=0\ndev=1\nanimation=1.0\nsources_inconnues=false\ncertificats=0\nchiffre=true\nprotection_avancee=\nfabricant=samsung\n".into(),
+        ("Securite", "admins") => "com.free.vpn.cracked\n".into(),
+        ("Securite", "lecteurs") => "notif\tcom.free.vpn.cracked\necran\tcom.free.vpn.cracked\n".into(),
+        ("Securite", "applis") => "com.whatsapp\tfalse\ttrue\tAAAA\ncom.free.vpn.cracked\ttrue\ttrue\tBBBB\ncom.systemservice\ttrue\tfalse\tCCCC\n".into(),
+        _ => String::new(),
+    }
+}
+
+/// Ouvre une adresse web dans le navigateur.
+pub fn ouvrir_lien(url: &str) {
+    #[cfg(target_os = "android")]
+    {
+        use jni::objects::JValue;
+        let _ = jni_::avec(|env, act| {
+            let i = jni_::intention(env, "android.intent.action.VIEW", Some(url))?;
+            env.call_method(act, "startActivity", "(Landroid/content/Intent;)V", &[JValue::Object(&i)])?;
+            Ok(())
+        });
+    }
+    let _ = url;
 }
 
 /// Thème sombre activé dans Android ?
