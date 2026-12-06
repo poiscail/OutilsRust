@@ -122,6 +122,7 @@ mod avions_ar;
 mod android;
 mod appli;
 mod batterie_tel;
+mod optimiseur_tel;
 mod photos_tel;
 mod partage_tel;
 mod secu_tel;
@@ -269,6 +270,7 @@ pub fn catalogue() -> Vec<Fiche> {
         f(paresseux("⏬ Gestionnaire de téléchargements", outil::Cat::Fichiers, || Box::new(telechargements::Telechargements::new())), "Téléphone", Aucun, "Colle un lien vers un fichier : téléchargement avec pause et reprise, même si la connexion coupe."),
         f(Box::new(secu_tel::Permissions::new()), "Téléphone", Aucun, "Quelles applis ont accès à la caméra, au micro, à la position, aux SMS, aux contacts."),
         f(Box::new(batterie_tel::BatterieOutil::new()), "Téléphone", Aucun, "État de la batterie, autonomie, alerte de charge à 80 % et de surchauffe."),
+        f(Box::new(optimiseur_tel::Optimiseur::new()), "Téléphone", Aucun, "Rend le téléphone plus rapide et plus discret : ménage des fichiers inutiles, blocage des pubs et traqueurs, applis jamais utilisées."),
         f(Box::new(photos_tel::Nettoyeur::new()), "Téléphone", Aucun, "Photos floues, rafales et vieilles captures d'écran, à trier en un geste."),
         f(Box::new(scanner_tel::Scanner::new()), "Téléphone", Aucun, "Photographie des pages, redressées et nettes, réunies en un PDF."),
         f(Box::new(photos_tel::Coffre::new()), "Téléphone", Aucun, "Photos cachées et chiffrées, protégées par un code."),

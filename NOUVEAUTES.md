@@ -1,6 +1,7 @@
 # Nouveautés d'Outils
 
 ## Prochaine version
+- 🚀 Téléphone : nouvel Optimiseur, comme sur PC. Il montre le stockage, la mémoire et la batterie, fait le ménage (miniatures, fichiers temporaires, vieux .apk et téléchargements, dossiers vides), active en un geste le blocage des pubs et des traqueurs (DNS privé AdGuard) avec un test pour vérifier, supprime l'identifiant publicitaire, trouve les applis pas ouvertes depuis 30 jours et ouvre les bons réglages (animations plus rapides, cache d'une appli)
 - 📍 Téléphone : les Wi-Fi voisins se scannent vraiment (autorisation « changer le Wi-Fi » ajoutée), et Ma box, Wi-Fi, Audit Wi-Fi et Radar Bluetooth préviennent quand la localisation du téléphone est coupée, avec un bouton pour l'allumer
 - 🛠 PC : Outils.exe démarre de nouveau tout seul, sans le fichier WebView2Loader.dll à côté (il est maintenant rangé dans l'exe)
 

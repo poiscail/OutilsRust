@@ -1212,6 +1212,33 @@ pub fn sans_optimisation_batterie() -> bool {
     true
 }
 
+/// Nom du « DNS privé » réglé dans Android (ex. « dns.adguard-dns.com »), s'il y en a un.
+pub fn dns_prive() -> Option<String> {
+    #[cfg(target_os = "android")]
+    {
+        use jni::objects::JValue;
+        return jni_::avec(|env, act| {
+            if jni_::sdk(env) < 28 {
+                return Ok(String::new());
+            }
+            let cm = jni_::service(env, act, "connectivity")?;
+            let n = env.call_method(&cm, "getActiveNetwork", "()Landroid/net/Network;", &[])?.l()?;
+            if n.is_null() {
+                return Ok(String::new());
+            }
+            let lp = env.call_method(&cm, "getLinkProperties", "(Landroid/net/Network;)Landroid/net/LinkProperties;", &[JValue::Object(&n)])?.l()?;
+            if lp.is_null() {
+                return Ok(String::new());
+            }
+            let s = env.call_method(&lp, "getPrivateDnsServerName", "()Ljava/lang/String;", &[])?.l()?;
+            jni_::chaine(env, &s)
+        })
+        .filter(|s| !s.is_empty());
+    }
+    #[allow(unreachable_code)]
+    None
+}
+
 /// Thème sombre activé dans Android ?
 pub fn mode_sombre() -> bool {
     #[cfg(target_os = "android")]
