@@ -150,6 +150,7 @@ impl Outil for BatterieOutil {
             if ui.button("📊 Donner l'accès « Utilisation des applis »").clicked() {
                 android::ouvrir_reglage("android.settings.USAGE_ACCESS_SETTINGS", false);
             }
+            crate::commun::restreint_ui(ui, 35);
         } else if ui.button("Calculer").clicked() {
             let a = self.applis.clone();
             en_fond(&self.e, "…", move || {

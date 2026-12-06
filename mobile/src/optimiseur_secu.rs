@@ -292,7 +292,8 @@ impl Notifs {
         if !actif {
             ui.colored_label(ORANGE, "Il faut d'abord autoriser Outils à voir les notifications.");
             reglage(ui, "🔔 Autoriser « Outils : filtre anti-pub »", "android.settings.ACTION_NOTIFICATION_LISTENER_SETTINGS");
-            ui.weak("Active « Outils : filtre anti-pub ». Si Android dit « paramètre restreint » : fiche d'Outils › ⋮ en haut › « Autoriser les paramètres restreints », puis recommence.");
+            ui.weak("Active « Outils : filtre anti-pub », puis reviens avec ←.");
+            crate::commun::restreint_ui(ui, 33);
             ui.ctx().request_repaint_after(std::time::Duration::from_secs(2));
             return;
         }

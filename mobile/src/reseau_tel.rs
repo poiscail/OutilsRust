@@ -823,6 +823,7 @@ impl Outil for Mobile {
                         android::ouvrir_reglage("android.settings.USAGE_ACCESS_SETTINGS", false);
                     }
                     ui.weak("Dans la liste, choisis Outils et active l'accès, puis reviens.");
+                    crate::commun::restreint_ui(ui, 35);
                     ui.ctx().request_repaint_after(Duration::from_secs(1));
                     return;
                 }

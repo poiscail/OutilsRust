@@ -196,6 +196,14 @@ fn polices_du_telephone(ctx: &egui::Context) {
     ctx.set_fonts(f);
 }
 
+/// Nom d'une tuile, centré ligne par ligne et coupé entre les mots (à placer au centre de la tuile).
+fn titre_tuile(ui: &egui::Ui, nom: &str, largeur: f32) -> std::sync::Arc<egui::Galley> {
+    let titre = nom.split_once(' ').map_or(nom, |x| x.1);
+    let mut job = egui::text::LayoutJob::simple(titre.to_string(), egui::FontId::proportional(14.5), ui.visuals().text_color(), largeur - 12.0);
+    job.halign = egui::Align::Center;
+    ui.fonts(|f| f.layout_job(job))
+}
+
 /// Le texte s'il est affichable, sinon le remplaçant.
 fn ou(ui: &egui::Ui, texte: &'static str, remplacant: &'static str) -> &'static str {
     if ui.fonts(|f| f.has_glyphs(&egui::FontId::proportional(20.0), texte)) { texte } else { remplacant }
@@ -507,18 +515,17 @@ impl App {
         enregistrer("telephone", &self.reglages);
     }
 
-    fn tuile(&mut self, ui: &mut egui::Ui, k: usize, largeur: f32) {
+    fn tuile(&mut self, ui: &mut egui::Ui, k: usize, largeur: f32, hauteur: f32) {
         let nom = self.fiches[k].outil.nom();
-        let (icone, titre) = nom.split_once(' ').unwrap_or(("•", nom));
+        let (icone, _) = nom.split_once(' ').unwrap_or(("•", nom));
         let icone = if ui.fonts(|f| f.has_glyphs(&egui::FontId::proportional(32.0), icone)) { icone } else { "✦" };
         let fav = self.reglages.favoris.iter().any(|f| f == nom);
-        let (r, rep) = ui.allocate_exact_size(Vec2::new(largeur, 92.0), egui::Sense::click());
+        let (r, rep) = ui.allocate_exact_size(Vec2::new(largeur, hauteur), egui::Sense::click());
         let fond = if rep.is_pointer_button_down_on() { ROSE.gamma_multiply(0.35) } else { ui.visuals().faint_bg_color };
         ui.painter().rect_filled(r, 14.0, fond);
         ui.painter().rect_stroke(r, 14.0, egui::Stroke::new(1.0_f32, ui.visuals().widgets.noninteractive.bg_stroke.color), egui::StrokeKind::Inside);
         ui.painter().text(r.center_top() + Vec2::new(0.0, 30.0), egui::Align2::CENTER_CENTER, icone, egui::FontId::proportional(32.0), ui.visuals().strong_text_color());
-        let galerie = ui.painter().layout(titre.to_string(), egui::FontId::proportional(14.5), ui.visuals().text_color(), largeur - 12.0);
-        ui.painter().galley(egui::pos2(r.center().x - galerie.size().x / 2.0, r.top() + 56.0), galerie, ui.visuals().text_color());
+        ui.painter().galley(egui::pos2(r.center().x, r.top() + 56.0), titre_tuile(ui, nom, largeur), ui.visuals().text_color());
         if fav {
             ui.painter().text(r.right_top() + Vec2::new(-12.0, 12.0), egui::Align2::CENTER_CENTER, "★", egui::FontId::proportional(14.0), Color32::from_rgb(250, 210, 90));
         }
@@ -543,10 +550,12 @@ impl App {
         let esp = 10.0;
         let largeur = (ui.available_width() - esp * (colonnes as f32 - 1.0)) / colonnes as f32;
         for ligne in liste.chunks(colonnes) {
+            // la rangée grandit si un nom prend 3 lignes, au lieu que le texte déborde de la tuile
+            let hauteur = ligne.iter().map(|&k| 64.0 + titre_tuile(ui, self.fiches[k].outil.nom(), largeur).size().y).fold(92.0, f32::max);
             ui.horizontal(|ui| {
                 ui.spacing_mut().item_spacing.x = esp;
                 for &k in ligne {
-                    self.tuile(ui, k, largeur);
+                    self.tuile(ui, k, largeur, hauteur);
                 }
             });
         }
@@ -968,11 +977,21 @@ impl eframe::App for App {
             }
             Some(k) => self.outil_ajuste(ui, k),
         });
-        // de retour à l'accueil : zoom normal
-        if self.ouvert.is_none() && (ctx.zoom_factor() - 1.0).abs() > 0.01 {
-            ctx.set_zoom_factor(1.0);
+        // de retour à l'accueil : zoom adapté à la largeur de l'écran
+        let z = zoom_ecran(ctx);
+        if (self.ouvert.is_none() && (ctx.zoom_factor() - z).abs() > 0.01) || ctx.zoom_factor() > z + 0.01 {
+            ctx.set_zoom_factor(z);
         }
     }
+}
+
+/// Zoom qui donne à chaque téléphone la même mise en page qu'un écran de 360 points (celle sur laquelle
+/// tous les outils sont vérifiés) : plus petit sur un écran étroit, un peu plus grand sur un grand écran,
+/// sans jamais étirer le texte (egui redessine les lettres à la bonne taille).
+fn zoom_ecran(ctx: &egui::Context) -> f32 {
+    // largeur réelle de l'écran (en dp d'Android), sans le zoom
+    let largeur = ctx.input(|i| i.screen_rect.width() * i.pixels_per_point / i.viewport().native_pixels_per_point.unwrap_or(i.pixels_per_point));
+    (largeur / 360.0).clamp(0.8, 1.1)
 }
 
 /// Point d'entrée Android.

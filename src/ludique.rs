@@ -115,19 +115,19 @@ impl Outil for MotsDePasse {
     fn ui(&mut self, ui: &mut egui::Ui) {
         ui.heading("Générateur de mots de passe");
         let avant = self.o.clone();
-        ui.horizontal(|ui| {
+        ui.horizontal_wrapped(|ui| {
             ui.selectable_value(&mut self.o.phrase, false, "Caractères");
             ui.selectable_value(&mut self.o.phrase, true, "Phrase de passe (mots)");
         });
         if self.o.phrase {
             ui.add(egui::Slider::new(&mut self.o.mots, 3..=10).text("mots"));
-            ui.horizontal(|ui| {
+            ui.horizontal_wrapped(|ui| {
                 ui.checkbox(&mut self.o.majuscules, "un mot en MAJUSCULES");
                 ui.checkbox(&mut self.o.chiffres, "un nombre");
             });
         } else {
             ui.add(egui::Slider::new(&mut self.o.longueur, 8..=64).text("caractères"));
-            ui.horizontal(|ui| {
+            ui.horizontal_wrapped(|ui| {
                 ui.checkbox(&mut self.o.minuscules, "a-z");
                 ui.checkbox(&mut self.o.majuscules, "A-Z");
                 ui.checkbox(&mut self.o.chiffres, "0-9");
@@ -147,7 +147,7 @@ impl Outil for MotsDePasse {
         }
         ui.separator();
         for m in &self.liste {
-            ui.horizontal(|ui| {
+            ui.horizontal_wrapped(|ui| {
                 if ui.small_button("📋").on_hover_text("Copier").clicked() {
                     ui.ctx().copy_text(m.clone());
                 }
