@@ -2,10 +2,12 @@
 //! - Télécommande : volume, lecture / pause, piste suivante, verrouiller, veille, serveur Minecraft.
 //! - Fichiers : télécharger sur le téléphone les fichiers partagés, envoyer des fichiers vers le PC.
 //! Protégé par une clé aléatoire dans l'adresse. Réglages dans %APPDATA%\Outils\telephone.json.
+pub use crate::appairage::nouvelle_cle;
+use crate::appairage::{code_valide, libre, lire_requete, nom_recu, nouveau_code, Requete};
 use crate::minecraft::Pilote;
 use eframe::egui::{self, Color32};
 use serde::{Deserialize, Serialize};
-use std::io::{BufRead, BufReader, Read, Write};
+use std::io::{BufReader, Read, Write};
 use std::net::{TcpListener, TcpStream, UdpSocket};
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering::Relaxed};
@@ -34,12 +36,6 @@ fn fichier() -> PathBuf {
     crate::outil::base().join("telephone.json")
 }
 
-pub fn nouvelle_cle() -> String {
-    const A: &[u8] = b"abcdefghjkmnpqrstuvwxyz23456789";
-    let mut b = [0u8; 14];
-    let _ = getrandom::getrandom(&mut b);
-    b.iter().map(|x| A[*x as usize % A.len()] as char).collect()
-}
 
 /// Adresse IP du PC sur le réseau local.
 pub fn ip_locale() -> Option<String> {
@@ -48,90 +44,11 @@ pub fn ip_locale() -> Option<String> {
     Some(s.local_addr().ok()?.ip().to_string())
 }
 
-pub struct Requete {
-    pub methode: String,
-    pub chemin: String,
-    pub params: Vec<(String, String)>,
-    pub longueur: u64,
-    pub cookie_cle: Option<String>,
-}
 
-pub fn decoder_url(s: &str) -> String {
-    let b = s.as_bytes();
-    let mut out = Vec::with_capacity(b.len());
-    let mut i = 0;
-    while i < b.len() {
-        match b[i] {
-            b'+' => out.push(b' '),
-            b'%' if i + 2 < b.len() => {
-                match u8::from_str_radix(std::str::from_utf8(&b[i + 1..i + 3]).unwrap_or("zz"), 16) {
-                    Ok(v) => {
-                        out.push(v);
-                        i += 2;
-                    }
-                    Err(_) => out.push(b'%'),
-                }
-            }
-            c => out.push(c),
-        }
-        i += 1;
-    }
-    String::from_utf8_lossy(&out).into_owned()
-}
 
-/// Lit la ligne de requête et les en-têtes (le corps reste dans le lecteur).
-pub fn lire_requete(r: &mut impl BufRead) -> Option<Requete> {
-    let mut l = String::new();
-    r.read_line(&mut l).ok()?;
-    let mut p = l.split_whitespace();
-    let methode = p.next()?.to_string();
-    let cible = p.next()?.to_string();
-    let (chemin, requete) = cible.split_once('?').unwrap_or((&cible, ""));
-    let params = requete.split('&').filter(|x| !x.is_empty()).map(|x| {
-        let (a, b) = x.split_once('=').unwrap_or((x, ""));
-        (decoder_url(a), decoder_url(b))
-    }).collect();
-    let (mut longueur, mut cookie_cle) = (0, None);
-    loop {
-        let mut h = String::new();
-        if r.read_line(&mut h).ok()? == 0 || h.trim().is_empty() {
-            break;
-        }
-        let (k, v) = h.split_once(':')?;
-        match k.trim().to_ascii_lowercase().as_str() {
-            "content-length" => longueur = v.trim().parse().unwrap_or(0),
-            "cookie" => cookie_cle = v.split(';').find_map(|c| c.trim().strip_prefix("k=").map(str::to_string)),
-            _ => {}
-        }
-    }
-    Some(Requete { methode, chemin: decoder_url(chemin), params, longueur, cookie_cle })
-}
 
-impl Requete {
-    pub fn param(&self, k: &str) -> Option<&str> {
-        self.params.iter().find(|(a, _)| a == k).map(|(_, b)| b.as_str())
-    }
-}
 
-/// Nom de fichier reçu sans dossier ni caractère interdit.
-pub fn nom_recu(n: &str) -> String {
-    let base = n.rsplit(['/', '\\']).next().unwrap_or("");
-    let s: String = base.chars().map(|c| if r#":*?"<>|"#.contains(c) || c.is_control() { '_' } else { c }).collect();
-    let s = s.trim().trim_matches('.').to_string();
-    if s.is_empty() { "fichier".into() } else { s }
-}
 
-fn libre(dossier: &Path, nom: &str) -> PathBuf {
-    let p = dossier.join(nom);
-    if !p.exists() {
-        return p;
-    }
-    let (base, ext) = match nom.rsplit_once('.') {
-        Some((b, e)) => (b.to_string(), format!(".{e}")),
-        None => (nom.to_string(), String::new()),
-    };
-    (2..).map(|i| dossier.join(format!("{base} ({i}){ext}"))).find(|p| !p.exists()).unwrap()
-}
 
 fn repondre(s: &mut TcpStream, code: &str, type_: &str, corps: &[u8], extra: &str) {
     let _ = write!(s, "HTTP/1.1 {code}\r\nContent-Type: {type_}\r\nContent-Length: {}\r\nConnection: close\r\nCache-Control: no-store\r\n{extra}\r\n", corps.len());
@@ -162,8 +79,6 @@ const PAGE: &str = include_str!("telephone.html");
 
 /// Mesures du moniteur (CPU, GPU, FPS…), données par la fenêtre principale.
 pub static MESURES: std::sync::OnceLock<crate::moniteur::Lecteur> = std::sync::OnceLock::new();
-/// Code d'appairage à 6 chiffres et sa date de fin.
-static CODE: Mutex<Option<(String, std::time::Instant)>> = Mutex::new(None);
 /// Notifications du PC à transmettre au téléphone : (numéro, titre, texte).
 static NOTIFS: Mutex<std::collections::VecDeque<(u64, String, String)>> = Mutex::new(std::collections::VecDeque::new());
 static NUMERO: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
@@ -188,24 +103,7 @@ pub fn notifs_depuis(depuis: u64) -> (u64, Vec<(u64, String, String)>) {
     (NUMERO.load(Relaxed), q.iter().filter(|x| x.0 > depuis).cloned().collect())
 }
 
-pub fn nouveau_code() -> String {
-    let mut b = [0u8; 4];
-    let _ = getrandom::getrandom(&mut b);
-    let c = format!("{:06}", u32::from_le_bytes(b) % 1_000_000);
-    *CODE.lock().unwrap() = Some((c.clone(), std::time::Instant::now() + Duration::from_secs(600)));
-    c
-}
 
-fn code_valide(c: &str) -> bool {
-    let mut g = CODE.lock().unwrap();
-    match &*g {
-        Some((code, fin)) if std::time::Instant::now() < *fin && code == c.trim() => {
-            *g = None; // une seule fois
-            true
-        }
-        _ => false,
-    }
-}
 
 /// Adresses MAC des cartes réseau du PC (pour le réveiller depuis le téléphone).
 fn macs() -> Vec<String> {
@@ -313,8 +211,8 @@ fn commande(c: &Contexte, action: &str, texte: Option<&str>) -> Result<String, S
                 }
                 "ouvrir" => {
                     if crate::pratique::url_autorisee(req_texte) {
-                        use std::os::windows::process::CommandExt;
-                        let _ = std::process::Command::new("cmd").args(["/c", "start", "", req_texte]).creation_flags(0x0800_0000).spawn();
+                        // pas de « cmd /c start » : un « & » dans l'adresse lancerait une autre commande
+                        crate::lanceur::ouvrir(req_texte, None);
                         Ok("Ouverture")
                     } else {
                         Err("site non autorisé".into())
@@ -361,8 +259,7 @@ fn api(s: &mut TcpStream, req: &Requete, lecteur: &mut BufReader<TcpStream>, c: 
             let id = req.param("id").unwrap_or("");
             match crate::jeux4::jeux_installes().into_iter().find(|j| j.id == id) {
                 Some(j) => {
-                    use std::os::windows::process::CommandExt;
-                    let _ = std::process::Command::new("cmd").args(["/c", "start", "", &j.cmd]).current_dir(if j.dir.is_empty() { "." } else { &j.dir }).creation_flags(0x0800_0000).spawn();
+                    crate::lanceur::demarrer(&j);
                     noter(c, format!("📱 Lancement de {}", j.nom));
                     repondre(s, "200 OK", "text/plain; charset=utf-8", format!("Lancement de {}", j.nom).as_bytes(), "");
                 }
@@ -656,8 +553,7 @@ impl Telephone {
             if let Some(id) = cmd.strip_prefix("lancer ") {
                 return match crate::jeux4::jeux_installes().into_iter().find(|j| j.id == id) {
                     Some(j) => {
-                        use std::os::windows::process::CommandExt;
-                        let _ = std::process::Command::new("cmd").args(["/c", "start", "", &j.cmd]).current_dir(if j.dir.is_empty() { "." } else { &j.dir }).creation_flags(0x0800_0000).spawn();
+                        crate::lanceur::demarrer(&j);
                         noter(&c2, format!("🌍 Lancement de {} (à distance)", j.nom));
                         serde_json::json!({ "ok": format!("Lancement de {}", j.nom) }).to_string()
                     }
@@ -729,7 +625,7 @@ impl Telephone {
             egui::Frame::group(ui.style()).show(ui, |ui| {
                 ui.horizontal_wrapped(|ui| {
                     ui.strong("📱 Appli Outils pour Android :");
-                    let code = CODE.lock().unwrap().clone().filter(|(_, fin)| std::time::Instant::now() < *fin);
+                    let code = crate::appairage::code_en_cours();
                     match code {
                         Some((c, fin)) => {
                             ui.label("dans l'appli, « Mon PC » › « Associer », puis tape le code");
@@ -904,41 +800,5 @@ impl Telephone {
             *self.r.lock().unwrap() = r;
             self.enregistrer();
         }
-    }
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn requetes() {
-        let brut = b"POST /envoyer?nom=photo%20%C3%A9t%C3%A9.jpg&k=abc HTTP/1.1\r\nHost: x\r\nContent-Length: 5\r\nCookie: a=1; k=zzz\r\n\r\nhello";
-        let mut r = BufReader::new(&brut[..]);
-        let q = lire_requete(&mut r).unwrap();
-        assert_eq!(q.methode, "POST");
-        assert_eq!(q.chemin, "/envoyer");
-        assert_eq!(q.param("nom"), Some("photo été.jpg"));
-        assert_eq!(q.param("k"), Some("abc"));
-        assert_eq!(q.longueur, 5);
-        assert_eq!(q.cookie_cle.as_deref(), Some("zzz"));
-        let mut corps = String::new();
-        r.read_to_string(&mut corps).unwrap();
-        assert_eq!(corps, "hello");
-    }
-
-    #[test]
-    fn noms_surs() {
-        assert_eq!(nom_recu("../../Windows/evil.exe"), "evil.exe");
-        assert_eq!(nom_recu("C:\\a\\b:c.txt"), "b_c.txt");
-        assert_eq!(nom_recu(".."), "fichier");
-        assert_eq!(decoder_url("a%2"), "a%2");
-    }
-
-    #[test]
-    fn cles() {
-        let (a, b) = (nouvelle_cle(), nouvelle_cle());
-        assert_eq!(a.len(), 14);
-        assert_ne!(a, b);
     }
 }

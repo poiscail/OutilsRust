@@ -451,7 +451,8 @@ impl App {
             reglages.taille = 1.0;
         }
         // essai sur PC : OUTILS_OUVRIR=numéro ouvre directement un outil
-        let ouvert = std::env::var("OUTILS_OUVRIR").ok().and_then(|x| x.parse().ok());
+        let fiches = catalogue();
+        let ouvert = std::env::var("OUTILS_OUVRIR").ok().and_then(|x| x.parse().ok()).filter(|k| *k < fiches.len());
         if android::version_android() >= 33 && !android::a_permission("android.permission.POST_NOTIFICATIONS") {
             android::demander(&["android.permission.POST_NOTIFICATIONS"]);
         }
@@ -468,7 +469,7 @@ impl App {
                 let _ = appli::verifier();
             });
         }
-        let a = App { fiches: catalogue(), ouvert, partage_vu: 0, partage_verifie: Instant::now(), reglages, recherche: String::new(), clavier: false, majuscules: false, injection: Injection::default(), toast: None, joueur2: false, parametres: false, e: Default::default(), theme_verifie: Instant::now(), sombre: true };
+        let a = App { fiches, ouvert, partage_vu: 0, partage_verifie: Instant::now(), reglages, recherche: String::new(), clavier: false, majuscules: false, injection: Injection::default(), toast: None, joueur2: false, parametres: false, e: Default::default(), theme_verifie: Instant::now(), sombre: true };
         a.style(&cc.egui_ctx);
         a
     }
@@ -490,7 +491,8 @@ impl App {
             s.spacing.interact_size = Vec2::new(44.0, 40.0);
             s.spacing.item_spacing = Vec2::new(10.0, 9.0);
             s.spacing.scroll.bar_width = 6.0;
-            s.spacing.slider_width = 200.0;
+            // les curseurs sont souvent sur une ligne avec des boutons : 200 px faisaient déborder l'écran
+            s.spacing.slider_width = 120.0;
             s.visuals.selection.bg_fill = ROSE.gamma_multiply(0.6);
             s.visuals.hyperlink_color = ROSE;
         });
@@ -625,6 +627,10 @@ impl App {
             ui.add_space(30.0);
             deborde = ui.min_rect().right() - debut;
         });
+        // essai sur PC : OUTILS_MESURE=1 dit quels outils sortent de l'écran (voir le skill « captures »)
+        if std::env::var_os("OUTILS_MESURE").is_some() {
+            eprintln!("MESURE|{k}|{}|{deborde:.0}|{dispo:.0}|{:.2}", self.fiches[k].outil.nom(), ui.ctx().zoom_factor());
+        }
         if deborde > dispo + 12.0 {
             let z = (ui.ctx().zoom_factor() * dispo / deborde).max(0.8); // en dessous, le texte devient illisible : on fait défiler
             if z < ui.ctx().zoom_factor() - 0.01 {

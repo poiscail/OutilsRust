@@ -428,7 +428,7 @@ impl Outil for Echecs {
         if fin.is_none() && self.pos.trait_ != moi && !reflechit && fini.is_none() {
             self.ordi();
         }
-        ui.horizontal(|ui| {
+        ui.horizontal_wrapped(|ui| {
             for (n, k) in [("Facile", 1), ("Moyen", 2), ("Difficile", 4)] {
                 ui.selectable_value(&mut self.niveau, k, n);
             }
@@ -699,7 +699,7 @@ impl Outil for Solitaire {
         Cat::Fun
     }
     fn ui(&mut self, ui: &mut egui::Ui) {
-        ui.horizontal(|ui| {
+        ui.horizontal_wrapped(|ui| {
             ui.heading("Solitaire");
             if ui.button("Nouvelle partie").clicked() {
                 *self = Solitaire { victoires: self.victoires, ..Solitaire::new() };
@@ -1046,7 +1046,7 @@ impl Outil for Frappe {
     }
     fn ui(&mut self, ui: &mut egui::Ui) {
         ui.heading("Vitesse de frappe");
-        ui.horizontal(|ui| {
+        ui.horizontal_wrapped(|ui| {
             if ui.button("🔄 Autre texte").clicked() {
                 *self = Frappe { record: self.record, historique: self.historique.clone(), ..Frappe::new() };
             }
@@ -1263,7 +1263,7 @@ impl Outil for Clicker {
                 }
             });
         });
-        ui.horizontal(|ui| {
+        ui.horizontal_wrapped(|ui| {
             ui.weak(format!("Total fabriqué : {}", grand_nombre(self.e.total)));
             if ui.small_button("Recommencer à zéro").clicked() && rfd::MessageDialog::new().set_description("Tout recommencer ?").set_buttons(rfd::MessageButtons::YesNo).show() == rfd::MessageDialogResult::Yes {
                 self.e = EtatClicker::default();
@@ -1325,7 +1325,7 @@ impl Outil for ADeux {
     }
     fn ui(&mut self, ui: &mut egui::Ui) {
         ui.heading("Jeux à deux sur le même PC");
-        ui.horizontal(|ui| {
+        ui.horizontal_wrapped(|ui| {
             for (k, n) in ["✊ Pierre-feuille-ciseaux", "⚡ Duel de réflexes", "❌ Morpion", "🔴 4 en ligne"].iter().enumerate() {
                 if ui.selectable_label(self.jeu == k as u8, *n).clicked() {
                     self.jeu = k as u8;
@@ -1606,11 +1606,11 @@ impl Outil for Reseau {
         let connecte = self.partie.lock().unwrap().connecte;
         if !connecte {
             ui.add_enabled_ui(!self.attente.load(Relaxed), |ui| {
-                ui.horizontal(|ui| {
+                ui.horizontal_wrapped(|ui| {
                     ui.selectable_value(&mut self.jeu, JeuReseau::Quatre, "🔴 4 en ligne");
                     ui.selectable_value(&mut self.jeu, JeuReseau::Morpion, "❌ Morpion");
                 });
-                ui.horizontal(|ui| {
+                ui.horizontal_wrapped(|ui| {
                     if ui.button(RichText::new("🏠 Créer une partie").size(16.0)).clicked() {
                         self.hote = true;
                         self.attente.store(true, Relaxed);
@@ -1707,7 +1707,7 @@ impl Outil for Reseau {
             JeuReseau::Morpion => gagnant3(&self.m3).or(self.m3.iter().all(|c| *c != 0).then_some(0)),
             JeuReseau::Quatre => gagnant4(&self.p4).or(self.p4[0].iter().all(|x| *x != 0).then_some(0)),
         };
-        ui.horizontal(|ui| {
+        ui.horizontal_wrapped(|ui| {
             ui.label(format!("🔗 Connecté à {nom}"));
             ui.label(RichText::new(format!("Moi {} — {} Lui", self.score.0, self.score.1)).strong());
             if ui.small_button("Quitter").clicked() {

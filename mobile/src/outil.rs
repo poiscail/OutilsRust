@@ -83,3 +83,14 @@ pub fn ouvrir(_p: &std::path::Path) {}
 pub fn racine() -> PathBuf {
     DOSSIER.get().cloned().unwrap_or_else(|| PathBuf::from("."))
 }
+
+/// Ajoute un curseur. Dans une rangée qui passe à la ligne (`horizontal_wrapped`), egui ne fait pas
+/// passer un curseur à la ligne tout seul : il dépasserait de l'écran du téléphone. On le fait ici.
+pub fn curseur(ui: &mut egui::Ui, c: egui::Slider) -> egui::Response {
+    let l = *ui.layout();
+    let reste = ui.available_size_before_wrap().x;
+    if l.main_wrap && l.main_dir == egui::Direction::LeftToRight && reste < ui.spacing().slider_width + 140.0 && reste < ui.max_rect().width() - 1.0 {
+        ui.end_row();
+    }
+    ui.add(c)
+}

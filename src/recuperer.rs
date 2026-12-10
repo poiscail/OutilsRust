@@ -2,7 +2,6 @@
 //! là où il ne reste qu'à cliquer sur « Obtenir » / « Ajouter au compte ».
 //! (Récupérer à ta place demanderait ton mot de passe, et Epic interdit les robots : on ne le fait pas.)
 use std::collections::HashMap;
-use std::os::windows::process::CommandExt;
 use std::sync::Mutex;
 use std::time::Duration;
 
@@ -63,7 +62,7 @@ pub fn page_magasin(url: &str) -> Option<String> {
 }
 
 fn ouvrir(lien: &str) {
-    let _ = std::process::Command::new("cmd").args(["/c", "start", "", lien]).creation_flags(0x0800_0000).spawn();
+    crate::lanceur::ouvrir(lien, None);
 }
 
 /// Ouvre le jeu dans son lanceur (ou sa page web si le magasin n'a pas de lanceur).

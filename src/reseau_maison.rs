@@ -64,7 +64,7 @@ fn lire_req(r: &mut impl BufRead) -> Option<Req> {
     let (chemin, q) = cible.split_once('?').unwrap_or((&cible, ""));
     let params = q.split('&').filter(|x| !x.is_empty()).map(|x| {
         let (a, b) = x.split_once('=').unwrap_or((x, ""));
-        (crate::telephone::decoder_url(a), crate::telephone::decoder_url(b))
+        (crate::secu_mdp::decoder_url(a), crate::secu_mdp::decoder_url(b))
     }).collect();
     let (mut longueur, mut plage) = (0, None);
     loop {
@@ -85,7 +85,7 @@ fn lire_req(r: &mut impl BufRead) -> Option<Req> {
             _ => {}
         }
     }
-    Some(Req { methode, chemin: crate::telephone::decoder_url(chemin), params, longueur, plage })
+    Some(Req { methode, chemin: crate::secu_mdp::decoder_url(chemin), params, longueur, plage })
 }
 
 fn repondre(s: &mut TcpStream, code: &str, type_: &str, corps: &[u8]) {
@@ -1049,7 +1049,7 @@ fn servir_maison(e: Arc<EtatMaison>, mut s: TcpStream) {
         }
         let d = base().join("imprimer");
         let _ = std::fs::create_dir_all(&d);
-        let nom = crate::telephone::nom_recu(r.param("nom"));
+        let nom = crate::appairage::nom_recu(r.param("nom"));
         let p = (1..).map(|i| if i == 1 { d.join(&nom) } else { d.join(format!("{i}-{nom}")) }).find(|p| !p.exists()).unwrap();
         let mut b = vec![];
         let _ = lecteur.take(r.longueur).read_to_end(&mut b);

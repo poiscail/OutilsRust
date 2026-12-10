@@ -162,7 +162,7 @@ impl Outil for Roue {
                 ui.separator();
                 let mut retirer = None;
                 for (k, t) in cases.iter().enumerate() {
-                    ui.horizontal(|ui| {
+                    ui.horizontal_wrapped(|ui| {
                         ui.colored_label(couleur_case(k, n), "⬤");
                         ui.label(t);
                         if ui.small_button("✖").clicked() {
@@ -384,7 +384,7 @@ impl Outil for EscapeGame {
         }
         let salle = &av.salles[self.salle];
         let t = self.debut.elapsed().as_secs();
-        ui.horizontal(|ui| {
+        ui.horizontal_wrapped(|ui| {
             ui.strong(av.nom);
             ui.label(format!("· Salle {}/{} : {}", self.salle + 1, av.salles.len(), salle.nom));
             ui.label(format!("· ⏱ {} min {:02} s", t / 60, t % 60));

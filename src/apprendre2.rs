@@ -220,7 +220,7 @@ pub fn transcrire(prenom: &str, e: Ecriture) -> String {
             // découpe en syllabes consonne + voyelle à la japonaise
             let table = if e == Ecriture::Katakana { KATAKANA } else { HIRAGANA };
             let voy = |c: char| "aiueo".contains(c);
-            let p = p.replace("ou", "u").replace("ch", "sh").replace("eau", "o").replace("au", "o").replace('é', "e").replace('l', "r").replace('v', "b").replace("qu", "k").replace('c', "k").replace('j', "j").replace('y', "i").replace('x', "ks").replace('g', "g");
+            let p = p.replace("ou", "u").replace("ch", "sh").replace("eau", "o").replace("au", "o").replace('é', "e").replace('l', "r").replace('v', "b").replace("qu", "k").replace('c', "k").replace('y', "i").replace('x', "ks");
             let ch: Vec<char> = p.chars().collect();
             let mut r = String::new();
             let mut i = 0;
@@ -396,7 +396,7 @@ impl Outil for Alphabets {
             VueAlpha::Tableau => {
                 egui::ScrollArea::vertical().show(ui, |ui| {
                     if self.e == Ecriture::Coreen {
-                        ui.horizontal(|ui| {
+                        ui.horizontal_wrapped(|ui| {
                             ui.label("Fabrique une syllabe :");
                             egui::ComboBox::from_id_salt("cons").selected_text(COREEN[self.consonne].c).show_ui(ui, |ui| {
                                 for k in 0..14 {
@@ -722,7 +722,7 @@ impl Outil for LangueDesSignes {
         Cat::Quotidien
     }
     fn ui(&mut self, ui: &mut egui::Ui) {
-        ui.horizontal(|ui| {
+        ui.horizontal_wrapped(|ui| {
             for (k, n) in ["🔤 L'alphabet", "✋ Épeler un mot", "❓ Quiz", "💬 Mots de base"].iter().enumerate() {
                 if ui.selectable_label(self.vue == k as u8, RichText::new(*n).size(16.0)).clicked() {
                     self.vue = k as u8;
@@ -1121,7 +1121,7 @@ impl Outil for Memoire {
                 if !reussi {
                     ui.label(format!("Ton meilleur niveau aujourd'hui : {}", self.meilleur.max(du_jour[JeuMemoire::TOUS.iter().position(|j| *j == self.jeu).unwrap()])));
                 }
-                ui.horizontal(|ui| {
+                ui.horizontal_wrapped(|ui| {
                     if ui.button(RichText::new(if reussi { "Niveau suivant ▶" } else { "Réessayer" }).size(18.0)).clicked() {
                         if !reussi {
                             self.niveau = self.niveau_depart();

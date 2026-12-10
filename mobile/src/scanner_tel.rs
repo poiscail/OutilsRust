@@ -166,7 +166,7 @@ pub fn faire_pdf(pages: &[(u32, u32, Vec<u8>, bool)]) -> Vec<u8> {
     let mut o: Vec<u8> = b"%PDF-1.4\n".to_vec();
     let mut pos: Vec<usize> = vec![];
     let n = pages.len();
-    let mut obj = |o: &mut Vec<u8>, pos: &mut Vec<usize>, contenu: &[u8]| {
+    let obj = |o: &mut Vec<u8>, pos: &mut Vec<usize>, contenu: &[u8]| {
         pos.push(o.len());
         o.extend_from_slice(format!("{} 0 obj\n", pos.len()).as_bytes());
         o.extend_from_slice(contenu);

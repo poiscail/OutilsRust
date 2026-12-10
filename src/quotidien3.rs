@@ -293,7 +293,7 @@ impl Outil for Calculatrice {
             }
         });
         let u = UNITES[self.cat].1;
-        ui.horizontal(|ui| {
+        ui.horizontal_wrapped(|ui| {
             ui.add(egui::DragValue::new(&mut self.valeur).speed(0.1));
             egui::ComboBox::from_id_salt("de").selected_text(u[self.de.min(u.len() - 1)].0).show_ui(ui, |ui| {
                 for (k, (n, _)) in u.iter().enumerate() {
@@ -311,7 +311,7 @@ impl Outil for Calculatrice {
             let r = convertir(self.valeur, u[self.de.min(u.len() - 1)].1, u[self.vers.min(u.len() - 1)].1);
             ui.label(RichText::new(format!("= {} {}", joli((r * 1e6).round() / 1e6), u[self.vers.min(u.len() - 1)].0)).size(18.0).strong());
         });
-        ui.horizontal(|ui| {
+        ui.horizontal_wrapped(|ui| {
             ui.label("🌡");
             ui.add(egui::DragValue::new(&mut self.temp.0).speed(0.5));
             for (de, n) in [(&mut self.temp.1, "de"), (&mut self.temp.2, "vers")] {
@@ -337,7 +337,7 @@ impl Outil for Calculatrice {
         }
         match self.taux.lock().unwrap().clone() {
             Some(Ok(t)) => {
-                ui.horizontal(|ui| {
+                ui.horizontal_wrapped(|ui| {
                     ui.add(egui::DragValue::new(&mut self.montant).speed(0.5));
                     for (d, id) in [(&mut self.devises.0, "dev1"), (&mut self.devises.1, "dev2")] {
                         egui::ComboBox::from_id_salt(id).width(70.0).selected_text(d.as_str()).show_ui(ui, |ui| {
@@ -769,7 +769,7 @@ impl Outil for Ecole {
         }
         ui.heading("Emploi du temps et devoirs");
         let avant = self.s.clone();
-        ui.horizontal(|ui| {
+        ui.horizontal_wrapped(|ui| {
             ui.selectable_value(&mut self.vue, 0, "📅 Emploi du temps");
             ui.selectable_value(&mut self.vue, 1, format!("📝 Devoirs ({})", self.s.devoirs.iter().filter(|d| !d.fait).count()));
         });
@@ -875,7 +875,7 @@ impl Outil for Ecole {
             let mut retirer = None;
             egui::ScrollArea::vertical().show(ui, |ui| {
                 for (k, d) in self.s.devoirs.iter_mut().enumerate() {
-                    ui.horizontal(|ui| {
+                    ui.horizontal_wrapped(|ui| {
                         ui.checkbox(&mut d.fait, "");
                         let reste = jours_entre(&auj, &d.pour).unwrap_or(0);
                         let (quand, c) = match reste {
@@ -1071,7 +1071,7 @@ impl Outil for Radio {
             match self.lecture.as_ref().map(|x| x.0.nom.clone()) {
                 Some(nom) => {
                     let mut stop = false;
-                    ui.horizontal(|ui| {
+                    ui.horizontal_wrapped(|ui| {
                         ui.label(RichText::new(format!("📻 {nom}")).size(18.0).strong());
                         stop = ui.button("⏹").clicked();
                     });
@@ -1092,9 +1092,9 @@ impl Outil for Radio {
                     ui.weak("Choisis une radio.");
                 }
             }
-            ui.horizontal(|ui| {
+            ui.horizontal_wrapped(|ui| {
                 ui.label("🔊");
-                if ui.add(egui::Slider::new(&mut self.volume, 0.0..=1.0).show_value(false)).changed() {
+                if crate::outil::curseur(ui, egui::Slider::new(&mut self.volume, 0.0..=1.0).show_value(false)).changed() {
                     if let Some((_, l)) = &self.lecture {
                         l.sink.set_volume(self.volume);
                     }
@@ -1134,7 +1134,7 @@ impl Outil for Radio {
             Some(Ok(v)) => {
                 egui::ScrollArea::vertical().show(ui, |ui| {
                     for s in v {
-                        ui.horizontal(|ui| {
+                        ui.horizontal_wrapped(|ui| {
                             if ui.small_button("▶").clicked() {
                                 jouer = Some(s.clone());
                             }

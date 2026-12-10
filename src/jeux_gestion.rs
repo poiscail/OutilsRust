@@ -178,7 +178,7 @@ impl Outil for MaBoutique {
                 ui.label(nom);
                 ui.label(b.stock[k].to_string());
                 ui.label(format!("{achat:.2} €"));
-                ui.horizontal(|ui| {
+                ui.horizontal_wrapped(|ui| {
                     for n in [1u32, 10, 50] {
                         if ui.small_button(format!("+{n}")).clicked() {
                             self.commande[k] += n;
@@ -198,7 +198,7 @@ impl Outil for MaBoutique {
                 ui.end_row();
             }
         });
-        ui.horizontal(|ui| {
+        ui.horizontal_wrapped(|ui| {
             if total > 0.0 {
                 let ok = total <= b.argent;
                 if ui.add_enabled(ok, egui::Button::new(RichText::new(format!("📦 Payer la commande ({total:.2} €)")).size(16.0))).clicked() {
@@ -496,7 +496,7 @@ impl Outil for Fourmiliere {
             if c.morts > 0 {
                 ui.weak(format!("✝ {}", c.morts));
             }
-            ui.add(egui::Slider::new(&mut c.soldats_voulus, 0.0..=0.6).text("part de soldats").custom_formatter(|v, _| format!("{:.0} %", v * 100.0)));
+            crate::outil::curseur(ui, egui::Slider::new(&mut c.soldats_voulus, 0.0..=0.6).text("part de soldats").custom_formatter(|v, _| format!("{:.0} %", v * 100.0)));
             ui.selectable_value(&mut self.vitesse, 1.0, "×1");
             ui.selectable_value(&mut self.vitesse, 3.0, "×3");
             if ui.button("🆕 Nouvelle colonie").clicked() {
@@ -774,7 +774,7 @@ impl Outil for PetiteFerme {
             }
             change = true;
         }
-        ui.horizontal(|ui| {
+        ui.horizontal_wrapped(|ui| {
             let prix = 25 * (f.parcelles.len() as u32 - 10);
             if f.parcelles.len() < 30 && ui.add_enabled(f.pieces >= prix, egui::Button::new(format!("🟫 Nouvelle parcelle ({prix} 🪙)"))).clicked() {
                 f.pieces -= prix;
@@ -872,10 +872,13 @@ mod tests {
         let mut c = Colonie::new();
         c.miettes = vec![(Pos2::new(30.0, SURFACE as f32 - 0.5), 200.0)];
         let n0 = c.fourmis.len();
+        // au plus haut : des fourmis meurent aussi au hasard, la taille finale seule rendait le test instable (~1 %)
+        let mut max = n0;
         for _ in 0..(120 * 50) {
             c.avancer(0.02);
+            max = max.max(c.fourmis.len());
         }
-        assert!(c.fourmis.len() > n0, "{} fourmis", c.fourmis.len());
+        assert!(max > n0, "{max} fourmis au plus");
         assert!(c.fourmis.iter().all(|f| f.p.x.is_finite()));
     }
 

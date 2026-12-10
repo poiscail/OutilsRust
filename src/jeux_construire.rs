@@ -328,7 +328,7 @@ impl Outil for TowerDefense {
             let (t, niv) = (self.tours[k].t, self.tours[k].niv);
             let prix_up = t.prix() * niv as u32;
             let revente = t.prix() * niv as u32 / 2;
-            ui.horizontal(|ui| {
+            ui.horizontal_wrapped(|ui| {
                 ui.label(format!("{} niveau {niv}", t.nom()));
                 if niv < 3 && ui.add_enabled(self.or >= prix_up, egui::Button::new(format!("⬆ Améliorer ({prix_up} 🪙)"))).clicked() {
                     self.or -= prix_up;
@@ -644,7 +644,7 @@ impl Outil for JeuTrains {
                 }
             }
         });
-        ui.horizontal(|ui| {
+        ui.horizontal_wrapped(|ui| {
             if !self.lance {
                 if ui.button(RichText::new("▶ Lancer les trains").size(16.0)).clicked() {
                     self.arreter();
@@ -968,8 +968,8 @@ impl Outil for PetiteVille {
             ui.label(format!("📅 année {} mois {}", self.v.mois / 12 + 1, self.v.mois % 12 + 1));
             let t = if self.marche { "⏸" } else { "▶" };
             ui.toggle_value(&mut self.marche, t);
-            ui.add(egui::Slider::new(&mut self.vitesse, 1..=10).text("vitesse"));
-            ui.add(egui::Slider::new(&mut self.v.impots, 5..=20).text("% impôts"));
+            crate::outil::curseur(ui, egui::Slider::new(&mut self.vitesse, 1..=10).text("vitesse"));
+            crate::outil::curseur(ui, egui::Slider::new(&mut self.v.impots, 5..=20).text("% impôts"));
         });
         ui.horizontal_wrapped(|ui| {
             for b in Bat::OUTILS {

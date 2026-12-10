@@ -365,7 +365,7 @@ impl ChiffresLettres {
             ui.label(format!("Le plus proche pour l'instant : {proche} (à {})", proche.abs_diff(self.cible)));
         }
         ui.add_space(6.0);
-        ui.horizontal(|ui| {
+        ui.horizontal_wrapped(|ui| {
             if ui.button(RichText::new("🔄 Nouveau tirage").size(16.0)).clicked() {
                 self.nouveau_compte();
             }
@@ -392,7 +392,7 @@ impl ChiffresLettres {
     fn ui_lettres(&mut self, ui: &mut egui::Ui) {
         if self.tirage.is_empty() {
             ui.label("Combien de voyelles ?");
-            ui.horizontal(|ui| {
+            ui.horizontal_wrapped(|ui| {
                 for n in 2..=6 {
                     if ui.button(RichText::new(format!("{n} voyelles")).size(16.0)).clicked() {
                         self.nouvelles_lettres(n);
@@ -464,14 +464,14 @@ impl Outil for ChiffresLettres {
         Cat::Fun
     }
     fn ui(&mut self, ui: &mut egui::Ui) {
-        ui.horizontal(|ui| {
+        ui.horizontal_wrapped(|ui| {
             if ui.selectable_label(!self.lettres_mode, RichText::new("🔢 Le compte est bon").size(18.0)).clicked() {
                 self.lettres_mode = false;
             }
             if ui.selectable_label(self.lettres_mode, RichText::new("🔤 Le mot le plus long").size(18.0)).clicked() {
                 self.lettres_mode = true;
             }
-            ui.add(egui::Slider::new(&mut self.duree, 30..=180).text("secondes").integer());
+            crate::outil::curseur(ui, egui::Slider::new(&mut self.duree, 30..=180).text("secondes").integer());
         });
         ui.separator();
         if self.lettres_mode {

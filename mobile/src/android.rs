@@ -1482,7 +1482,7 @@ pub fn batterie() -> Option<Batterie> {
             if i.is_null() {
                 return Ok(Batterie::default());
             }
-            let mut extra = |env: &mut jni::JNIEnv, k: &str| -> jni::errors::Result<i32> {
+            let extra = |env: &mut jni::JNIEnv, k: &str| -> jni::errors::Result<i32> {
                 let k = env.new_string(k)?;
                 env.call_method(&i, "getIntExtra", "(Ljava/lang/String;I)I", &[JValue::Object(&k), JValue::Int(-1)])?.i()
             };

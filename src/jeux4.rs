@@ -121,9 +121,7 @@ impl Chargements {
         *self.e.lock().unwrap() = EnCours { jeu: g.nom.clone(), debut: Some(Instant::now()), ..Default::default() };
         let (e, jouable) = (self.e.clone(), self.jouable.clone());
         std::thread::spawn(move || {
-            use windows_sys::Win32::UI::Shell::ShellExecuteW;
-            let w = |s: &str| s.encode_utf16().chain([0]).collect::<Vec<u16>>();
-            unsafe { ShellExecuteW(std::ptr::null_mut(), w("open").as_ptr(), w(&g.cmd).as_ptr(), std::ptr::null(), std::ptr::null(), 1) };
+            crate::lanceur::demarrer(&g);
             let t0 = Instant::now();
             loop {
                 std::thread::sleep(Duration::from_millis(250));

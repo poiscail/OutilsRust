@@ -413,7 +413,7 @@ impl Outil for Affiches {
                         self.sale = true;
                     }
                 });
-                ui.horizontal(|ui| {
+                ui.horizontal_wrapped(|ui| {
                     if ui.button(RichText::new("💾 Enregistrer en image (A4)").size(16.0)).clicked() {
                         if let Some(i) = &self.image {
                             self.message = enregistrer_png(i, "affiche.png");
@@ -701,10 +701,10 @@ impl Outil for Motifs {
             }
         });
         ui.horizontal_wrapped(|ui| {
-            if ui.add(egui::Slider::new(&mut self.m.densite, 0.05..=1.0).text("densité")).changed() {
+            if crate::outil::curseur(ui, egui::Slider::new(&mut self.m.densite, 0.05..=1.0).text("densité")).changed() {
                 self.sale = true;
             }
-            if ui.add(egui::Slider::new(&mut self.m.taille, 128..=512).step_by(64.0).text("taille de la tuile")).changed() {
+            if crate::outil::curseur(ui, egui::Slider::new(&mut self.m.taille, 128..=512).step_by(64.0).text("taille de la tuile")).changed() {
                 self.sale = true;
             }
             if ui.button("🎲 Autre tirage").clicked() {
@@ -719,7 +719,7 @@ impl Outil for Motifs {
             self.tuile = Some(t);
             enregistrer("motif", &self.m);
         }
-        ui.horizontal(|ui| {
+        ui.horizontal_wrapped(|ui| {
             if let Some(t) = &self.tuile {
                 if ui.button("💾 Tuile (PNG)").on_hover_text("La petite image qui se répète : pour un logiciel de couture ou de dessin").clicked() {
                     self.message = enregistrer_png(t, "motif.png");

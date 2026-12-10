@@ -57,7 +57,9 @@ public class Notifs extends NotificationListenerService {
         if (!filtre.isEmpty() && filtre.get(0).trim().equals("oui")) {
             Bundle e = n.extras;
             String texte = e.getCharSequence(Notification.EXTRA_TITLE, "") + " " + e.getCharSequence(Notification.EXTRA_TEXT, "");
-            if (pub(n.category, texte, lignes("notifs_mots.txt"))) {
+            // jamais les messages ni les appels : « profitez bien » d'un proche n'est pas une pub
+            boolean message = Notification.CATEGORY_MESSAGE.equals(n.category) || Notification.CATEGORY_CALL.equals(n.category) || Notification.CATEGORY_EMAIL.equals(n.category) || e.containsKey(Notification.EXTRA_MESSAGES);
+            if (!message && pub(n.category, texte, lignes("notifs_mots.txt"))) {
                 cancelNotification(sbn.getKey());
                 synchronized (bloquees) {
                     bloquees.add(0, sbn.getPackageName() + "\t" + texte.replace('\n', ' ').replace('\t', ' '));

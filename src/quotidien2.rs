@@ -584,7 +584,7 @@ impl Outil for Agenda {
         ui.heading("Agenda");
         let (auj, _) = maintenant();
         let (a, m) = self.mois;
-        ui.horizontal(|ui| {
+        ui.horizontal_wrapped(|ui| {
             if ui.button("◀").clicked() {
                 self.mois = if m == 1 { (a - 1, 12) } else { (a, m - 1) };
             }
@@ -632,7 +632,7 @@ impl Outil for Agenda {
         du_jour.sort_by_key(|e| e.heure);
         let mut retirer = None;
         for e in &du_jour {
-            ui.horizontal(|ui| {
+            ui.horizontal_wrapped(|ui| {
                 ui.label(RichText::new(texte_heure(e.heure)).monospace());
                 ui.label(&e.titre);
                 if e.repete != Repete::Jamais {
@@ -730,7 +730,7 @@ impl Outil for Dictee {
     fn ui(&mut self, ui: &mut egui::Ui) {
         ui.heading("Dictée vocale");
         ui.weak("Parle, Windows écrit (ponctuation comprise : dis « virgule », « point », « à la ligne »). Fonctionne aussi partout ailleurs avec Win+H.");
-        ui.horizontal(|ui| {
+        ui.horizontal_wrapped(|ui| {
             if ui.button(RichText::new("🎙 Dicter").size(18.0)).clicked() {
                 self.focus = true;
                 std::thread::spawn(|| {
@@ -857,7 +857,7 @@ impl Outil for EauCalories {
                 ui.label(RichText::new(if i < j.eau { "🥛" } else { "◻" }).size(24.0));
             }
         });
-        ui.horizontal(|ui| {
+        ui.horizontal_wrapped(|ui| {
             if ui.button(RichText::new("➕ Un verre").size(16.0)).clicked() {
                 j.eau += 1;
             }
@@ -872,7 +872,7 @@ impl Outil for EauCalories {
         ui.add(egui::ProgressBar::new(total as f32 / ok.max(1) as f32).desired_width(400.0));
         let mut retirer = None;
         for (i, (n, k)) in j.repas.iter().enumerate() {
-            ui.horizontal(|ui| {
+            ui.horizontal_wrapped(|ui| {
                 ui.label(format!("{n} — {k} kcal"));
                 if ui.small_button("✖").clicked() {
                     retirer = Some(i);
@@ -927,7 +927,7 @@ impl Outil for EauCalories {
                 ui.label("Objectif calories");
                 ui.add(egui::DragValue::new(&mut s.objectif_kcal).range(800..=6000).suffix(" kcal"));
             });
-            ui.horizontal(|ui| {
+            ui.horizontal_wrapped(|ui| {
                 ui.checkbox(&mut s.rappel_eau, "Me rappeler de boire toutes les");
                 ui.add(egui::DragValue::new(&mut s.intervalle).range(15..=240).suffix(" min"));
                 ui.weak("(de 9 h à 22 h, pas pendant un jeu)");
