@@ -168,7 +168,8 @@ impl Outil for MaBoutique {
         }
         ui.weak("Commande ton stock chez le grossiste, règle tes prix, puis ouvre la boutique. Baguettes et croissants ne se gardent pas. Trop cher : les clients partent ; rupture de stock : ta réputation baisse.");
         let mut total = 0.0;
-        egui::Grid::new("boutique").striped(true).num_columns(6).show(ui, |ui| {
+        // le tableau défile tout seul en largeur : sur téléphone, le reste de la page garde la largeur de l'écran
+        egui::ScrollArea::horizontal().id_salt("boutique_large").show(ui, |ui| egui::Grid::new("boutique").striped(true).num_columns(6).show(ui, |ui| {
             for t in ["Produit", "En stock", "Prix d'achat", "Commander", "Prix de vente", "Marge"] {
                 ui.strong(t);
             }
@@ -197,7 +198,7 @@ impl Outil for MaBoutique {
                 ui.label(RichText::new(format!("{m:+.2} €")).color(if m <= 0.0 { ROSE } else { VERT }));
                 ui.end_row();
             }
-        });
+        }));
         ui.horizontal_wrapped(|ui| {
             if total > 0.0 {
                 let ok = total <= b.argent;
@@ -496,7 +497,10 @@ impl Outil for Fourmiliere {
             if c.morts > 0 {
                 ui.weak(format!("✝ {}", c.morts));
             }
-            crate::outil::curseur(ui, egui::Slider::new(&mut c.soldats_voulus, 0.0..=0.6).text("part de soldats").custom_formatter(|v, _| format!("{:.0} %", v * 100.0)));
+            if ui.available_size_before_wrap().x < 330.0 {
+                ui.end_row(); // le curseur ne se coupe pas tout seul en fin de ligne
+            }
+            ui.add(egui::Slider::new(&mut c.soldats_voulus, 0.0..=0.6).text("part de soldats").custom_formatter(|v, _| format!("{:.0} %", v * 100.0)));
             ui.selectable_value(&mut self.vitesse, 1.0, "×1");
             ui.selectable_value(&mut self.vitesse, 3.0, "×3");
             if ui.button("🆕 Nouvelle colonie").clicked() {

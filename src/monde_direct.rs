@@ -223,7 +223,7 @@ impl Outil for Webcams {
                         self.rafraichir();
                     }
                 });
-                ui.horizontal_wrapped(|ui| {
+                ui.horizontal(|ui| {
                     ui.label("Rafraîchir toutes les");
                     if ui.add(egui::DragValue::new(&mut self.r.rafraichir).range(10..=3600).suffix(" s")).changed() {
                         enregistrer("webcams", &self.r);
@@ -239,7 +239,7 @@ impl Outil for Webcams {
                         for (k, w) in self.r.perso.iter().enumerate() {
                             ui.vertical(|ui| {
                                 ui.set_width(larg);
-                                ui.horizontal_wrapped(|ui| {
+                                ui.horizontal(|ui| {
                                     ui.strong(&w.nom);
                                     if !w.page.is_empty() && ui.small_button("▶ direct").clicked() {
                                         ouvrir_lien(ui, &w.page);
@@ -289,7 +289,7 @@ impl Outil for Webcams {
                         }
                         ui.label(RichText::new(w.0).size(16.0).strong());
                         ui.label(w.2);
-                        ui.horizontal_wrapped(|ui| {
+                        ui.horizontal(|ui| {
                             if ui.button("▶ Direct").clicked() {
                                 ouvrir_lien(ui, &lien_direct(w.5));
                             }
@@ -462,7 +462,7 @@ impl Outil for ImageEspace {
         });
         if !self.message.is_empty() {
             ui.colored_label(ROSE, &self.message);
-            ui.horizontal(|ui| {
+            ui.horizontal_wrapped(|ui| {
                 ui.label("Ta clé NASA (facultative) :");
                 if ui.add(egui::TextEdit::singleline(&mut self.cle).desired_width(260.0)).changed() {
                     enregistrer("apod_reglages", &ReglagesApod { cle: self.cle.clone(), anglais: !self.francais });
@@ -696,7 +696,10 @@ impl Outil for Antennes {
             if choisir_lieu(ui, &mut self.lieu, &mut self.saisie, &mut self.message) {
                 self.chercher();
             }
-            crate::outil::curseur(ui, egui::Slider::new(&mut self.rayon_km, 0.5..=10.0).text("km autour").step_by(0.5));
+            if ui.available_size_before_wrap().x < 260.0 {
+                ui.end_row(); // le curseur ne se coupe pas tout seul en fin de ligne
+            }
+            ui.add(egui::Slider::new(&mut self.rayon_km, 0.5..=10.0).text("km autour").step_by(0.5));
             if ui.button(RichText::new("📡 Chercher les antennes").size(16.0)).clicked() {
                 self.chercher();
             }
@@ -748,11 +751,9 @@ impl Outil for Antennes {
                 }
             }
         });
-        // radar à gauche et liste à droite ; l'un sous l'autre sur un écran étroit (téléphone)
-        let etroit = ui.available_width() < 600.0;
-        let disposition = if etroit { egui::Layout::top_down(egui::Align::Min) } else { egui::Layout::left_to_right(egui::Align::Min) };
-        ui.with_layout(disposition, |ui| {
-            let cote = if etroit { ui.available_width().min(420.0) } else { (ui.available_height() - 4.0).min(ui.available_width() * 0.55).max(240.0) };
+        ui.horizontal_top(|ui| {
+            // radar
+            let cote = (ui.available_height() - 4.0).min(ui.available_width() * 0.55).max(240.0);
             let (r, p) = ui.allocate_painter(Vec2::splat(cote), Sense::click());
             let c = r.rect.center();
             let ray = cote / 2.0 - 8.0;

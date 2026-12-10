@@ -328,7 +328,7 @@ impl Outil for TowerDefense {
             let (t, niv) = (self.tours[k].t, self.tours[k].niv);
             let prix_up = t.prix() * niv as u32;
             let revente = t.prix() * niv as u32 / 2;
-            ui.horizontal_wrapped(|ui| {
+            ui.horizontal(|ui| {
                 ui.label(format!("{} niveau {niv}", t.nom()));
                 if niv < 3 && ui.add_enabled(self.or >= prix_up, egui::Button::new(format!("⬆ Améliorer ({prix_up} 🪙)"))).clicked() {
                     self.or -= prix_up;
@@ -664,7 +664,7 @@ impl Outil for JeuTrains {
             ui.label(RichText::new(&self.message).size(16.0));
         }
         let (lw, lh) = (self.g[0].len(), self.g.len());
-        let c = (ui.available_width() / lw as f32).min((ui.available_height() - 10.0) / lh as f32).clamp(28.0, 70.0);
+        let c = (ui.available_width() / lw as f32).min((ui.available_height() - 10.0) / lh as f32).clamp(20.0, 70.0);
         let (r, p) = ui.allocate_painter(Vec2::new(c * lw as f32, c * lh as f32), Sense::click_and_drag());
         let o = r.rect.min;
         p.rect_filled(r.rect, 4.0, Color32::from_rgb(90, 140, 80));
@@ -968,8 +968,15 @@ impl Outil for PetiteVille {
             ui.label(format!("📅 année {} mois {}", self.v.mois / 12 + 1, self.v.mois % 12 + 1));
             let t = if self.marche { "⏸" } else { "▶" };
             ui.toggle_value(&mut self.marche, t);
-            crate::outil::curseur(ui, egui::Slider::new(&mut self.vitesse, 1..=10).text("vitesse"));
-            crate::outil::curseur(ui, egui::Slider::new(&mut self.v.impots, 5..=20).text("% impôts"));
+            // un curseur ne se coupe pas tout seul en fin de ligne
+            if ui.available_size_before_wrap().x < 260.0 {
+                ui.end_row();
+            }
+            ui.add(egui::Slider::new(&mut self.vitesse, 1..=10).text("vitesse"));
+            if ui.available_size_before_wrap().x < 260.0 {
+                ui.end_row();
+            }
+            ui.add(egui::Slider::new(&mut self.v.impots, 5..=20).text("% impôts"));
         });
         ui.horizontal_wrapped(|ui| {
             for b in Bat::OUTILS {
@@ -994,7 +1001,7 @@ impl Outil for PetiteVille {
         if !self.message.is_empty() {
             ui.colored_label(ROSE, &self.message);
         }
-        let c = (ui.available_width() / LV as f32).min((ui.available_height() - 10.0) / HV as f32).clamp(18.0, 48.0);
+        let c = (ui.available_width() / LV as f32).min((ui.available_height() - 10.0) / HV as f32).clamp(14.0, 48.0);
         let (r, p) = ui.allocate_painter(Vec2::new(c * LV as f32, c * HV as f32), Sense::click_and_drag());
         let o = r.rect.min;
         for k in 0..LV * HV {

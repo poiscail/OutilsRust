@@ -154,8 +154,8 @@ impl Lien {
                 }
                 ui.weak(format!("Ton adresse : {}", crate::telephone::ip_locale().unwrap_or_default()));
             });
-            ui.horizontal(|ui| {
-                ui.add(egui::TextEdit::singleline(&mut self.ip).hint_text("adresse de l'autre PC (ex. 192.168.1.20)").desired_width(220.0));
+            ui.horizontal_wrapped(|ui| {
+                ui.add(egui::TextEdit::singleline(&mut self.ip).hint_text("adresse de l'autre PC (ex. 192.168.1.20)").desired_width(ui.available_width().min(220.0)));
                 if ui.button("🔗 Rejoindre").clicked() && !self.ip.trim().is_empty() {
                     self.hote = false;
                     let r = format!("{}:{}", self.ip.trim(), self.port).parse().map_err(|_| "adresse invalide".to_string()).and_then(|a| TcpStream::connect_timeout(&a, Duration::from_secs(5)).map_err(|e| e.to_string()));
@@ -456,7 +456,7 @@ impl Cartes {
             ui.weak(format!("pli n° {}", self.tours));
         });
         let fini = self.tas[0].is_empty() || self.tas[1].is_empty() || self.tours >= 1500;
-        ui.horizontal_wrapped(|ui| {
+        ui.horizontal(|ui| {
             if ui.add_enabled(!fini, egui::Button::new(RichText::new("🃏 Retourner").size(18.0))).clicked() {
                 self.tour_bataille();
             }
@@ -472,8 +472,8 @@ impl Cartes {
         if self.auto {
             ui.ctx().request_repaint_after(Duration::from_millis(100));
         }
-        // largeur du téléphone si l'écran est petit
-        let (zone, _) = ui.allocate_exact_size(Vec2::new(ui.available_width().min(520.0), 170.0), Sense::hover());
+        let w = ui.available_width().min(520.0);
+        let (zone, _) = ui.allocate_exact_size(Vec2::new(w, 170.0), Sense::hover());
         ui.painter().rect_filled(zone, 10.0, Color32::from_rgb(25, 80, 50));
         // cartes visibles : les deux dernières face visible, les cachées des batailles entre elles
         let n = self.table.len();
@@ -481,7 +481,7 @@ impl Cartes {
             let joueur = k % 2;
             let rang = k / 2;
             let visible = rang % 2 == 0 || k + 2 >= n;
-            let x = zone.left() + 30.0 + joueur as f32 * (zone.width() / 2.0 - 10.0) + rang as f32 * 16.0;
+            let x = zone.left() + 20.0 + joueur as f32 * w / 2.0 + rang as f32 * 16.0;
             let r = Rect::from_min_size(egui::pos2(x, zone.top() + 20.0), Vec2::new(90.0, 130.0));
             self.dessiner_carte(ui, r, visible.then_some(*c), false);
         }
@@ -496,7 +496,7 @@ impl Cartes {
     }
 
     fn ui_huit(&mut self, ui: &mut egui::Ui) {
-        ui.horizontal_wrapped(|ui| {
+        ui.horizontal(|ui| {
             ui.label(RichText::new(format!("Victoires : toi {} — ordi {}", self.victoires.0, self.victoires.1)).strong());
             if ui.button("Nouvelle donne").clicked() {
                 self.nouveau_huit();
@@ -505,16 +505,15 @@ impl Cartes {
         let fini = self.main[0].is_empty() || self.main[1].is_empty();
         // main de l'ordi (dos)
         let (zone, _) = ui.allocate_exact_size(Vec2::new(ui.available_width().min(620.0), 92.0), Sense::hover());
-        let pas = ((zone.width() - 60.0) / self.main[1].len().max(2) as f32).min(22.0);
         for k in 0..self.main[1].len() {
-            let r = Rect::from_min_size(zone.min + Vec2::new(k as f32 * pas, 0.0), Vec2::new(60.0, 88.0));
+            let r = Rect::from_min_size(zone.min + Vec2::new(k as f32 * 22.0, 0.0), Vec2::new(60.0, 88.0));
             self.dessiner_carte(ui, r, None, false);
         }
         // pioche et défausse
         let (zone, _) = ui.allocate_exact_size(Vec2::new(ui.available_width().min(620.0), 140.0), Sense::hover());
-        let gauche = (zone.width() - 300.0).clamp(0.0, 120.0);
-        let rp = Rect::from_min_size(zone.min + Vec2::new(gauche, 5.0), Vec2::new(90.0, 130.0));
-        let rd = Rect::from_min_size(zone.min + Vec2::new(gauche + 120.0, 5.0), Vec2::new(90.0, 130.0));
+        let x0 = if zone.width() < 620.0 { 10.0 } else { 120.0 }; // téléphone : pioche contre le bord
+        let rp = Rect::from_min_size(zone.min + Vec2::new(x0, 5.0), Vec2::new(90.0, 130.0));
+        let rd = Rect::from_min_size(zone.min + Vec2::new(x0 + 120.0, 5.0), Vec2::new(90.0, 130.0));
         if !self.pioche.is_empty() || self.defausse.len() > 1 {
             self.dessiner_carte(ui, rp, None, false);
         }
@@ -536,7 +535,7 @@ impl Cartes {
         self.main[0].sort_by_key(|c| (c.c, c.v));
         let n = self.main[0].len();
         let largeur = ui.available_width().min(640.0);
-        let ecart = ((largeur - 90.0) / (n.max(2) - 1) as f32).min(64.0);
+        let ecart = if n > 1 { ((largeur - 90.0) / (n - 1) as f32).min(64.0) } else { 64.0 };
         let (zone, _) = ui.allocate_exact_size(Vec2::new(largeur, 140.0), Sense::hover());
         let mut jouee = None;
         for k in 0..n {
@@ -562,7 +561,7 @@ impl Cartes {
             }
         }
         if self.choix_couleur {
-            ui.horizontal_wrapped(|ui| {
+            ui.horizontal(|ui| {
                 ui.label("Tu demandes :");
                 for k in 0..4u8 {
                     if ui.button(RichText::new(SYMBOLES[k as usize].to_string()).size(24.0).color(if k == 1 || k == 2 { Color32::from_rgb(230, 60, 70) } else { Color32::WHITE })).clicked() {
@@ -787,7 +786,7 @@ impl Navale {
     }
 
     fn grille(&self, ui: &mut egui::Ui, id: &str, moi: bool, cliquable: bool) -> Option<usize> {
-        let c = ((ui.available_width() - 2.0) / 10.0).clamp(20.0, 30.0);
+        let c = 30.0;
         let (zone, _) = ui.allocate_exact_size(Vec2::splat(c * 10.0 + 2.0), Sense::hover());
         ui.painter().rect_filled(zone, 4.0, Color32::from_rgb(20, 50, 90));
         let mut clic = None;
@@ -882,7 +881,7 @@ impl Outil for Navale {
         Cat::Fun
     }
     fn ui(&mut self, ui: &mut egui::Ui) {
-        ui.horizontal_wrapped(|ui| {
+        ui.horizontal(|ui| {
             if ui.selectable_label(!self.reseau, RichText::new("🤖 Contre l'ordi").size(16.0)).clicked() && self.reseau {
                 self.reseau = false;
                 self.lien.quitter();
@@ -920,25 +919,18 @@ impl Outil for Navale {
         });
         let peut_tirer = en_jeu && self.mon_tour && !self.attente_reponse;
         let mut tir = None;
-        let adversaire = |s: &Self, ui: &mut egui::Ui| {
-            ui.label(if peut_tirer { "Chez l'adversaire — à toi de tirer !" } else { "Chez l'adversaire" });
-            s.grille(ui, "lui", false, peut_tirer)
-        };
-        if ui.available_width() < 640.0 {
-            // téléphone : la grille où l'on tire d'abord, sa flotte en dessous
-            tir = adversaire(self, ui);
-            ui.label("Ma flotte");
-            self.grille(ui, "moi", true, false);
-        } else {
-            ui.horizontal(|ui| {
-                ui.vertical(|ui| {
-                    ui.label("Ma flotte");
-                    self.grille(ui, "moi", true, false);
-                });
-                ui.add_space(20.0);
-                ui.vertical(|ui| tir = adversaire(self, ui));
+        // téléphone : les deux grilles l'une sous l'autre
+        ui.with_layout(if ui.available_width() < 640.0 { egui::Layout::top_down(egui::Align::Min) } else { egui::Layout::left_to_right(egui::Align::Center) }, |ui| {
+            ui.vertical(|ui| {
+                ui.label("Ma flotte");
+                self.grille(ui, "moi", true, false);
             });
-        }
+            ui.add_space(20.0);
+            ui.vertical(|ui| {
+                ui.label(if peut_tirer { "Chez l'adversaire — à toi de tirer !" } else { "Chez l'adversaire" });
+                tir = self.grille(ui, "lui", false, peut_tirer);
+            });
+        });
         if let Some(k) = tir {
             self.commence = true;
             if self.reseau {
@@ -1190,7 +1182,10 @@ impl Outil for SnakeDeux {
                 self.relancer();
             }
             if !client {
-                crate::outil::curseur(ui, egui::Slider::new(&mut self.vitesse, 60..=200).text("ms par pas").integer());
+                if ui.available_size_before_wrap().x < 260.0 {
+                    ui.end_row();
+                }
+                ui.add(egui::Slider::new(&mut self.vitesse, 60..=200).text("ms par pas").integer());
             }
         });
         ui.weak(if self.reseau {
@@ -1232,7 +1227,7 @@ impl Outil for SnakeDeux {
             }
         }
         // dessin
-        let c = 18.0;
+        let c = (ui.available_width() / SL as f32).min(18.0);
         let (zone, _) = ui.allocate_exact_size(Vec2::new(SL as f32 * c, SH as f32 * c), Sense::hover());
         let p = ui.painter();
         p.rect_filled(zone, 6.0, Color32::from_rgb(22, 18, 32));
@@ -1510,7 +1505,7 @@ impl Outil for Dames {
             None if mes_coups.first().is_some_and(|m| !m.prises.is_empty()) => format!("À toi : prise obligatoire ({} pièce{})", mes_coups[0].prises.len(), if mes_coups[0].prises.len() > 1 { "s" } else { "" }),
             None => "À toi (blancs)".to_string(),
         }).size(17.0));
-        let c = 50.0;
+        let c = (ui.available_width() / 10.0).min(50.0);
         let (zone, _) = ui.allocate_exact_size(Vec2::splat(c * 10.0), Sense::hover());
         let mut clic = None;
         let destinations: Vec<usize> = self.choisie.map(|s| mes_coups.iter().filter(|m| m.chemin[0] == s).map(|m| *m.chemin.last().unwrap()).collect()).unwrap_or_default();
@@ -1666,7 +1661,7 @@ impl Outil for SudokuJour {
             ui.ctx().request_repaint_after(Duration::from_millis(500));
         }
         let serie = if self.e.dernier_reussi >= self.e.jour - 1 { self.e.serie } else { 0 };
-        ui.horizontal(|ui| {
+        ui.horizontal_wrapped(|ui| {
             let niveau = match self.e.jour.rem_euclid(7) {
                 2 | 3 => "difficile",
                 0 | 1 => "moyen",
@@ -1706,7 +1701,7 @@ impl Outil for SudokuJour {
                 enregistrer("sudoku_jour", &self.e);
             }
         }
-        let c = 46.0;
+        let c = (ui.available_width() / 9.0).min(46.0);
         let (zone, _) = ui.allocate_exact_size(Vec2::splat(c * 9.0), Sense::hover());
         let sel = self.choisie.map(|i| saisie[i]).filter(|v| *v != 0);
         for i in 0..81 {
@@ -1904,7 +1899,7 @@ impl Outil for QuizDrapeaux {
                 drapeau(ui, PAYS[bonne].0, 260.0);
             }
             ModeQuiz::Capitales => {
-                ui.horizontal(|ui| {
+                ui.horizontal_wrapped(|ui| {
                     drapeau(ui, PAYS[bonne].0, 70.0);
                     ui.label(RichText::new(format!("Quelle est la capitale de : {} ?", PAYS[bonne].1)).size(20.0).strong());
                 });
@@ -1912,10 +1907,11 @@ impl Outil for QuizDrapeaux {
         }
         ui.add_space(8.0);
         let mut clic = None;
+        let lb = ((ui.available_width() - 16.0) / 2.0).min(240.0);
         egui::Grid::new("quiz_choix").spacing(Vec2::splat(8.0)).show(ui, |ui| {
             for (k, &c) in choix.iter().enumerate() {
                 let texte = if self.mode == ModeQuiz::Drapeaux { PAYS[c].1 } else { PAYS[c].2 };
-                let mut b = egui::Button::new(RichText::new(texte).size(17.0)).min_size(Vec2::new(240.0, 44.0));
+                let mut b = egui::Button::new(RichText::new(texte).size(17.0)).min_size(Vec2::new(lb, 44.0));
                 if let Some(r) = self.repondu {
                     if c == bonne {
                         b = b.fill(Color32::from_rgb(40, 130, 70));

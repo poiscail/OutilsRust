@@ -837,7 +837,7 @@ impl Outil for TirsAuBut {
         let dt = pas(&mut self.dernier);
         ui.ctx().request_repaint_after(Duration::from_millis(16));
         let fin = self.fini();
-        ui.horizontal(|ui| {
+        ui.horizontal_wrapped(|ui| {
             ui.label(RichText::new(format!("Toi {} — {} Ordi", self.score[0], self.score[1])).size(24.0).strong());
             for (joueur, but) in &self.historique {
                 ui.label(RichText::new(if *but { "●" } else { "○" }).color(if *joueur { ROSE } else { OR }).size(18.0));

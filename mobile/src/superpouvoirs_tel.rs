@@ -104,6 +104,10 @@ impl SuperPouvoirs {
             ui.label("2. Touche « Associer » ci-dessous : une notification d'Outils apparaît.");
             ui.label("3. Dans les options pour les développeurs : allume « Débogage sans fil », ouvre-le, puis « Associer l'appareil avec un code d'association ».");
             ui.label("4. Sans fermer cet écran, descends le volet des notifications : « Taper le code » dans celle d'Outils, et tape les 6 chiffres.");
+            // le code se tape dans une notification : sans elles, l'association ne peut pas marcher
+            if android::version_android() >= 33 && !autorisation(ui, &["android.permission.POST_NOTIFICATIONS"], "Le code se tape dans une notification d'Outils : autorise d'abord les notifications.", "🔔 Autoriser les notifications") {
+                return;
+            }
             if !occupe && gros_bouton(ui, "🔗 Associer") {
                 en_fond(&self.e, "J'attends le code dans la notification…", adb_tel::associer);
             }

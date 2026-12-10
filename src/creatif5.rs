@@ -362,10 +362,12 @@ impl Outil for Affiches {
                 }
             }
         });
-        let largeur_apercu = (ui.available_width() * 0.42).clamp(220.0, 520.0);
-        ui.horizontal_top(|ui| {
+        // téléphone : l'aperçu passe sous les champs, en pleine largeur
+        let etroit = ui.available_width() < 600.0;
+        let largeur_apercu = if etroit { ui.available_width() } else { (ui.available_width() * 0.42).clamp(220.0, 520.0) };
+        ui.with_layout(if etroit { egui::Layout::top_down(egui::Align::Min) } else { egui::Layout::left_to_right(egui::Align::Min) }, |ui| {
             ui.vertical(|ui| {
-                ui.set_width((ui.available_width() - largeur_apercu - 16.0).max(260.0));
+                ui.set_width(if etroit { ui.available_width() } else { (ui.available_width() - largeur_apercu - 16.0).max(260.0) });
                 let noms = ["Titre", "Sous-titre", "Date", "Lieu", "Texte", "Contact (téléphone…)"];
                 egui::Grid::new("affiche_champs").num_columns(2).show(ui, |ui| {
                     for (k, n) in noms.iter().enumerate() {
@@ -701,10 +703,13 @@ impl Outil for Motifs {
             }
         });
         ui.horizontal_wrapped(|ui| {
-            if crate::outil::curseur(ui, egui::Slider::new(&mut self.m.densite, 0.05..=1.0).text("densité")).changed() {
+            if ui.add(egui::Slider::new(&mut self.m.densite, 0.05..=1.0).text("densité")).changed() {
                 self.sale = true;
             }
-            if crate::outil::curseur(ui, egui::Slider::new(&mut self.m.taille, 128..=512).step_by(64.0).text("taille de la tuile")).changed() {
+            if ui.available_size_before_wrap().x < 300.0 {
+                ui.end_row(); // le curseur ne se coupe pas tout seul en fin de ligne
+            }
+            if ui.add(egui::Slider::new(&mut self.m.taille, 128..=512).step_by(64.0).text("taille de la tuile")).changed() {
                 self.sale = true;
             }
             if ui.button("🎲 Autre tirage").clicked() {

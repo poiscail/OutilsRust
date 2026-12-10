@@ -437,7 +437,7 @@ impl Outil for Donjon {
         let dt = ui.input(|i| i.stable_dt).min(0.1);
         self.t += dt;
         let niv = niveau(self.progres.mo);
-        ui.horizontal(|ui| {
+        ui.horizontal_wrapped(|ui| {
             ui.heading("⚔ Donjon du ménage");
             ui.add_space(20.0);
             ui.label(RichText::new(format!("🧙 Niveau {niv} · {}", titre(niv))).strong().color(Color32::from_rgb(200, 180, 255)));
@@ -445,7 +445,7 @@ impl Outil for Donjon {
         });
         // barre d'expérience
         let (a, b) = (((niv - 1) as f64).powi(2) * 40.0, (niv as f64).powi(2) * 40.0);
-        ui.add(egui::ProgressBar::new(((self.progres.mo - a) / (b - a)) as f32).desired_height(6.0).desired_width(300.0));
+        ui.add(egui::ProgressBar::new(((self.progres.mo - a) / (b - a)) as f32).desired_height(6.0).desired_width(ui.available_width().min(300.0)));
         ui.weak("Chaque dossier est une salle, les fichiers inutiles sont des monstres. Les vaincre les envoie à la corbeille : rien n'est perdu pour de vrai.");
         let vide = self.monstres.lock().unwrap().is_empty();
         ui.horizontal_wrapped(|ui| {

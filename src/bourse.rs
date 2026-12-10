@@ -397,7 +397,7 @@ impl Outil for Bourse {
             ui.label(format!("· 💶 à placer : {}", euros(self.p.especes)));
         });
         ui.weak("Argent pour de faux, vrais prix (avec un peu de retard). Une action, c'est un petit morceau d'une entreprise : si elle marche bien, sa valeur monte.");
-        ui.horizontal(|ui| {
+        ui.horizontal_wrapped(|ui| {
             for (k, t) in ["📈 Marché", "💼 Mes actions", "🏆 Classement", "📜 Historique"].iter().enumerate() {
                 ui.selectable_value(&mut self.onglet, k, *t);
             }
@@ -410,7 +410,7 @@ impl Outil for Bourse {
         let mut choisir: Option<(String, String)> = None;
         match self.onglet {
             0 => {
-                ui.horizontal(|ui| {
+                ui.horizontal_wrapped(|ui| {
                     let r = ui.add(egui::TextEdit::singleline(&mut self.recherche).hint_text("🔎 une entreprise (ex. : Peugeot, Spotify)").desired_width(260.0));
                     if (r.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter))) || ui.button("Chercher").clicked() {
                         let (q, t) = (self.recherche.clone(), self.trouves.clone());
@@ -430,7 +430,7 @@ impl Outil for Bourse {
                             rubrique = r;
                             ui.label(RichText::new(r).strong());
                         }
-                        ui.horizontal(|ui| {
+                        ui.horizontal_wrapped(|ui| {
                             let sel = self.choisi.as_ref().is_some_and(|c| c.0 == s);
                             if ui.selectable_label(sel, format!("{n}")).clicked() {
                                 choisir = Some((s.to_string(), n.to_string()));
@@ -479,7 +479,7 @@ impl Outil for Bourse {
                 }
             }
             2 => {
-                ui.horizontal(|ui| {
+                ui.horizontal_wrapped(|ui| {
                     ui.label("Mon pseudo :");
                     if ui.add(egui::TextEdit::singleline(&mut self.p.pseudo).desired_width(140.0)).changed() {
                         enregistrer("bourse", &self.p);
@@ -489,7 +489,7 @@ impl Outil for Bourse {
                         self.message = "Code copié : envoie-le à tes amis !".into();
                     }
                 });
-                ui.horizontal(|ui| {
+                ui.horizontal_wrapped(|ui| {
                     ui.add(egui::TextEdit::singleline(&mut self.code_ami).hint_text("colle le code BOURSE:… d'un ami").desired_width(280.0));
                     if !self.code_ami.trim().is_empty() {
                         match lire_code(&self.code_ami) {

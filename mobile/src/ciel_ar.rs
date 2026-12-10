@@ -98,6 +98,9 @@ impl Outil for CielAr {
                 self.cam = None;
                 self.tex = None;
             }
+            if ui.available_size_before_wrap().x < 220.0 {
+                ui.end_row();
+            }
             ui.label("Zoom");
             ui.add(egui::Slider::new(&mut self.champ, 30.0..=90.0).show_value(false).suffix("°"));
         });

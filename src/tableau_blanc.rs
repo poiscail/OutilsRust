@@ -257,7 +257,10 @@ impl Outil for TableauBlanc {
                     self.gomme = false;
                 }
             }
-            crate::outil::curseur(ui, egui::Slider::new(&mut self.r.epaisseur, 1.0..=30.0).text("épaisseur"));
+            if ui.available_size_before_wrap().x < 260.0 {
+                ui.end_row(); // le curseur ne se coupe pas tout seul en fin de ligne
+            }
+            ui.add(egui::Slider::new(&mut self.r.epaisseur, 1.0..=30.0).text("épaisseur"));
             ui.toggle_value(&mut self.gomme, "🧽 Gomme (efface un trait)");
             if ui.button("↶ Annuler mon dernier trait").clicked() {
                 if let Some(k) = self.traits.iter().rposition(|t| t.auteur == self.r.nom) {

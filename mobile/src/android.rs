@@ -230,9 +230,37 @@ pub fn a_permission(p: &str) -> bool {
 /// Autorisations déjà demandées depuis le lancement (pour repérer un refus).
 static DEMANDEES: std::sync::Mutex<Vec<String>> = std::sync::Mutex::new(Vec::new());
 
-/// Outils l'a déjà demandée et elle n'est toujours pas donnée (refus, ou Android ne repose plus la question).
+fn deja_demandee(p: &str) -> bool {
+    DEMANDEES.lock().unwrap().iter().any(|x| x == p)
+}
+
+/// Android conseille d'expliquer avant de redemander : vrai après un premier « Refuser ».
+fn expliquer_avant(p: &str) -> bool {
+    #[cfg(target_os = "android")]
+    {
+        use jni::objects::JValue;
+        return jni_::avec(|env, act| {
+            let s = env.new_string(p)?;
+            env.call_method(act, "shouldShowRequestPermissionRationale", "(Ljava/lang/String;)Z", &[JValue::Object(&s)])?.z()
+        })
+        .unwrap_or(false);
+    }
+    #[allow(unreachable_code)]
+    {
+        let _ = p;
+        false
+    }
+}
+
+/// Refusée une fois : Android reposera la question si on touche encore le bouton.
+pub fn refusee_une_fois(p: &str) -> bool {
+    !a_permission(p) && deja_demandee(p) && expliquer_avant(p)
+}
+
+/// Refusée pour de bon (deux refus, ou « Ne plus demander ») : Android n'affiche plus la fenêtre,
+/// il faut passer par les réglages.
 pub fn refusee(p: &str) -> bool {
-    !a_permission(p) && DEMANDEES.lock().unwrap().iter().any(|x| x == p)
+    !a_permission(p) && deja_demandee(p) && !expliquer_avant(p)
 }
 
 /// Affiche la demande d'autorisation d'Android (la réponse se lit ensuite avec `a_permission`).
@@ -1156,12 +1184,16 @@ pub fn ouvrir_reglage(action: &str, pour_outils: bool) {
     #[cfg(target_os = "android")]
     {
         use jni::objects::JValue;
-        let _ = jni_::avec(|env, act| {
+        let ok = jni_::avec(|env, act| {
             let p = jni_::paquet(env, act)?;
             let i = jni_::intention(env, action, pour_outils.then(|| format!("package:{p}")).as_deref())?;
             env.call_method(act, "startActivity", "(Landroid/content/Intent;)V", &[JValue::Object(&i)])?;
             Ok(())
         });
+        // certains téléphones n'ont pas cet écran : on ouvre au moins la fiche d'Outils
+        if ok.is_none() && action != "android.settings.APPLICATION_DETAILS_SETTINGS" {
+            ouvrir_reglage("android.settings.APPLICATION_DETAILS_SETTINGS", true);
+        }
     }
     let _ = (action, pour_outils);
 }

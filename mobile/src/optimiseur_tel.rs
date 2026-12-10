@@ -560,6 +560,7 @@ impl Optimiseur {
             ui.label("Pour savoir quelles applis tu n'utilises jamais et lesquelles consomment en cachette, Outils doit voir l'utilisation de chacune.");
             reglage(ui, "📊 Autoriser l'accès à l'utilisation", "android.settings.USAGE_ACCESS_SETTINGS");
             ui.weak("Trouve Outils dans la liste et active-le, puis reviens avec ←.");
+            crate::commun::restreint_ui(ui, 35);
             ui.ctx().request_repaint_after(Duration::from_secs(1));
             return;
         }

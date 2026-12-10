@@ -420,11 +420,20 @@ impl Outil for Physique {
             let t = if self.pause { "▶ Reprendre" } else { "⏸ Pause" };
             ui.toggle_value(&mut self.pause, t);
             ui.toggle_value(&mut self.ralenti, "🐢 Ralenti");
+            if ui.available_size_before_wrap().x < 220.0 {
+                ui.end_row(); // un curseur ne se coupe pas tout seul en fin de ligne
+            }
             ui.label("Gravité");
             ui.add(egui::Slider::new(&mut self.monde.gravite, -600.0..=2500.0).show_value(false));
+            if ui.available_size_before_wrap().x < 220.0 {
+                ui.end_row(); // un curseur ne se coupe pas tout seul en fin de ligne
+            }
             ui.label("Rebond");
             ui.add(egui::Slider::new(&mut self.monde.rebond, 0.0..=0.95).show_value(false));
             if self.outil == Outil_::Balle {
+                if ui.available_size_before_wrap().x < 220.0 {
+                    ui.end_row();
+                }
                 ui.label("Taille");
                 ui.add(egui::Slider::new(&mut self.taille_balle, 6.0..=50.0).show_value(false));
             }
