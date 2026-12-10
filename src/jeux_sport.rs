@@ -1261,7 +1261,7 @@ impl Boulodrome {
                 ui.label(if f == manche && !fini { texte.color(OR) } else { texte });
             }
         });
-        ui.horizontal(|ui| {
+        ui.horizontal_wrapped(|ui| {
             ui.label("Effet :");
             ui.add(egui::Slider::new(&mut self.effet, -1.0..=1.0).show_value(false));
             ui.weak(if self.effet < -0.1 { "vers la gauche" } else if self.effet > 0.1 { "vers la droite" } else { "tout droit" });
@@ -1624,7 +1624,7 @@ impl Outil for Boulodrome {
     fn ui(&mut self, ui: &mut egui::Ui) {
         let dt = pas(&mut self.dernier);
         ui.ctx().request_repaint_after(Duration::from_millis(16));
-        ui.horizontal(|ui| {
+        ui.horizontal_wrapped(|ui| {
             ui.selectable_value(&mut self.onglet, 0, RichText::new("🎳 Bowling").size(16.0));
             ui.selectable_value(&mut self.onglet, 1, RichText::new("⚪ Pétanque").size(16.0));
         });

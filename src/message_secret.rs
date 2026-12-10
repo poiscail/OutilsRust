@@ -64,14 +64,14 @@ impl Outil for ChiffrerTexte {
     fn ui(&mut self, ui: &mut egui::Ui) {
         ui.heading("Message chiffré pour un ami");
         ui.weak("Ton texte devient une suite de lettres illisible. Envoie-la par n'importe quelle messagerie : seul quelqu'un qui connaît le mot de passe peut la relire (avec Outils). Donne le mot de passe autrement (de vive voix, par exemple).");
-        ui.horizontal(|ui| {
+        ui.horizontal_wrapped(|ui| {
             if ui.selectable_value(&mut self.mode, 0, "🔒 Chiffrer").clicked() || ui.selectable_value(&mut self.mode, 1, "🔓 Déchiffrer").clicked() {
                 self.resultat = Ok(String::new());
             }
         });
         ui.label(if self.mode == 0 { "Ton message :" } else { "Le message reçu (commence par OUTILS-SECRET:) :" });
         ui.add(egui::TextEdit::multiline(&mut self.texte).desired_rows(5).desired_width(f32::INFINITY));
-        ui.horizontal(|ui| {
+        ui.horizontal_wrapped(|ui| {
             ui.label("Mot de passe :");
             ui.add(egui::TextEdit::singleline(&mut self.mdp).password(!self.voir));
             ui.checkbox(&mut self.voir, "voir");

@@ -4,7 +4,7 @@ use image::RgbaImage;
 
 /// Police du téléphone : les noms Windows demandés sont remplacés par les polices d'Android.
 pub(crate) fn police(noms: &[&str]) -> Option<FontVec> {
-    let symboles = noms.iter().any(|n| n.contains("sym") || n.contains("emj") || n.contains("uni") || n.contains("DejaVu"));
+    let symboles = noms.first().is_some_and(|n| n.contains("sym") || n.contains("emj") || n.contains("uni") || n.contains("DejaVu"));
     let liste: &[&str] = if symboles {
         &["NotoSansSymbols-Regular-Subsetted.ttf", "NotoSansSymbols-Regular-Subsetted2.ttf", "NotoSansSymbols2-Regular.ttf", "DejaVuSans.ttf", "DroidSansFallback.ttf", "Roboto-Regular.ttf"]
     } else {

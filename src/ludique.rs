@@ -115,19 +115,19 @@ impl Outil for MotsDePasse {
     fn ui(&mut self, ui: &mut egui::Ui) {
         ui.heading("Générateur de mots de passe");
         let avant = self.o.clone();
-        ui.horizontal(|ui| {
+        ui.horizontal_wrapped(|ui| {
             ui.selectable_value(&mut self.o.phrase, false, "Caractères");
             ui.selectable_value(&mut self.o.phrase, true, "Phrase de passe (mots)");
         });
         if self.o.phrase {
             ui.add(egui::Slider::new(&mut self.o.mots, 3..=10).text("mots"));
-            ui.horizontal(|ui| {
+            ui.horizontal_wrapped(|ui| {
                 ui.checkbox(&mut self.o.majuscules, "un mot en MAJUSCULES");
                 ui.checkbox(&mut self.o.chiffres, "un nombre");
             });
         } else {
             ui.add(egui::Slider::new(&mut self.o.longueur, 8..=64).text("caractères"));
-            ui.horizontal(|ui| {
+            ui.horizontal_wrapped(|ui| {
                 ui.checkbox(&mut self.o.minuscules, "a-z");
                 ui.checkbox(&mut self.o.majuscules, "A-Z");
                 ui.checkbox(&mut self.o.chiffres, "0-9");
@@ -147,7 +147,7 @@ impl Outil for MotsDePasse {
         }
         ui.separator();
         for m in &self.liste {
-            ui.horizontal(|ui| {
+            ui.horizontal_wrapped(|ui| {
                 if ui.small_button("📋").on_hover_text("Copier").clicked() {
                     ui.ctx().copy_text(m.clone());
                 }
@@ -205,7 +205,7 @@ impl Outil for Des {
                 }
             }
         });
-        ui.horizontal(|ui| {
+        ui.horizontal_wrapped(|ui| {
             ui.add(egui::TextEdit::singleline(&mut self.formule).desired_width(100.0));
             let lance = ui.button("🎲 Lancer").clicked();
             if ui.button("🪙 Pile ou face").clicked() {
@@ -228,7 +228,7 @@ impl Outil for Des {
         ui.separator();
         ui.strong("Tirer au sort dans une liste (une ligne par choix)");
         ui.add(egui::TextEdit::multiline(&mut self.choix).desired_rows(5).desired_width(300.0));
-        ui.horizontal(|ui| {
+        ui.horizontal_wrapped(|ui| {
             let items: Vec<&str> = self.choix.lines().map(str::trim).filter(|l| !l.is_empty()).collect();
             if ui.add_enabled(!items.is_empty(), egui::Button::new("🎯 Tirer")).clicked() {
                 let x = items[hasard(items.len() as u64) as usize].to_string();

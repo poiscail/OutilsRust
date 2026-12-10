@@ -379,7 +379,7 @@ impl Outil for Alphabets {
                 }
             }
         });
-        ui.horizontal(|ui| {
+        ui.horizontal_wrapped(|ui| {
             for (v, n) in [(VueAlpha::Tableau, "📋 Les lettres"), (VueAlpha::Quiz, "❓ Quiz"), (VueAlpha::Prenom, "✍ Mon prénom")] {
                 if ui.selectable_label(self.vue == v, n).clicked() {
                     self.vue = v;
@@ -396,7 +396,7 @@ impl Outil for Alphabets {
             VueAlpha::Tableau => {
                 egui::ScrollArea::vertical().show(ui, |ui| {
                     if self.e == Ecriture::Coreen {
-                        ui.horizontal(|ui| {
+                        ui.horizontal_wrapped(|ui| {
                             ui.label("Fabrique une syllabe :");
                             egui::ComboBox::from_id_salt("cons").selected_text(COREEN[self.consonne].c).show_ui(ui, |ui| {
                                 for k in 0..14 {
@@ -419,7 +419,7 @@ impl Outil for Alphabets {
                     let larg = 150.0;
                     let par_ligne = ((ui.available_width() / (larg + 8.0)) as usize).max(1);
                     for ligne in (0..lettres.len()).collect::<Vec<_>>().chunks(par_ligne) {
-                        ui.horizontal(|ui| {
+                        ui.horizontal_wrapped(|ui| {
                             for k in ligne {
                                 let lt = lettres[*k];
                                 let sue = self.sue(*k);
@@ -443,7 +443,7 @@ impl Outil for Alphabets {
                         ui.label(RichText::new(format!("Se prononce : {}", lt.son)).size(16.0));
                         if self.e == Ecriture::Arabe {
                             let formes: Vec<&str> = ARABE[k].1.split(' ').collect();
-                            ui.horizontal(|ui| {
+                            ui.horizontal_wrapped(|ui| {
                                 for (n, f) in ["isolée", "à la fin", "au début", "au milieu"].iter().zip(formes) {
                                     ui.vertical(|ui| {
                                         ui.label(RichText::new(if f == "-" { "—" } else { f }).size(36.0));
@@ -506,13 +506,13 @@ impl Outil for Alphabets {
                 }
             }
             VueAlpha::Prenom => {
-                ui.horizontal(|ui| {
+                ui.horizontal_wrapped(|ui| {
                     ui.label("Ton prénom :");
                     ui.add(egui::TextEdit::singleline(&mut self.prenom).font(egui::TextStyle::Heading).desired_width(200.0));
                 });
                 if !self.prenom.trim().is_empty() {
                     for e in [Ecriture::Grec, Ecriture::Russe, Ecriture::Katakana] {
-                        ui.horizontal(|ui| {
+                        ui.horizontal_wrapped(|ui| {
                             ui.label(RichText::new(e.nom()).size(16.0));
                             ui.label(RichText::new(transcrire(&self.prenom, e)).size(40.0).color(OR));
                         });
@@ -722,7 +722,7 @@ impl Outil for LangueDesSignes {
         Cat::Quotidien
     }
     fn ui(&mut self, ui: &mut egui::Ui) {
-        ui.horizontal(|ui| {
+        ui.horizontal_wrapped(|ui| {
             for (k, n) in ["🔤 L'alphabet", "✋ Épeler un mot", "❓ Quiz", "💬 Mots de base"].iter().enumerate() {
                 if ui.selectable_label(self.vue == k as u8, RichText::new(*n).size(16.0)).clicked() {
                     self.vue = k as u8;
@@ -741,7 +741,8 @@ impl Outil for LangueDesSignes {
                     }
                 });
                 let (forme, desc, verifier) = lettre_lsf(self.lettre);
-                ui.horizontal_top(|ui| {
+                // téléphone : l'explication passe sous la main dessinée
+                ui.with_layout(if ui.available_width() < 600.0 { egui::Layout::top_down(egui::Align::Min) } else { egui::Layout::left_to_right(egui::Align::Min) }, |ui| {
                     let (r, p) = ui.allocate_painter(Vec2::splat(260.0), Sense::hover());
                     p.rect_filled(r.rect, 12.0, Color32::from_rgb(230, 240, 250));
                     dessiner_main(&p, r.rect.center() + Vec2::new(0.0, 20.0), 170.0, &forme);
@@ -761,7 +762,7 @@ impl Outil for LangueDesSignes {
                 });
             }
             1 => {
-                ui.horizontal(|ui| {
+                ui.horizontal_wrapped(|ui| {
                     ui.label("Mot ou prénom :");
                     ui.add(egui::TextEdit::singleline(&mut self.mot).font(egui::TextStyle::Heading).desired_width(220.0));
                     if ui.button("▶ Épeler").clicked() {
@@ -778,7 +779,7 @@ impl Outil for LangueDesSignes {
                     }
                     ui.ctx().request_repaint_after(Duration::from_millis(100));
                     let c = l[*k];
-                    ui.horizontal(|ui| {
+                    ui.horizontal_wrapped(|ui| {
                         for (i, x) in l.iter().enumerate() {
                             ui.label(RichText::new(x.to_string()).size(28.0).color(if i == *k { OR } else { Color32::GRAY }));
                         }
@@ -798,7 +799,7 @@ impl Outil for LangueDesSignes {
                 let (r, p) = ui.allocate_painter(Vec2::splat(240.0), Sense::hover());
                 p.rect_filled(r.rect, 12.0, Color32::from_rgb(230, 240, 250));
                 dessiner_main(&p, r.rect.center() + Vec2::new(0.0, 20.0), 160.0, &lettre_lsf(l).0);
-                ui.horizontal(|ui| {
+                ui.horizontal_wrapped(|ui| {
                     for c in choix {
                         let mut b = egui::Button::new(RichText::new(c.to_string()).size(30.0)).min_size(Vec2::new(70.0, 60.0));
                         if let Some(rp) = self.rep {

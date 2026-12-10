@@ -333,7 +333,7 @@ impl Outil for CombatRobots {
             }
         });
         let k = self.choisi.min(self.mes.len() - 1);
-        ui.horizontal(|ui| {
+        ui.horizontal_wrapped(|ui| {
             ui.add(egui::TextEdit::singleline(&mut self.mes[k].nom).desired_width(160.0));
             ui.color_edit_button_srgb(&mut self.mes[k].couleur);
             if ui.small_button("📋 Copier le code").on_hover_text("Pour l'envoyer à un ami").clicked() {
@@ -361,6 +361,9 @@ impl Outil for CombatRobots {
                 ui.label("alors");
                 for j in 0..2 {
                     let texte = a.get(j).map(|x| ACTIONS.iter().find(|y| y.0 == *x).map(|y| y.1).unwrap_or("")).unwrap_or(if j == 0 { "…" } else { "(rien d'autre)" });
+                    if ui.available_size_before_wrap().x < 150.0 {
+                        ui.end_row(); // une liste déroulante ne passe pas toute seule à la ligne
+                    }
                     egui::ComboBox::from_id_salt(("act", k, i, j)).selected_text(texte).show_ui(ui, |ui| {
                         for (v, n) in ACTIONS {
                             if ui.selectable_label(a.get(j) == Some(&v), n).clicked() {

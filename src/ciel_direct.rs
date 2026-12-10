@@ -710,7 +710,7 @@ impl Outil for Aurores {
         }
         let m = self.meteo.lock().unwrap().clone();
         let Some(m) = m else {
-            ui.horizontal(|ui| {
+            ui.horizontal_wrapped(|ui| {
                 ui.spinner();
                 ui.label("Je regarde ce qui se passe sur le Soleil…");
             });

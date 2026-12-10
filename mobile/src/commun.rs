@@ -123,14 +123,30 @@ pub fn libre(dossier: &Path, nom: &str) -> PathBuf {
 
 /// Après un refus : explique où redonner l'autorisation et ouvre la fiche d'Outils dans les réglages.
 pub fn refus_ui(ui: &mut egui::Ui, perm: &str) {
+    if crate::android::refusee_une_fois(perm) {
+        ui.colored_label(ORANGE, "Tu as refusé. Touche encore le bouton et choisis « Autoriser » (ou « Seulement cette fois »).");
+        return;
+    }
     if !crate::android::refusee(perm) {
         return;
     }
-    ui.colored_label(ORANGE, "Pas autorisé. Si Android ne pose plus la question : Réglages › Applis › Outils › Autorisations.");
-    if ui.button("⚙ Ouvrir les réglages d'Outils").clicked() {
+    ui.colored_label(ORANGE, "Android ne repose plus la question. Ouvre les réglages d'Outils › Autorisations, et autorise-la.");
+    if ui.add(egui::Button::new("⚙ Ouvrir les réglages d'Outils").wrap()).clicked() {
         crate::android::ouvrir_reglage("android.settings.APPLICATION_DETAILS_SETTINGS", true);
     }
     ui.ctx().request_repaint_after(Duration::from_secs(1));
+}
+
+/// Accès spéciaux (notifications, utilisation des applis…) : sur une appli installée par un fichier APK,
+/// Android les bloque depuis la version 13 (et 15 pour certains) avec « Paramètre restreint ».
+pub fn restreint_ui(ui: &mut egui::Ui, depuis: i32) {
+    if crate::android::version_android() < depuis {
+        return;
+    }
+    ui.weak("Si Android affiche « Paramètre restreint » : ferme ce message, ouvre la fiche d'Outils, touche ⋮ en haut à droite › « Autoriser les paramètres restreints », puis recommence. (Le menu ⋮ n'apparaît qu'après ce premier refus.)");
+    if ui.add(egui::Button::new("⚙ Ouvrir la fiche d'Outils").wrap()).clicked() {
+        crate::android::ouvrir_reglage("android.settings.APPLICATION_DETAILS_SETTINGS", true);
+    }
 }
 
 /// Avertit si la localisation du téléphone est coupée (Wi-Fi voisins, nom du Wi-Fi, Bluetooth sur Android 11 et moins).
