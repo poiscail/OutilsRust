@@ -739,7 +739,7 @@ impl Outil for Dictee {
     fn ui(&mut self, ui: &mut egui::Ui) {
         ui.heading("Dictée vocale");
         ui.weak("Parle, Windows écrit (ponctuation comprise : dis « virgule », « point », « à la ligne »). Fonctionne aussi partout ailleurs avec Win+H.");
-        ui.horizontal(|ui| {
+        ui.horizontal_wrapped(|ui| {
             if ui.button(RichText::new("🎙 Dicter").size(18.0)).clicked() {
                 self.focus = true;
                 std::thread::spawn(|| {
@@ -881,7 +881,7 @@ impl Outil for EauCalories {
         ui.add(egui::ProgressBar::new(total as f32 / ok.max(1) as f32).desired_width(ui.available_width().min(400.0)));
         let mut retirer = None;
         for (i, (n, k)) in j.repas.iter().enumerate() {
-            ui.horizontal(|ui| {
+            ui.horizontal_wrapped(|ui| {
                 ui.label(format!("{n} — {k} kcal"));
                 if ui.small_button("✖").clicked() {
                     retirer = Some(i);

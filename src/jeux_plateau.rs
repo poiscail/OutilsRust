@@ -354,7 +354,7 @@ impl Outil for JeuxPlateau {
             ui.label(RichText::new(format!("🏆 {} gagne la partie !", NOMS_COULEURS[g])).size(24.0).color(COULEURS[g]).strong());
         } else {
             let ordi = self.ordi[self.tour];
-            ui.horizontal(|ui| {
+            ui.horizontal_wrapped(|ui| {
                 ui.label(RichText::new(format!("Au tour de {} {}", NOMS_COULEURS[self.tour], if ordi { "🤖" } else { "" })).size(18.0).color(COULEURS[self.tour]).strong());
                 if self.des.0 > 0 {
                     let f = ['⚀', '⚁', '⚂', '⚃', '⚄', '⚅'];

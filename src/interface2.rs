@@ -158,7 +158,7 @@ pub fn appliquer_profil(p: &Profil) -> Vec<String> {
         fait.push(format!("{} programme(s) fermé(s)", p.fermer.len()));
     }
     for o in &p.ouvrir {
-        let _ = std::process::Command::new("cmd").args(["/c", "start", "", o]).creation_flags(SANS_FENETRE).spawn();
+        crate::lanceur::ouvrir(o, None);
     }
     if let Some(o) = &p.outil {
         ouvrir_outil(o);

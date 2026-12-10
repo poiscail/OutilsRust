@@ -340,7 +340,7 @@ impl Outil for Calculatrice {
         }
         match self.taux.lock().unwrap().clone() {
             Some(Ok(t)) => {
-                ui.horizontal(|ui| {
+                ui.horizontal_wrapped(|ui| {
                     ui.add(egui::DragValue::new(&mut self.montant).speed(0.5));
                     for (d, id) in [(&mut self.devises.0, "dev1"), (&mut self.devises.1, "dev2")] {
                         egui::ComboBox::from_id_salt(id).width(70.0).selected_text(d.as_str()).show_ui(ui, |ui| {
@@ -1075,7 +1075,7 @@ impl Outil for Radio {
             match self.lecture.as_ref().map(|x| x.0.nom.clone()) {
                 Some(nom) => {
                     let mut stop = false;
-                    ui.horizontal(|ui| {
+                    ui.horizontal_wrapped(|ui| {
                         ui.label(RichText::new(format!("📻 {nom}")).size(18.0).strong());
                         stop = ui.button("⏹").clicked();
                     });
@@ -1096,9 +1096,9 @@ impl Outil for Radio {
                     ui.weak("Choisis une radio.");
                 }
             }
-            ui.horizontal(|ui| {
+            ui.horizontal_wrapped(|ui| {
                 ui.label("🔊");
-                if ui.add(egui::Slider::new(&mut self.volume, 0.0..=1.0).show_value(false)).changed() {
+                if crate::outil::curseur(ui, egui::Slider::new(&mut self.volume, 0.0..=1.0).show_value(false)).changed() {
                     if let Some((_, l)) = &self.lecture {
                         l.sink.set_volume(self.volume);
                     }
@@ -1138,7 +1138,7 @@ impl Outil for Radio {
             Some(Ok(v)) => {
                 egui::ScrollArea::vertical().show(ui, |ui| {
                     for s in v {
-                        ui.horizontal(|ui| {
+                        ui.horizontal_wrapped(|ui| {
                             if ui.small_button("▶").clicked() {
                                 jouer = Some(s.clone());
                             }

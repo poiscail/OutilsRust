@@ -60,6 +60,18 @@ pub fn preparer() {
 /// Association : affiche la notification, attend le code tapé dedans, puis s'associe.
 /// Ensuite Outils se donne le droit d'allumer et de couper le débogage sans fil tout seul.
 pub fn associer() -> Result<String, String> {
+    // pendant qu'on tape le code dans les Réglages, Outils est en arrière-plan : Android pourrait le
+    // mettre en pause. Le service « au premier plan » le garde actif le temps de l'association.
+    android::veille(true);
+    let r = associer_actif();
+    let veille = crate::outil::charger::<serde_json::Value>("telephone")["veille"].as_bool().unwrap_or(false);
+    if !veille {
+        android::veille(false);
+    }
+    r
+}
+
+fn associer_actif() -> Result<String, String> {
     let _ = std::fs::remove_file(fichier("adb_code.txt"));
     let _ = ports();
     java("demanderCode");

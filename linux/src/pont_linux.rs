@@ -1,6 +1,7 @@
 //! Lien avec le téléphone sous Linux : même protocole que la version Windows, l'appli Android marche
 //! telle quelle (télécommande, état, jeux, fichiers, presse-papiers, Minecraft, notifications,
 //! synchronisation, manette et souris).
+use crate::appairage::{code_valide, libre, lire_requete, nom_recu, nouveau_code, nouvelle_cle, Requete};
 use crate::outil::{charger, enregistrer, Cat, Outil};
 use eframe::egui::{self, Color32, RichText};
 use serde::{Deserialize, Serialize};
@@ -36,12 +37,6 @@ impl Default for Reglages {
     }
 }
 
-pub fn nouvelle_cle() -> String {
-    const A: &[u8] = b"abcdefghjkmnpqrstuvwxyz23456789";
-    let mut b = [0u8; 14];
-    let _ = getrandom::getrandom(&mut b);
-    b.iter().map(|x| A[*x as usize % A.len()] as char).collect()
-}
 
 // ---------- notifications vers le téléphone ----------
 
@@ -57,73 +52,11 @@ pub fn pousser_notif(titre: &str, texte: &str) {
     }
 }
 
-// ---------- code d'appairage ----------
-
-static CODE: Mutex<Option<(String, Instant)>> = Mutex::new(None);
-
-fn nouveau_code() -> String {
-    let mut b = [0u8; 4];
-    let _ = getrandom::getrandom(&mut b);
-    let c = format!("{:06}", u32::from_le_bytes(b) % 1_000_000);
-    *CODE.lock().unwrap() = Some((c.clone(), Instant::now() + Duration::from_secs(600)));
-    c
-}
-
-fn code_valide(c: &str) -> bool {
-    let mut g = CODE.lock().unwrap();
-    match &*g {
-        Some((code, fin)) if Instant::now() < *fin && code == c.trim() => {
-            *g = None;
-            true
-        }
-        _ => false,
-    }
-}
-
 // ---------- requêtes HTTP ----------
 
-pub fn decoder_url(s: &str) -> String {
-    crate::secu_mdp::decoder_url(s)
-}
 
-pub struct Requete {
-    pub methode: String,
-    pub chemin: String,
-    pub params: Vec<(String, String)>,
-    pub longueur: u64,
-}
 
-impl Requete {
-    pub fn param(&self, k: &str) -> Option<&str> {
-        self.params.iter().find(|(a, _)| a == k).map(|(_, b)| b.as_str())
-    }
-}
 
-pub fn lire_requete(r: &mut impl BufRead) -> Option<Requete> {
-    let mut l = String::new();
-    r.read_line(&mut l).ok()?;
-    let mut p = l.split_whitespace();
-    let methode = p.next()?.to_string();
-    let cible = p.next()?.to_string();
-    let (chemin, q) = cible.split_once('?').unwrap_or((&cible, ""));
-    let params = q.split('&').filter(|x| !x.is_empty()).map(|x| {
-        let (a, b) = x.split_once('=').unwrap_or((x, ""));
-        (decoder_url(a), decoder_url(b))
-    }).collect();
-    let mut longueur = 0;
-    loop {
-        let mut h = String::new();
-        if r.read_line(&mut h).ok()? == 0 || h.trim().is_empty() {
-            break;
-        }
-        if let Some((k, v)) = h.split_once(':') {
-            if k.trim().eq_ignore_ascii_case("content-length") {
-                longueur = v.trim().parse().unwrap_or(0);
-            }
-        }
-    }
-    Some(Requete { methode, chemin: decoder_url(chemin), params, longueur })
-}
 
 fn repondre(s: &mut TcpStream, code: &str, type_: &str, corps: &[u8]) {
     let _ = write!(s, "HTTP/1.1 {code}\r\nContent-Type: {type_}\r\nContent-Length: {}\r\nConnection: close\r\nCache-Control: no-store\r\n\r\n", corps.len());
@@ -138,22 +71,7 @@ fn texte(s: &mut TcpStream, code: &str, t: &str) {
     repondre(s, code, "text/plain; charset=utf-8", t.as_bytes());
 }
 
-/// Nom de fichier reçu sans dossier ni caractère interdit.
-pub fn nom_recu(n: &str) -> String {
-    let base = n.rsplit(['/', '\\']).next().unwrap_or("");
-    let s: String = base.chars().map(|c| if c.is_control() || c == '/' { '_' } else { c }).collect();
-    let s = s.trim().trim_matches('.').to_string();
-    if s.is_empty() { "fichier".into() } else { s }
-}
 
-fn libre(d: &Path, nom: &str) -> PathBuf {
-    let p = d.join(nom);
-    if !p.exists() {
-        return p;
-    }
-    let (b, e) = nom.rsplit_once('.').map(|(b, e)| (b.to_string(), format!(".{e}"))).unwrap_or((nom.to_string(), String::new()));
-    (2..).map(|i| d.join(format!("{b} ({i}){e}"))).find(|p| !p.exists()).unwrap()
-}
 
 fn existe(prog: &str) -> bool {
     std::env::var("PATH").unwrap_or_default().split(':').any(|d| Path::new(d).join(prog).is_file())
@@ -706,9 +624,5 @@ mod tests {
         assert!(xdotool("k ;rm").is_none());
         assert!(url_autorisee("https://www.youtube.com/watch?v=x"));
         assert!(!url_autorisee("https://www.youtube.com.evil.fr"));
-        assert_eq!(nom_recu("../../etc/passwd"), "passwd");
-        let mut c = std::io::Cursor::new(b"POST /cmd/ouvrir?k=abc&texte=https%3A%2F%2Fwww.netflix.com HTTP/1.1\r\nContent-Length: 0\r\n\r\n".to_vec());
-        let r = lire_requete(&mut c).unwrap();
-        assert_eq!(r.param("texte"), Some("https://www.netflix.com"));
     }
 }

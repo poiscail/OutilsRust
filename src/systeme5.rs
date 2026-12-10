@@ -729,10 +729,13 @@ impl Outil for VitesseProgrammee {
 
 /// Chemin demandé → chemin sûr dans le dossier partagé (refuse « .. »).
 pub fn chemin_sur(racine: &Path, demande: &str) -> Option<PathBuf> {
-    let d = crate::telephone::decoder_url(demande.split('?').next().unwrap_or(""));
+    let d = crate::secu_mdp::decoder_url(demande.split('?').next().unwrap_or(""));
     let mut p = racine.to_path_buf();
     for morceau in d.split('/').filter(|x| !x.is_empty()) {
-        if morceau == ".." || morceau == "." || morceau.contains('\\') || morceau.contains(':') {
+        // Windows ignore les points et espaces en fin de nom : « .. » écrit « ..%20 » ou « ... »
+        // remonterait quand même d'un dossier
+        let nu = morceau.trim_end_matches(['.', ' ']);
+        if nu.is_empty() || morceau.contains('\\') || morceau.contains(':') {
             return None;
         }
         p.push(morceau);
@@ -845,7 +848,7 @@ impl Partage {
                         return;
                     }
                     let Some(p) = chemin_sur(&racine, &chemin) else { return };
-                    let rel = crate::telephone::decoder_url(chemin.split('?').next().unwrap_or("/"));
+                    let rel = crate::secu_mdp::decoder_url(chemin.split('?').next().unwrap_or("/"));
                     if p.is_dir() {
                         let corps = page_dossier(&racine, &p, &rel, &cle);
                         let _ = write!(s, "HTTP/1.1 200 OK\r\nContent-Type: text/html; charset=utf-8\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{corps}", corps.len());
@@ -1098,6 +1101,10 @@ mod tests {
         assert_eq!(chemin_sur(racine, "/a/b.txt?k=1"), Some(PathBuf::from("/partage/a/b.txt")));
         assert_eq!(chemin_sur(racine, "/a/../../secret?k=1"), None);
         assert_eq!(chemin_sur(racine, "/%2e%2e/x"), None);
+        assert_eq!(chemin_sur(racine, "/..%20/x"), None);
+        assert_eq!(chemin_sur(racine, "/.../x"), None);
+        assert_eq!(chemin_sur(racine, "/a/..%2e/x"), None);
+        assert_eq!(chemin_sur(racine, "/v1.2/x"), Some(PathBuf::from("/partage/v1.2/x")));
         assert_eq!(encoder_url("Mes photos/été.jpg"), "Mes%20photos/%C3%A9t%C3%A9.jpg");
     }
 }

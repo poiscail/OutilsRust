@@ -318,6 +318,13 @@ pub(crate) fn ouvrir(cible: &str, dossier: Option<&str>) -> bool {
     ouvrir_avec(cible, "", dossier)
 }
 
+/// Lance un jeu avec ses arguments (Riot, Xbox…) et son dossier si c'est un jeu ajouté à la main.
+/// Partagé par le lanceur, le téléphone, l'assistant vocal et la mesure des jeux.
+pub(crate) fn demarrer(g: &Jeu) -> bool {
+    let manuel = ["man:", "gog:", "ea:", "bnet:"].iter().any(|p| g.id.starts_with(p)) || g.id == "fivem";
+    ouvrir_avec(&g.cmd, &g.args, manuel.then_some(g.dir.as_str()))
+}
+
 pub(crate) fn ouvrir_avec(cible: &str, args: &str, dossier: Option<&str>) -> bool {
     let d = dossier.filter(|d| !d.is_empty()).map(w);
     let a = (!args.is_empty()).then(|| w(args));
@@ -373,8 +380,7 @@ fn partie(etat: &Partage, g: &Jeu) {
         }
     }
     statut(etat, &g.id, Some("Lancement…"));
-    let manuel = ["man:", "gog:", "ea:", "bnet:"].iter().any(|p| g.id.starts_with(p)) || g.id == "fivem";
-    if !ouvrir_avec(&g.cmd, &g.args, manuel.then_some(g.dir.as_str())) {
+    if !demarrer(g) {
         return flash("Lancement impossible");
     }
     surveiller(&g.dir, ATTENTE, PAS, || statut(etat, &g.id, None), |s| {

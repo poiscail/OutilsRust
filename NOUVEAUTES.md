@@ -7,6 +7,11 @@
 - 📱 Téléphone : textes bien affichés sur les petits écrans. Le nom de l'outil en haut ne passe plus sous les boutons (il finit par « … »), les rangées de boutons, curseurs, grilles et plateaux de jeu tiennent dans la largeur de l'écran au lieu d'être coupés ou rapetissés (une soixantaine d'outils : échecs, petite ville, agenda, emploi du temps, fourmilière, sudoku, calculatrice…), et les Cartes de créatures n'affichent plus de petits carrés à la place des lettres
 - 🔐 Téléphone : les demandes d'autorisation suivent les conseils d'Android. Après un premier refus, Outils explique et redemande ; après un refus définitif, un bouton ouvre la bonne page des réglages. Les accès spéciaux (notifications, utilisation des applis) expliquent comment lever « Paramètre restreint » d'Android 13 à 16, les super-pouvoirs demandent d'abord les notifications (le code s'y tape), et un écran de réglage absent ouvre la fiche d'Outils
 - 📐 Téléphone : l'affichage s'adapte à la largeur de chaque téléphone (même mise en page partout, sans texte étiré), et les noms des tuiles de l'accueil sont centrés et coupés entre les mots, sans déborder
+- 🔒 Appairage du téléphone : le code à 6 chiffres s'annule après 5 essais faux (on ne peut plus le deviner en essayant tous les codes)
+- 🔒 « Ouvrir » depuis le téléphone, les liens des jeux gratuits, les profils et l'assistant vocal n'utilisent plus `cmd` : un « & » dans une adresse ne peut plus lancer autre chose
+- 🔒 Partage de dossier : un chemin piégé ne peut plus sortir du dossier partagé sous Windows
+- 🔑 Codes 2FA : un QR code avec 10 chiffres ou une période de 0 seconde ne fait plus planter
+- 🦸 Téléphone : Outils reste actif pendant l'association des super-pouvoirs, le filtre anti-pub ne touche plus aux messages, et « Comme avant » remet vraiment les réglages d'origine
 
 ## 0.19.0 — Salles d'arcade, de casse-têtes et de gestion, réseau de la maison, atelier photo, téléphone 0.10 et Linux 0.5
 ### Partout

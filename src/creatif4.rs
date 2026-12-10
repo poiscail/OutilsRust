@@ -1155,7 +1155,7 @@ fn executer(o: &Ordre, jeux: &[crate::lanceur::Jeu], mc: &crate::minecraft::Pilo
         }
         Ordre::Lancer(n) => {
             if let Some(j) = jeux.iter().find(|j| j.nom == *n) {
-                let _ = Command::new("cmd").args(["/c", "start", "", &j.cmd]).creation_flags(SANS_FENETRE).spawn();
+                crate::lanceur::demarrer(&j);
             }
             format!("Lancement de {n}")
         }
@@ -1205,7 +1205,7 @@ fn executer(o: &Ordre, jeux: &[crate::lanceur::Jeu], mc: &crate::minecraft::Pilo
             Err(e) => e,
         },
         Ordre::Appli(c) => {
-            let _ = Command::new("cmd").args(["/c", "start", "", c]).creation_flags(SANS_FENETRE).spawn();
+            crate::lanceur::ouvrir(c, None);
             format!("Ouverture de {c}")
         }
         Ordre::ServeurDemarrer => match mc.demarrer() {

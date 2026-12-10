@@ -1052,7 +1052,7 @@ impl Outil for Frappe {
     }
     fn ui(&mut self, ui: &mut egui::Ui) {
         ui.heading("Vitesse de frappe");
-        ui.horizontal(|ui| {
+        ui.horizontal_wrapped(|ui| {
             if ui.button("🔄 Autre texte").clicked() {
                 *self = Frappe { record: self.record, historique: self.historique.clone(), ..Frappe::new() };
             }
@@ -1713,7 +1713,7 @@ impl Outil for Reseau {
             JeuReseau::Morpion => gagnant3(&self.m3).or(self.m3.iter().all(|c| *c != 0).then_some(0)),
             JeuReseau::Quatre => gagnant4(&self.p4).or(self.p4[0].iter().all(|x| *x != 0).then_some(0)),
         };
-        ui.horizontal(|ui| {
+        ui.horizontal_wrapped(|ui| {
             ui.label(format!("🔗 Connecté à {nom}"));
             ui.label(RichText::new(format!("Moi {} — {} Lui", self.score.0, self.score.1)).strong());
             if ui.small_button("Quitter").clicked() {

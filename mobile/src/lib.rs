@@ -459,7 +459,8 @@ impl App {
             reglages.taille = 1.0;
         }
         // essai sur PC : OUTILS_OUVRIR=numéro ouvre directement un outil
-        let ouvert = std::env::var("OUTILS_OUVRIR").ok().and_then(|x| x.parse().ok());
+        let fiches = catalogue();
+        let ouvert = std::env::var("OUTILS_OUVRIR").ok().and_then(|x| x.parse().ok()).filter(|k| *k < fiches.len());
         if android::version_android() >= 33 && !android::a_permission("android.permission.POST_NOTIFICATIONS") {
             android::demander(&["android.permission.POST_NOTIFICATIONS"]);
         }
@@ -476,7 +477,7 @@ impl App {
                 let _ = appli::verifier();
             });
         }
-        let a = App { fiches: catalogue(), ouvert, partage_vu: 0, partage_verifie: Instant::now(), reglages, recherche: String::new(), clavier: false, majuscules: false, injection: Injection::default(), toast: None, joueur2: false, parametres: false, e: Default::default(), theme_verifie: Instant::now(), sombre: true };
+        let a = App { fiches, ouvert, partage_vu: 0, partage_verifie: Instant::now(), reglages, recherche: String::new(), clavier: false, majuscules: false, injection: Injection::default(), toast: None, joueur2: false, parametres: false, e: Default::default(), theme_verifie: Instant::now(), sombre: true };
         a.style(&cc.egui_ctx);
         a
     }

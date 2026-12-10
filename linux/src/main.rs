@@ -24,6 +24,8 @@ mod quotidien3;
 mod ctf;
 #[path = "../../src/secu_mdp.rs"]
 mod secu_mdp;
+#[path = "../../src/appairage.rs"]
+mod appairage;
 #[path = "../../src/secu_fichiers.rs"]
 mod secu_fichiers;
 #[path = "../../src/dns_maison.rs"]
@@ -433,8 +435,9 @@ impl App {
         });
         menu::charger_langue();
         maj_linux::verifier();
-        let ouvert = std::env::var("OUTILS_OUVRIR").ok().and_then(|x| x.parse().ok());
-        App { outils: outils(), ouvert, recherche: String::new(), aide: false, erreur: None }
+        let outils = outils();
+        let ouvert = std::env::var("OUTILS_OUVRIR").ok().and_then(|x| x.parse().ok()).filter(|k| *k < outils.len());
+        App { outils, ouvert, recherche: String::new(), aide: false, erreur: None }
     }
 
     fn entrees(&self) -> Vec<(usize, String, Option<Cat>)> {

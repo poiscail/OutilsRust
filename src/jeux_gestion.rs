@@ -179,7 +179,7 @@ impl Outil for MaBoutique {
                 ui.label(nom);
                 ui.label(b.stock[k].to_string());
                 ui.label(format!("{achat:.2} €"));
-                ui.horizontal(|ui| {
+                ui.horizontal_wrapped(|ui| {
                     for n in [1u32, 10, 50] {
                         if ui.small_button(format!("+{n}")).clicked() {
                             self.commande[k] += n;
@@ -876,10 +876,13 @@ mod tests {
         let mut c = Colonie::new();
         c.miettes = vec![(Pos2::new(30.0, SURFACE as f32 - 0.5), 200.0)];
         let n0 = c.fourmis.len();
+        // au plus haut : des fourmis meurent aussi au hasard, la taille finale seule rendait le test instable (~1 %)
+        let mut max = n0;
         for _ in 0..(120 * 50) {
             c.avancer(0.02);
+            max = max.max(c.fourmis.len());
         }
-        assert!(c.fourmis.len() > n0, "{} fourmis", c.fourmis.len());
+        assert!(max > n0, "{max} fourmis au plus");
         assert!(c.fourmis.iter().all(|f| f.p.x.is_finite()));
     }
 

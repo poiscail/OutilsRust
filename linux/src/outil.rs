@@ -116,3 +116,14 @@ pub fn a_recharger(nom: &str) -> bool {
 
 /// Outil à ouvrir (par son nom) : un outil peut passer la main à un autre.
 pub static OUVRIR: std::sync::Mutex<Option<String>> = std::sync::Mutex::new(None);
+
+/// Ajoute un curseur. Dans une rangée qui passe à la ligne (`horizontal_wrapped`), egui ne fait pas
+/// passer un curseur à la ligne tout seul : il dépasserait de l'écran du téléphone. On le fait ici.
+pub fn curseur(ui: &mut egui::Ui, c: egui::Slider) -> egui::Response {
+    let l = *ui.layout();
+    let reste = ui.available_size_before_wrap().x;
+    if l.main_wrap && l.main_dir == egui::Direction::LeftToRight && reste < ui.spacing().slider_width + 140.0 && reste < ui.max_rect().width() - 1.0 {
+        ui.end_row();
+    }
+    ui.add(c)
+}

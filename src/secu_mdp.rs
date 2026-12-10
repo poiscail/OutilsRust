@@ -673,6 +673,8 @@ pub fn totp(secret: &[u8], t: u64, periode: u64, chiffres: u32, sha256: bool) ->
     let c = (t / periode.max(1)).to_be_bytes();
     let h = if sha256 { hmac::<sha2::Sha256>(secret, &c, 64) } else { hmac::<sha1::Sha1>(secret, &c, 64) };
     let o = (h[h.len() - 1] & 0x0f) as usize;
+    // 6 à 8 chiffres (RFC 4226) : au-delà de 9, 10^chiffres déborde d'un u32
+    let chiffres = chiffres.clamp(6, 8);
     let n = u32::from_be_bytes([h[o] & 0x7f, h[o + 1], h[o + 2], h[o + 3]]) % 10u32.pow(chiffres);
     format!("{n:0width$}", width = chiffres as usize)
 }
@@ -714,10 +716,10 @@ pub fn lire_otpauth(u: &str) -> Option<Compte2fa> {
     for kv in q.split('&') {
         let (k, v) = kv.split_once('=').unwrap_or((kv, ""));
         match k.to_lowercase().as_str() {
-            "secret" => c.secret = v.to_uppercase(),
+            "secret" => c.secret = decoder_url(v).to_uppercase(),
             "issuer" if !c.nom.contains(':') => c.nom = format!("{} : {}", decoder_url(v), c.nom),
-            "digits" => c.chiffres = v.parse().unwrap_or(6),
-            "period" => c.periode = v.parse().unwrap_or(30),
+            "digits" => c.chiffres = v.parse().ok().filter(|n| (6..=8).contains(n)).unwrap_or(6),
+            "period" => c.periode = v.parse().ok().filter(|p| *p > 0).unwrap_or(30),
             "algorithm" => c.sha256 = v.eq_ignore_ascii_case("SHA256"),
             _ => {}
         }
@@ -907,6 +909,10 @@ mod tests {
         let c = lire_otpauth("otpauth://totp/Discord:moi%40mail.fr?secret=JBSWY3DPEHPK3PXP&issuer=Discord").unwrap();
         assert_eq!((c.secret.as_str(), c.chiffres, c.periode), ("JBSWY3DPEHPK3PXP", 6, 30));
         assert!(c.nom.contains("moi@mail.fr"));
+        // QR code mal fait : 10 chiffres ou période 0 ne doivent ni planter ni diviser par zéro
+        let z = lire_otpauth("otpauth://totp/x?secret=JBSWY3DPEHPK3PXP%3D%3D&digits=10&period=0").unwrap();
+        assert_eq!((z.secret.as_str(), z.chiffres, z.periode), ("JBSWY3DPEHPK3PXP==", 6, 30));
+        assert_eq!(totp(b"12345678901234567890", 59, 30, 12, false).len(), 8);
         assert_eq!(domaine("https://www.store.steampowered.com/login"), "steampowered.com");
         assert_eq!(domaine("impots.gouv.fr"), "impots.gouv.fr");
         assert_eq!(domaine("bbc.co.uk"), "bbc.co.uk");

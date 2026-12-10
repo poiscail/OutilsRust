@@ -21,7 +21,6 @@ pub struct Lien {
     pub longueur: f32,
     /// 1 = rigide, plus petit = ressort
     pub raideur: f32,
-    pub visible: bool,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -69,9 +68,9 @@ impl Monde {
         self.points.len() - 1
     }
 
-    fn lier(&mut self, a: usize, b: usize, raideur: f32, visible: bool) {
+    fn lier(&mut self, a: usize, b: usize, raideur: f32) {
         let longueur = (self.points[a].p - self.points[b].p).length();
-        self.liens.push(Lien { a, b, longueur, raideur, visible });
+        self.liens.push(Lien { a, b, longueur, raideur });
     }
 
     pub fn balle(&mut self, c: Vec2, r: f32, couleur: Color32) -> usize {
@@ -87,10 +86,10 @@ impl Monde {
         let m = l * h / 4.0;
         let coins = [Vec2::new(-l, -h), Vec2::new(l, -h), Vec2::new(l, h), Vec2::new(-l, h)].map(|d| self.point(c + d / 2.0, 2.0, m, k));
         for i in 0..4 {
-            self.lier(coins[i], coins[(i + 1) % 4], 1.0, false);
+            self.lier(coins[i], coins[(i + 1) % 4], 1.0);
         }
-        self.lier(coins[0], coins[2], 1.0, false);
-        self.lier(coins[1], coins[3], 1.0, false);
+        self.lier(coins[0], coins[2], 1.0);
+        self.lier(coins[1], coins[3], 1.0);
         let bords = (0..4).map(|i| (coins[i], coins[(i + 1) % 4])).collect();
         self.corps.push(Corps { genre, points: coins.to_vec(), bords, couleur });
         k
@@ -106,7 +105,7 @@ impl Monde {
             pts.push(self.point(p, 3.0, if i == 0 { 0.0 } else { 1.0 }, k));
         }
         for w in pts.windows(2) {
-            self.lier(w[0], w[1], 1.0, true);
+            self.lier(w[0], w[1], 1.0);
         }
         self.corps.push(Corps { genre: Genre::Corde, points: pts, bords: vec![], couleur });
         k
@@ -115,7 +114,7 @@ impl Monde {
     /// Ressort entre deux points existants.
     pub fn ressort(&mut self, a: usize, b: usize) {
         let k = self.corps.len();
-        self.lier(a, b, 0.04, true);
+        self.lier(a, b, 0.04);
         self.corps.push(Corps { genre: Genre::Ressort, points: vec![a, b], bords: vec![], couleur: Color32::from_rgb(200, 200, 90) });
         let _ = k;
     }

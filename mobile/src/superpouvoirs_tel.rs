@@ -223,7 +223,8 @@ impl SuperPouvoirs {
                     self.lancer("J'applique…", c, |_| "✔ Appliqué (le gel des applis marche après un redémarrage)".into());
                 }
                 if ui.button("↩ Comme avant").clicked() {
-                    let c = ["window_animation_scale 1", "transition_animation_scale 1", "animator_duration_scale 1", "cached_apps_freezer device_default", "mobile_data_always_on 1"].iter().map(|x| format!("settings put global {x}")).collect();
+                    // « delete » rend à Android son réglage d'origine (pas forcément 1)
+                    let c = ["window_animation_scale", "transition_animation_scale", "animator_duration_scale", "cached_apps_freezer", "mobile_data_always_on"].iter().map(|x| format!("settings delete global {x}")).collect();
                     self.lancer("Je remets…", c, |_| "✔ Remis comme avant".into());
                 }
             });
