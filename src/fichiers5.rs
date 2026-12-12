@@ -962,7 +962,9 @@ impl Outil for RenommerPhotos {
         let annul: Vec<(String, String)> = charger("photos_dates_annuler");
         if !annul.is_empty() && ui.small_button("↩ Annuler le dernier renommage").clicked() {
             for (a, b) in &annul {
-                let _ = std::fs::rename(a, b);
+                if !std::path::Path::new(b).exists() {
+                    let _ = std::fs::rename(a, b); // jamais par-dessus un fichier qui a pris ce nom depuis
+                }
             }
             enregistrer::<Vec<(String, String)>>("photos_dates_annuler", &vec![]);
             self.message = "↩ Annulé.".into();

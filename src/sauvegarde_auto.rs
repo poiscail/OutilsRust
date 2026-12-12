@@ -273,7 +273,12 @@ impl Outil for SauvegardeAuto {
                     }
                 }
             });
-            let pret = !self.nouvelle.source.is_empty() && self.nouvelle.serie != 0;
+            let nom = |s: &str| Path::new(s).file_name().map(|n| n.to_ascii_lowercase());
+            let double = self.taches.lock().unwrap().iter().any(|t| t.serie == self.nouvelle.serie && nom(&t.source) == nom(&self.nouvelle.source));
+            if double {
+                ui.colored_label(Color32::from_rgb(240, 160, 60), "Un autre dossier du même nom est déjà sauvegardé sur ce disque : les deux se mélangeraient.");
+            }
+            let pret = !self.nouvelle.source.is_empty() && self.nouvelle.serie != 0 && !double;
             if ui.add_enabled(pret, egui::Button::new("Ajouter")).clicked() {
                 let t = std::mem::replace(&mut self.nouvelle, Tache { toutes_h: 24, garder_jours: 30, ..Default::default() });
                 let mut l = self.taches.lock().unwrap();

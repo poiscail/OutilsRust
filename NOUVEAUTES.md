@@ -12,6 +12,12 @@
 - 🔒 Partage de dossier : un chemin piégé ne peut plus sortir du dossier partagé sous Windows
 - 🔑 Codes 2FA : un QR code avec 10 chiffres ou une période de 0 seconde ne fait plus planter
 - 🦸 Téléphone : Outils reste actif pendant l'association des super-pouvoirs, le filtre anti-pub ne touche plus aux messages, et « Comme avant » remet vraiment les réglages d'origine
+- 🛡 DNS de la maison : une requête coupée ne fait plus planter le serveur, et seules les réponses du vrai DNS sont acceptées (un autre appareil ne peut plus envoyer de fausse adresse)
+- 💾 Sauvegarde auto : impossible d'ajouter deux dossiers du même nom vers le même disque (ils se mélangeaient et l'un finissait effacé)
+- 💾 Réglages de tous les outils enregistrés sans risque : une coupure de courant pendant l'enregistrement ne les efface plus (PC, Linux et téléphone)
+- 🔌 Synchro clé USB : un disque entier choisi comme source va dans un sous-dossier, et le miroir ne vide jamais toute la clé
+- ↩ Annuler un renommage (épisodes, photos par date) n'écrase plus un fichier qui a pris l'ancien nom entre-temps
+- 🗑 Téléphone, corbeille : deux fichiers du même nom supprimés en même temps ne s'écrasent plus, et « photo.jpg » et « photo.mp4 » gardent chacun leur emplacement d'origine
 
 ## 0.19.0 — Salles d'arcade, de casse-têtes et de gestion, réseau de la maison, atelier photo, téléphone 0.10 et Linux 0.5
 ### Partout

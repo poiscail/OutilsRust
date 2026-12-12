@@ -61,7 +61,8 @@ pub fn question(p: &[u8]) -> Option<(String, u16, usize)> {
         parties.push(String::from_utf8_lossy(p.get(i + 1..i + 1 + n)?).to_lowercase());
         i += 1 + n;
     }
-    let t = u16::from_be_bytes([*p.get(i)?, *p.get(i + 1)?]);
+    p.get(i + 3)?; // type et classe présents, sinon la réponse couperait au mauvais endroit
+    let t = u16::from_be_bytes([p[i], p[i + 1]]);
     Some((parties.join("."), t, i + 4))
 }
 
@@ -155,20 +156,23 @@ fn servir(s: Arc<Serveur>) {
     let Ok(amont) = UdpSocket::bind("0.0.0.0:0") else { return };
     let _ = amont.set_read_timeout(Some(Duration::from_millis(80)));
     let sock = Arc::new(sock);
-    // requêtes transmises au vrai DNS : (id transmis) → (client, id d'origine, moment)
-    let attente: Arc<Mutex<HashMap<u16, (SocketAddr, u16, Instant)>>> = Arc::default();
+    // requêtes transmises au vrai DNS : (id transmis) → (client, id d'origine, moment, adresse du vrai DNS)
+    let attente: Arc<Mutex<HashMap<u16, (SocketAddr, u16, Instant, String)>>> = Arc::default();
     {
         let (s2, sock2, amont2, att2) = (s.clone(), sock.clone(), amont.try_clone(), attente.clone());
         if let Ok(amont2) = amont2 {
             std::thread::spawn(move || {
                 let mut b = [0u8; 4096];
                 while s2.marche.load(Relaxed) {
-                    if let Ok((n, _)) = amont2.recv_from(&mut b) {
+                    if let Ok((n, de)) = amont2.recv_from(&mut b) {
                         if n < 12 {
                             continue;
                         }
                         let id = u16::from_be_bytes([b[0], b[1]]);
-                        if let Some((client, orig, _)) = att2.lock().unwrap().remove(&id) {
+                        let mut att = att2.lock().unwrap();
+                        // seulement une réponse du vrai DNS, pas d'un autre appareil qui tente une fausse réponse
+                        if att.get(&id).is_some_and(|v| v.3 == de.to_string()) {
+                            let (client, orig, ..) = att.remove(&id).unwrap();
                             b[..2].copy_from_slice(&orig.to_be_bytes());
                             let _ = sock2.send_to(&b[..n], client);
                         }
@@ -178,7 +182,6 @@ fn servir(s: Arc<Serveur>) {
             });
         }
     }
-    let mut prochain: u16 = 1;
     let mut b = [0u8; 1500];
     while s.marche.load(Relaxed) {
         let Ok((n, client)) = sock.recv_from(&mut b) else { continue };
@@ -203,11 +206,12 @@ fn servir(s: Arc<Serveur>) {
             continue;
         }
         let orig = u16::from_be_bytes([req[0], req[1]]);
-        prochain = prochain.wrapping_add(1).max(1);
-        attente.lock().unwrap().insert(prochain, (client, orig, Instant::now()));
+        let vers = format!("{}:53", r.amont.trim());
+        let prochain = crate::outil::hasard(65535) as u16 + 1; // imprévisible : plus dur d'envoyer une fausse réponse
+        attente.lock().unwrap().insert(prochain, (client, orig, Instant::now(), vers.clone()));
         let mut q = req.to_vec();
         q[..2].copy_from_slice(&prochain.to_be_bytes());
-        let _ = amont.send_to(&q, format!("{}:53", r.amont.trim()));
+        let _ = amont.send_to(&q, vers);
     }
 }
 
@@ -414,5 +418,6 @@ mod tests {
         let rep6 = reponse_bloquee(&requete("a.b", 28), requete("a.b", 28).len(), 28);
         assert_eq!(rep6.len(), requete("a.b", 28).len() + 12 + 16);
         assert!(question(&[0; 5]).is_none());
+        assert!(question(&r[..r.len() - 2]).is_none()); // requête coupée : ignorée, pas de plantage
     }
 }
