@@ -73,7 +73,11 @@ pub fn enregistrer<T: Serialize>(nom: &str, v: &T) {
     let f = chemin(nom);
     let _ = std::fs::create_dir_all(f.parent().unwrap());
     if let Ok(s) = serde_json::to_string_pretty(v) {
-        let _ = std::fs::write(f, s);
+        // fichier temporaire puis renommage : une coupure de courant ne laisse jamais un fichier à moitié écrit
+        let tmp = f.with_extension("tmp");
+        if std::fs::write(&tmp, s).is_ok() {
+            let _ = std::fs::rename(&tmp, &f);
+        }
     }
 }
 

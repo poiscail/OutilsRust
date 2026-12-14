@@ -100,15 +100,21 @@ pub fn mettre_a_la_corbeille(p: &Path) -> Result<(), String> {
     let c = corbeille();
     std::fs::create_dir_all(&c).map_err(|e| e.to_string())?;
     let nom = format!("{}__{}", maintenant(), p.file_name().unwrap_or_default().to_string_lossy());
-    let dest = c.join(nom);
-    // l'origine est notée pour pouvoir restaurer
-    let _ = std::fs::write(dest.with_extension("origine"), p.display().to_string());
+    let dest = libre(&c, &nom); // deux fichiers du même nom supprimés dans la même seconde : pas d'écrasement
+    // l'origine est notée pour pouvoir restaurer (« photo.jpg.origine » : distincte de celle de « photo.mp4 »)
+    let _ = std::fs::write(fiche_origine(&dest), p.display().to_string());
     std::fs::rename(p, &dest).or_else(|_| std::fs::copy(p, &dest).and_then(|_| std::fs::remove_file(p))).map_err(|e| e.to_string())?;
     crate::android::signaler_media(&[p.display().to_string()]);
     Ok(())
 }
 
 /// Fichier libre (« nom (2).ext ») dans un dossier.
+/// Fichier qui note d'où vient un élément de la corbeille (ancien nom « photo.origine » encore lu).
+pub fn fiche_origine(p: &Path) -> PathBuf {
+    let neuf = PathBuf::from(format!("{}.origine", p.display()));
+    if neuf.exists() || !p.with_extension("origine").exists() { neuf } else { p.with_extension("origine") }
+}
+
 pub fn libre(dossier: &Path, nom: &str) -> PathBuf {
     let p = dossier.join(nom);
     if !p.exists() {

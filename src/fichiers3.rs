@@ -150,7 +150,8 @@ impl SyncUsb {
                     if demande == Some(i) || (branche && pr.auto) {
                         *st.lock().unwrap() = format!("Synchro vers {} en cours…", pr.nom_cle);
                         let dst = PathBuf::from(lettre).join(&pr.sous_dossier);
-                        let r = synchroniser(Path::new(&pr.source), &dst, pr.miroir, &arret);
+                        let miroir = pr.miroir && !pr.sous_dossier.trim().is_empty(); // jamais de miroir sur toute la clé
+                        let r = synchroniser(Path::new(&pr.source), &dst, miroir, &arret);
                         let m = match r {
                             Ok((c, s)) => format!("✔ {} : {c} fichier(s) copié(s){}", pr.nom_cle, if s > 0 { format!(", {s} supprimé(s)") } else { String::new() }),
                             Err(e) => format!("✖ {} : {e}", pr.nom_cle),
@@ -222,7 +223,7 @@ impl Outil for SyncUsb {
             for (lettre, serie, nom) in &lec {
                 if ui.button(format!("➕ {lettre} {nom}")).clicked() {
                     if let Some(src) = rfd::FileDialog::new().set_title("Dossier à recopier sur la clé").pick_folder() {
-                        let sous = src.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
+                        let sous = src.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_else(|| "Synchro Outils".into()); // jamais la racine de la clé
                         v.push(Paire { source: src.display().to_string(), serie: *serie, nom_cle: if nom.is_empty() { lettre.clone() } else { nom.clone() }, sous_dossier: sous, auto: true, ..Default::default() });
                     }
                 }
@@ -533,7 +534,9 @@ impl Outil for Episodes {
         let annul: Vec<(String, String)> = charger("episodes_annuler");
         if !annul.is_empty() && ui.small_button("↩ Annuler le dernier renommage").clicked() {
             for (a, b) in &annul {
-                let _ = std::fs::rename(a, b);
+                if !std::path::Path::new(b).exists() {
+                    let _ = std::fs::rename(a, b); // jamais par-dessus un fichier qui a pris ce nom depuis
+                }
             }
             enregistrer::<Vec<(String, String)>>("episodes_annuler", &vec![]);
             self.message = "↩ Annulé.".into();

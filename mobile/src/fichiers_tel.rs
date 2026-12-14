@@ -668,7 +668,7 @@ impl Outil for FichiersTel {
                     if p.extension().is_some_and(|x| x == "origine") {
                         return None;
                     }
-                    let origine = std::fs::read_to_string(p.with_extension("origine")).unwrap_or_default();
+                    let origine = std::fs::read_to_string(crate::commun::fiche_origine(&p)).unwrap_or_default();
                     Some((p, origine, e.metadata().map(|m| m.len()).unwrap_or(0)))
                 }).collect();
                 v.sort_by(|a, b| b.0.cmp(&a.0));
@@ -681,13 +681,13 @@ impl Outil for FichiersTel {
                     let t: u64 = p.file_name().and_then(|n| n.to_string_lossy().split("__").next().and_then(|x| x.parse().ok())).unwrap_or(u64::MAX);
                     if t < limite {
                         let _ = std::fs::remove_file(p);
-                        let _ = std::fs::remove_file(p.with_extension("origine"));
+                        let _ = std::fs::remove_file(crate::commun::fiche_origine(p));
                     }
                 }
                 if !v.is_empty() && ui.button(RichText::new("🔥 Vider la corbeille").color(ROUGE)).clicked() {
                     for (p, _, _) in &v {
                         let _ = std::fs::remove_file(p);
-                        let _ = std::fs::remove_file(p.with_extension("origine"));
+                        let _ = std::fs::remove_file(crate::commun::fiche_origine(p));
                     }
                 }
                 for (p, origine, t) in v.iter().take(200) {
@@ -700,7 +700,7 @@ impl Outil for FichiersTel {
                             }
                             let dest = if o.exists() { libre(o.parent().unwrap(), &o.file_name().unwrap_or_default().to_string_lossy()) } else { o };
                             if std::fs::rename(p, &dest).is_ok() {
-                                let _ = std::fs::remove_file(p.with_extension("origine"));
+                                let _ = std::fs::remove_file(crate::commun::fiche_origine(p));
                                 crate::android::signaler_media(&[dest.display().to_string()]);
                             }
                         }
