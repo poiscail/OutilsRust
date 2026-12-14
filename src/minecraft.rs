@@ -232,8 +232,11 @@ impl Serveur {
             return Ok(());
         }
         *self.etat.lock().unwrap() = Etat::default();
-        let mut c = Command::new(java).arg(format!("-Xmx{ram}M")).arg(format!("-Xms{ram}M")).arg("-jar").arg(jar)
-            .arg("nogui").current_dir(jar.parent().unwrap_or(Path::new("."))).stdin(Stdio::piped())
+        let mut c = Command::new(java);
+        c.arg(format!("-Xmx{ram}M")).arg(format!("-Xms{ram}M"));
+        // NeoForge (et Forge 1.17 à 1.20) n'a pas de .jar à lancer : un fichier d'arguments Java à la place
+        if jar.extension().is_some_and(|e| e == "args") { c.arg(format!("@{}", jar.display())) } else { c.arg("-jar").arg(jar) };
+        let mut c = c.arg("nogui").current_dir(jar.parent().unwrap_or(Path::new("."))).stdin(Stdio::piped())
             .stdout(Stdio::piped()).stderr(Stdio::piped()).creation_flags(CREATE_NO_WINDOW).spawn()?;
         let (out, erreurs) = (c.stdout.take().unwrap(), c.stderr.take().unwrap());
         *self.stdin.lock().unwrap() = c.stdin.take();
@@ -361,6 +364,12 @@ impl Pilote {
     pub fn dossier(&self) -> Option<PathBuf> {
         let cfg: Config = fs::read(fichier_config()).ok().and_then(|b| serde_json::from_slice(&b).ok()).unwrap_or_default();
         Path::new(&cfg.jar).parent().filter(|p| !p.as_os_str().is_empty()).map(Path::to_path_buf)
+    }
+
+    /// Java configuré (ou celui trouvé par défaut).
+    pub fn java(&self) -> String {
+        let cfg: Config = fs::read(fichier_config()).ok().and_then(|b| serde_json::from_slice(&b).ok()).unwrap_or_default();
+        if cfg.java.is_empty() { java_par_defaut() } else { cfg.java }
     }
 
     pub fn jar(&self) -> String {
@@ -1454,7 +1463,7 @@ impl Minecraft {
             ui.label("Serveur (.jar)");
             ui.add(egui::TextEdit::singleline(&mut self.cfg.jar).desired_width(large));
             if ui.button("Parcourir…").clicked() {
-                if let Some(p) = rfd::FileDialog::new().add_filter("Jar", &["jar"]).pick_file() {
+                if let Some(p) = rfd::FileDialog::new().add_filter("Jar", &["jar", "args"]).pick_file() {
                     self.cfg.jar = p.display().to_string();
                 }
             }
@@ -1629,6 +1638,8 @@ impl Minecraft {
             }
         });
         ui.weak("Première fois : une page playit.gg s'ouvre, valide-y ton compte puis crée un tunnel « Minecraft Java ». Colle l'adresse ici si elle n'apparaît pas toute seule.");
+        ui.weak("Tes amis jouent depuis chez eux avec cette adresse, sans être sur ton Wi-Fi. Ton IP reste cachée et rien n'est ouvert sur ta box.");
+        ui.weak("Autre façon : outil « Ouvrir les ports (UPnP) ». Plus rapide, mais tes amis voient ton IP et le port est ouvert à tout Internet : active alors la liste blanche.");
         ui.add_space(10.0);
         ui.checkbox(&mut self.cfg.veille, "Mode veille : le serveur s'éteint et démarre quand un ami se connecte");
         ui.horizontal(|ui| {

@@ -59,8 +59,10 @@ fn sans_serveur(ui: &mut egui::Ui, mc: &Pilote) -> Option<PathBuf> {
 
 /// Version de Minecraft devinée d'après le nom du .jar (« paper-1.21.4-123.jar » → 1.21.4).
 pub fn version_du_jar(jar: &str) -> Option<String> {
-    let re = regex::Regex::new(r"1\.\d+(?:\.\d+)?").unwrap();
-    re.find(jar).map(|m| m.as_str().to_string())
+    // 1.21.4, ou depuis 2026 26.1, 26.3…
+    let re = regex::Regex::new(r"(?:\b1|[2-9]\d)\.\d+(?:\.\d+)?").unwrap();
+    let nom = Path::new(jar).file_name()?.to_str()?;
+    re.find(nom).map(|m| m.as_str().to_string())
 }
 
 /// Type de serveur d'après le nom du .jar.
@@ -68,7 +70,9 @@ pub fn chargeur_du_jar(jar: &str) -> &'static str {
     let j = jar.to_lowercase();
     if j.contains("fabric") {
         "fabric"
-    } else if j.contains("forge") || j.contains("neoforge") {
+    } else if j.contains("neoforge") {
+        "neoforge"
+    } else if j.contains("forge") {
         "forge"
     } else if j.contains("purpur") || j.contains("paper") || j.contains("spigot") {
         "paper"
@@ -85,7 +89,41 @@ pub fn chargeur_du_jar(jar: &str) -> &'static str {
 enum Genre {
     Paper,
     Fabric,
+    Forge,
+    NeoForge,
     Vanilla,
+}
+
+/// Nombres d'une version, pour trier (« 26.4.0.30-beta » → [26, 4, 0, 30]).
+fn cle(v: &str) -> Vec<u32> {
+    v.split(|c: char| !c.is_ascii_digit()).filter_map(|x| x.parse().ok()).collect()
+}
+
+/// Version de Minecraft d'une version NeoForge : 21.1.77 → 1.21.1, 21.0.5 → 1.21, 26.3.0.119 → 26.3, 26.1.2.4 → 26.1.2.
+fn mc_de_neoforge(v: &str) -> Option<String> {
+    let n = cle(v);
+    let (a, b, c) = (*n.first()?, *n.get(1)?, *n.get(2)?);
+    match a {
+        0..=19 => None, // vieilles versions d'essai
+        20..=25 => Some(if b == 0 { format!("1.{a}") } else { format!("1.{a}.{b}") }),
+        _ => Some(if c == 0 { format!("{a}.{b}") } else { format!("{a}.{b}.{c}") }),
+    }
+}
+
+fn liste_neoforge() -> Result<Vec<String>, String> {
+    Ok(json("https://maven.neoforged.net/api/maven/versions/releases/net/neoforged/neoforge")?["versions"].as_array().ok_or("réponse NeoForge inattendue")?
+        .iter().filter_map(|x| x.as_str().map(String::from)).collect())
+}
+
+fn promos_forge() -> Result<serde_json::Map<String, serde_json::Value>, String> {
+    json("https://files.minecraftforge.net/net/minecraftforge/forge/promotions_slim.json")?["promos"].as_object().cloned().ok_or_else(|| "réponse Forge inattendue".into())
+}
+
+/// Versions de Minecraft, de la plus récente à la plus ancienne, sans doublon.
+fn trier(v: impl Iterator<Item = String>) -> Vec<String> {
+    let mut v: Vec<String> = v.collect::<std::collections::BTreeSet<_>>().into_iter().collect();
+    v.sort_by_key(|x| std::cmp::Reverse(cle(x)));
+    v
 }
 
 fn versions(g: Genre) -> Result<Vec<String>, String> {
@@ -98,14 +136,62 @@ fn versions(g: Genre) -> Result<Vec<String>, String> {
         }
         Genre::Fabric => Ok(json("https://meta.fabricmc.net/v2/versions/game")?.as_array().ok_or("réponse Fabric inattendue")?.iter()
             .filter(|x| x["stable"] == true).filter_map(|x| x["version"].as_str().map(String::from)).collect()),
+        Genre::Forge => Ok(trier(promos_forge()?.keys().filter_map(|k| k.rsplit_once('-')).map(|(v, _)| v.to_string()))),
+        Genre::NeoForge => Ok(trier(liste_neoforge()?.iter().filter_map(|v| mc_de_neoforge(v)))),
         Genre::Vanilla => Ok(json("https://piston-meta.mojang.com/mc/game/version_manifest_v2.json")?["versions"].as_array().ok_or("réponse Mojang inattendue")?.iter()
             .filter(|x| x["type"] == "release").filter_map(|x| x["id"].as_str().map(String::from)).collect()),
     }
 }
 
-fn installer(g: Genre, v: &str, dossier: &Path) -> Result<PathBuf, String> {
+/// Forge et NeoForge : télécharge l'installeur officiel et le lance (java -jar … --installServer).
+/// Renvoie le jar à lancer, ou un fichier .args (arguments Java) quand il n'y a pas de jar.
+fn installer_forge(java: &str, url: &str, dossier: &Path, prefixe: &str, args: &str, nom: &str) -> Result<PathBuf, String> {
+    use std::os::windows::process::CommandExt;
+    let inst = dossier.join(format!("{nom}-installer.jar"));
+    telecharger(url, &inst)?;
+    let sortie = std::process::Command::new(java).arg("-jar").arg(&inst).arg("--installServer").current_dir(dossier)
+        .creation_flags(0x0800_0000).output().map_err(|e| format!("Java introuvable ({e})"))?;
+    let _ = std::fs::remove_file(&inst);
+    let _ = std::fs::remove_file(inst.with_extension("jar.log"));
+    if !sortie.status.success() {
+        let t = String::from_utf8_lossy(&sortie.stdout);
+        return Err(format!("l'installeur a échoué (une version de Java plus récente est peut-être nécessaire) : {}", t.lines().last().unwrap_or("")));
+    }
+    // vieux Forge et Forge récent : un jar à lancer directement
+    if let Some(j) = std::fs::read_dir(dossier).map_err(|e| e.to_string())?.flatten().map(|e| e.path()).find(|p| {
+        let n = p.file_name().unwrap_or_default().to_string_lossy().to_string();
+        n.starts_with(prefixe) && n.ends_with(".jar") && !n.contains("installer")
+    }) {
+        return Ok(j);
+    }
+    let a = std::fs::read_to_string(dossier.join(args)).map_err(|_| "installation incomplète (fichier d'arguments introuvable)")?;
+    let fichier = dossier.join(format!("{nom}.args"));
+    std::fs::write(&fichier, a).map_err(|e| e.to_string())?;
+    Ok(fichier)
+}
+
+fn installer(g: Genre, v: &str, dossier: &Path, java: &str) -> Result<PathBuf, String> {
     std::fs::create_dir_all(dossier).map_err(|e| e.to_string())?;
     let (url, nom) = match g {
+        Genre::Forge => {
+            let p = promos_forge()?;
+            let f = p.get(&format!("{v}-recommended")).or(p.get(&format!("{v}-latest"))).and_then(|x| x.as_str()).ok_or("pas de Forge pour cette version")?;
+            let mf = format!("{v}-{f}");
+            let url = format!("https://maven.minecraftforge.net/net/minecraftforge/forge/{mf}/forge-{mf}-installer.jar");
+            let r = installer_forge(java, &url, dossier, &format!("forge-{mf}"), &format!("libraries/net/minecraftforge/forge/{mf}/win_args.txt"), &format!("forge-{mf}"))?;
+            ecrire_eula(dossier)?;
+            return Ok(r);
+        }
+        Genre::NeoForge => {
+            let l = liste_neoforge()?;
+            let pour_v: Vec<&String> = l.iter().filter(|x| mc_de_neoforge(x).as_deref() == Some(v)).collect();
+            // la plus récente stable, sinon la plus récente « beta »
+            let n = pour_v.iter().filter(|x| !x.contains("beta")).max_by_key(|x| cle(x)).or(pour_v.iter().max_by_key(|x| cle(x))).ok_or("pas de NeoForge pour cette version")?;
+            let url = format!("https://maven.neoforged.net/releases/net/neoforged/neoforge/{n}/neoforge-{n}-installer.jar");
+            let r = installer_forge(java, &url, dossier, &format!("neoforge-{n}"), &format!("libraries/net/neoforged/neoforge/{n}/win_args.txt"), &format!("neoforge-{v}-{n}"))?;
+            ecrire_eula(dossier)?;
+            return Ok(r);
+        }
         Genre::Paper => {
             let b = json(&format!("https://api.papermc.io/v2/projects/paper/versions/{v}/builds"))?;
             let dernier = b["builds"].as_array().and_then(|a| a.iter().rev().find(|x| x["channel"] == "default").or(a.last())).ok_or("aucune version Paper")?.clone();
@@ -129,8 +215,12 @@ fn installer(g: Genre, v: &str, dossier: &Path) -> Result<PathBuf, String> {
     };
     let jar = dossier.join(nom);
     telecharger(&url, &jar)?;
-    std::fs::write(dossier.join("eula.txt"), "# Acceptée dans Outils (https://aka.ms/MinecraftEULA)\neula=true\n").map_err(|e| e.to_string())?;
+    ecrire_eula(dossier)?;
     Ok(jar)
+}
+
+fn ecrire_eula(dossier: &Path) -> Result<(), String> {
+    std::fs::write(dossier.join("eula.txt"), "# Acceptée dans Outils (https://aka.ms/MinecraftEULA)\neula=true\n").map_err(|e| e.to_string())
 }
 
 pub struct Installateur {
@@ -171,7 +261,8 @@ impl Outil for Installateur {
             self.mc.definir_jar(&j); // l'onglet Serveur Minecraft le prend tout de suite
         }
         ui.horizontal(|ui| {
-            for (g, n, d) in [(Genre::Paper, "Paper", "plugins, le plus performant"), (Genre::Fabric, "Fabric", "mods"), (Genre::Vanilla, "Vanilla", "officiel, sans rien")] {
+            for (g, n, d) in [(Genre::Paper, "Paper", "plugins, le plus performant"), (Genre::Fabric, "Fabric", "mods légers"),
+                (Genre::Forge, "Forge", "mods, le plus ancien"), (Genre::NeoForge, "NeoForge", "mods, la suite de Forge"), (Genre::Vanilla, "Vanilla", "officiel, sans rien")] {
                 if ui.selectable_label(self.genre == g, n).on_hover_text(d).clicked() && self.genre != g {
                     self.genre = g;
                     self.charger();
@@ -191,7 +282,7 @@ impl Outil for Installateur {
                     self.version = v.first().cloned().unwrap_or_default();
                 }
                 egui::ComboBox::from_label("version").selected_text(&self.version).height(300.0).show_ui(ui, |ui| {
-                    for x in v.iter().take(60) {
+                    for x in &v {
                         ui.selectable_value(&mut self.version, x.clone(), x);
                     }
                 });
@@ -228,7 +319,7 @@ impl Outil for Installateur {
                     }
                     mc.sauvegarder().map_err(|e| format!("sauvegarde avant mise à jour impossible : {e}"))?;
                 }
-                let jar = installer(g, &v, &d)?;
+                let jar = installer(g, &v, &d, &mc.java())?;
                 *j.lock().unwrap() = Some(jar.clone());
                 Ok(format!("✔ Installé : {} · réglé dans l'onglet Serveur Minecraft, prêt à démarrer.", jar.display()))
             });
@@ -808,6 +899,14 @@ mod tests {
         assert_eq!(version_du_jar("fabric-server-1.20.jar"), Some("1.20".into()));
         assert_eq!(chargeur_du_jar(r"C:\srv\fabric-server-1.21.jar"), "fabric");
         assert_eq!(chargeur_du_jar("minecraft-server-1.21.jar"), "vanilla");
+        assert_eq!(chargeur_du_jar(r"C:\srv\neoforge-26.3-26.3.0.119.args"), "neoforge");
+        assert_eq!(version_du_jar(r"C:\Serveur 2\neoforge-26.3-26.3.0.119.args"), Some("26.3".into()));
+        assert_eq!(version_du_jar("forge-1.20.1-47.4.0-shim.jar"), Some("1.20.1".into()));
+        assert_eq!(mc_de_neoforge("21.1.77"), Some("1.21.1".into()));
+        assert_eq!(mc_de_neoforge("21.0.5-beta"), Some("1.21".into()));
+        assert_eq!(mc_de_neoforge("26.3.0.119"), Some("26.3".into()));
+        assert_eq!(mc_de_neoforge("0.25w14craftmine.3-beta"), None);
+        assert_eq!(trier(["1.21.11", "26.1", "1.9", "26.1"].map(String::from).into_iter()), ["26.1", "1.21.11", "1.9"]);
     }
 
     #[test]
