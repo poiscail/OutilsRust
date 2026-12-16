@@ -623,7 +623,7 @@ impl eframe::App for App {
 
 fn main() -> eframe::Result {
     let options = eframe::NativeOptions {
-        viewport: egui::ViewportBuilder::default().with_inner_size([1150.0, 760.0]).with_title("Outils").with_app_id("outils"),
+        viewport: egui::ViewportBuilder::default().with_inner_size([1150.0, 760.0]).with_title("Rouille").with_app_id("outils"),
         ..Default::default()
     };
     eframe::run_native("Outils", options, Box::new(|cc| Ok(Box::new(App::new(cc)))))

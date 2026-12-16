@@ -1,6 +1,6 @@
 [Desktop Entry]
 Type=Application
-Name=Outils
+Name=Rouille
 Comment=Jeux, outils du quotidien, système et sécurité
 Exec=@BIN@
 Icon=outils

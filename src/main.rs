@@ -937,7 +937,7 @@ fn main() -> eframe::Result {
         return economiseur::lancer(); // la copie .scr ne lance jamais le hub
     }
     let options = eframe::NativeOptions {
-        viewport: egui::ViewportBuilder::default().with_inner_size([1100.0, 720.0]).with_title("Outils"),
+        viewport: egui::ViewportBuilder::default().with_inner_size([1100.0, 720.0]).with_title("Rouille"),
         ..Default::default()
     };
     eframe::run_native("Outils", options, Box::new(|cc| Ok(Box::new(App::new(cc)))))

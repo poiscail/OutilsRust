@@ -1,4 +1,6 @@
-# OutilsRust
+<img src="logo.png" alt="" width="96">
+
+# Rouille
 
 Tous mes outils Windows réécrits en Rust, dans un seul programme (`Outils.exe`, interface egui).
 Plan, liste et graphe : [PLAN.md](PLAN.md).
